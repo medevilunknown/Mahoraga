@@ -1,0 +1,1023 @@
+<PARSED TEXT FOR PAGE: 1 / 198>
+
+PRIVATE RESEARCH EDITION   /   02 JAN 2027
+
+
+
+
+MAHORAGA
+Studies 01–208
+
+Adaptive language models for local devices
+From memory limits to reversible learning
+
+
+
+
+Rohit Kumar Gond                             WORKING PAPERS
+
+<PARSED TEXT FOR PAGE: 2 / 198>
+
+MAHORAGA      /   RESEARCH SYNTHESIS
+
+
+
+
+What can a small model change?
+Mahoraga began with a practical question. Can a device keep a small model ready, load
+extra capacity for a difficult request, then release it without losing the conversation? The
+project now studies how one trainable model can change both its active size and what it
+knows.
+
+
+01   Keep the conversation intact       /   Studies 177–198
+In a two-block Transformer with 50,016 parameters, moving the optional computation to the last
+block kept earlier attention keys and values unchanged. Switching widths changed 1,129 of 18,432
+continuations in the earlier layout and zero in the revised layout, relative to replay at the requested
+width. This depends on fixed shared weights and the same emitted tokens.
+
+
+02   Train for the input the model will actually receive      /   157–159, 199–200
+Filtering a story to one person’s facts initially reduced exact answers from 2,040 to 1,712 out of
+4,608. After training on a mix of full and filtered stories, filtered input yielded 4,034 correct answers.
+A similar dependency appeared when the decoder needed a signal marking the end of a question.
+Training and serving must agree on that signal.
+
+
+03   Treat a correction as a change to shared weights         /   205–208
+An edit can fix one prompt and undo another. Solving for eight corrections together preserved every
+targeted answer in both fresh panels. Supplying an additional wording improved transfer. Errors on
+unrelated questions remained, so the original checkpoints are still the reference.
+
+
+04   Keep the limits visible     /   28, 176, 195–196, 208
+More training beat self-distillation in the early character experiment. The storage demonstration
+streamed a synthetic 1 GiB matrix. The 250 GB case was an estimate. End-to-end energy, phone
+performance, general conversation, and parity with large models remain open. The current results do
+not justify scaling on their own.
+
+
+
+
+ROHIT KUMAR GOND    /   PRIVATE RESEARCH                                                 STUDIES 01–208
+
+<PARSED TEXT FOR PAGE: 3 / 198>
+
+MAHORAGA      /     REPLICATION   /   STUDY 208
+
+
+
+
+Eight edits, two widths
+On the second fresh panel, each of 12 checkpoints faced 12 sequences. A sequence passed
+only if all eight target answers survived at both widths. Each bar below shows the share of
+checks passed within its own denominator.
+
+
+
+Sequences with all corrections retained
+
+Sequential                                                                         106 / 144
+
+Joint + 1 wording                                                                  144 / 144
+
+
+
+
+Correct answers on alternate wording
+
+Sequential                                                                         1,469 / 2,304
+
+Joint + 1 wording                                                                  1,610 / 2,304
+
+
+
+
+What changed outside the edited prompts?
+Among 110,004 previously correct control predictions, sequential repair broke 112 and the joint
+method broke 57. It also fixed 36 previous control mistakes. These counts reuse cases across
+edits and widths. They are not independent observations.
+
+The joint solver took a median 1.94 ms versus 2.70 ms for sequential repair. Those figures
+exclude feature extraction and validation. The joint method used 16 inputs for eight labels. A fair
+total-cost comparison still requires timing the full pipeline.
+
+
+Next experiment
+Remove the fourth correction, then compare the other seven with a clean refit. Count retained
+answers, regressions and peak memory. Include feature extraction and validation in elapsed
+time. Study 207 demonstrated exact replay for the earlier sequential method only.
+
+
+
+
+ROHIT KUMAR GOND      /   PRIVATE RESEARCH                                        STUDIES 01–208
+
+<PARSED TEXT FOR PAGE: 4 / 198>
+
+MAHORAGA     /   EVIDENCE GUIDE
+
+
+
+
+How to read the evidence
+Scope and provenance
+This edition combines the original 122-page archive, subsequent reports and research notes
+through Study 208. It preserves earlier conclusions in context, including results superseded by later
+tests. The project owner is Rohit Kumar Gond. AI assistance supported experiments, analysis,
+illustration and compilation. The archive is private and has not been independently peer reviewed.
+
+
+Recovered material
+The original register identifies Studies 07, 11 and 12 as reconstructions. Studies 44 and 45 now
+follow the original archive as a supplement from their saved experiment notes. The original cover
+describes the earlier edition. Its internal register still uses that edition’s pagination. Use the PDF
+outline or the volume guide here for navigation.
+
+
+Formats and reproducibility
+Studies 65–72 and 174–198 retain their PDF reports. The 73–74 and 199–200 reports have been
+typeset from HTML. Studies 75–173 and 201–208 use the archived experiment notes, including
+negative results and replay instructions. Some ranges were reported together. Commands and
+filenames inside a chapter refer to its companion archive. Code and checkpoint binaries remain
+separate.
+
+
+Interpreting performance
+Character throughput, classifier decisions, five-token exact matches and next-city predictions are
+different measurements. A high score on one does not establish performance on the others. The
+verification studies use original synthetic cases. They establish no live defense capability or Hack
+The Box result.
+
+
+Where the work stands
+The trainable language model is the primary research track. Storage scheduling, reversible memory
+and verification are supporting systems. Large-model compression, device-level energy
+measurements, reliable autonomous knowledge acquisition and integration with Mend and ANVIL
+remain research objectives.
+
+
+
+
+ROHIT KUMAR GOND    /   PRIVATE RESEARCH                                               STUDIES 01–208
+
+<PARSED TEXT FOR PAGE: 5 / 198>
+
+MAHORAGA      /   VOLUME 01       /   01–64
+
+
+
+
+Foundations and early models
+STUDIES           SELECT A CHAPTER                                                              PAGE
+
+
+01–64             Original papers and study register                                             6
+
+
+44                Supplement • When updates disagree                                             128
+
+
+45                Supplement • Which fact is disputed?                                           129
+
+
+
+
+Routes through the early work
+
+Illustrated synthesis and original proposal                                                      8
+
+
+Two layers ahead • revised prefetch study                                                        50
+
+
+Pelican test and renderer attribution                                                            64
+
+
+When should a model expand?                                                                      70
+
+
+Self-distillation and training budgets                                                           74
+
+
+One million parameters at three sizes                                                            81
+
+
+Interpreting an offline request                                                                  88
+
+
+How small is a small assistant?                                                                  110
+
+
+
+
+The original 122-page archive is preserved here. Its printed references are local to that archive. The
+two supplements recover Studies 44 and 45 from their experiment bundles. Studies 07, 11 and 12
+are reconstructions.
+
+
+
+
+ROHIT KUMAR GOND    /   PRIVATE RESEARCH                                             STUDIES 01–208
+
+<PARSED TEXT FOR PAGE: 6 / 198>
+
+RESEARCH ARCHIVE / 01 JANUARY 2027
+
+
+
+
+    MAHORAGA
+    Adaptive and compact AI
+    Cumulative working papers 01-64
+
+
+
+
+Rohit Kumar Gond
+Private research edition | Compiled 1 January 2027
+
+
+
+Archive contents
+Illustrated consolidated paper: studies 01-24.
+
+Original working papers: available studies 25-64.
+
+Original figures, results, limitations and experiment notes retained.
+
+PDF bookmarks and a register for navigation.
+
+
+
+Coverage note
+Studies 44 and 45 were not found as separate PDFs in the available library.
+Studies 07, 11 and 12 are reconstructed in the earlier consolidated paper.
+This is a compilation, not a new independent replication or peer review.
+The work remains experimental; no production model is implied.
+
+
+
+
+MAHORAGA / PRIVATE RESEARCH ARCHIVE                                           1
+
+<PARSED TEXT FOR PAGE: 7 / 198>
+
+Study register
+PDF page numbers in this compiled edition
+
+01-24       Illustrated research synthesis and original study records    3
+
+25          When should a model expand?                                 65
+26          Can one model serve three sizes?                            66
+27          How often should we train at full width?                    68
+28-29       Can the wide model teach the small one?                     69
+30          Does deciding earlier save time?                            71
+31          When should weights leave memory?                           72
+32          A bounded buffer for model weights                          73
+33          Keeping common weights ready                                74
+34          Compressing only the expansion weights                      75
+35-36       One million parameters, three sizes                         76
+37          Is cache repair worth the memory?                           78
+38-39       Can a correction stay local?                                79
+40-41       What does replay protect?                                   81
+42-43       What is the user asking for?                                83
+44-45       No PDF located in available archive
+46          When summaries hide the source                              85
+47          When the original is missing                                87
+48          Forgetting a dispute                                        89
+49          Keeping disputes intact                                     91
+50          Memory follows demand                                       93
+51          When to read ahead                                          95
+52          Where should training time go?                              97
+53          Preserving both widths                                      99
+54          What a small memory adds                                    101
+55          Choosing memory from a prompt                               103
+56          How small is a small assistant?                             105
+57          When should a router step aside?                            107
+58          The cost of learning support                                109
+59          Can a skill leave cleanly?                                  111
+60          When the queue changes                                      113
+61          Two requests in one message                                 115
+62          The cost of learning two labels                             117
+63          When a token is not enough                                  119
+64          Same verb, different intent                                 121
+
+
+
+
+MAHORAGA / PRIVATE RESEARCH ARCHIVE                                       2
+
+<PARSED TEXT FOR PAGE: 8 / 198>
+
+SYSTEMS RESEARCH       /   STUDIES 01–24                                                  30 DECEMBER 2026
+
+
+
+
+Adaptive local inference under
+memory and evidence constraints
+Rohit Kumar Gond
+Consolidated working paper   /   Private research edition   /   Illustrated edition 1.1
+
+
+
+
+Abstract
+How much of a model must a device keep in memory, and how much evidence should it
+require before reusing a learned decision? We study these questions across 24 investigations
+of Mahoraga, a proposed runtime for local AI. The evidence includes exhaustive cache
+traces, simulations, small neural workloads and CPU inference with a quantized
+135-million-parameter language model.
+
+Streaming one layer at a time reduced application weight buffers from 129.16 to 30.59 MiB.
+In a separate two-prompt test, grouping input tokens reduced layer reads from 420 to 240 and
+median time by 28.2% at the same weight-buffer size. A live policy later saved only 1.2%
+against grouping alone. We could not distinguish that difference from timing variability.
+
+The reliability experiments identify a parallel constraint. Independent checks can expose
+shared errors, but a system that checks only disagreements can miss unanimous failure. A
+drawing benchmark also showed how much apparent capability a specialist can supply. We
+present these results as component tests and specify what remains to establish device-level
+performance and transfer.
+
+
+
+
+Keywords   local inference / weight streaming / verification / selective prediction
+
+<PARSED TEXT FOR PAGE: 9 / 198>
+
+MAHORAGA      /   RESEARCH SYNTHESIS                                                           30 DECEMBER 2026
+
+
+
+
+Reading guide and study register
+Pages 3–14 connect the research questions, methods and findings. Pages 15–17 illustrate
+specialist loading, layer reuse and source tracing. Select any row below to open the
+corresponding study.
+
+
+ 01      Specialist residency and exhaustive traces                                         Original report    p. 18
+
+ 02      Switching cache policies                                                           Original report    p. 23
+
+ 03      Remembering an extraction rule                                                     Original report    p. 25
+
+ 04      Scheduling a review                                                                Original report    p. 27
+
+ 05      Forgetting stale evidence                                                          Original report    p. 29
+
+ 06      Detecting silent changes                                                           Original report    p. 31
+
+ 07      Source dependence and pair scoring                                                 Reconstructed      p. 33
+
+ 08      Disputed memory and abstention                                                     Original report    p. 34
+
+ 09      When a review has lasting value                                                    Original report    p. 36
+
+ 10      Idle learning and recovery                                                         Original report    p. 38
+
+ 11      Shared errors in verification                                                      Reconstructed      p. 40
+
+ 12      Packing and predictive loading                                                     Reconstructed      p. 41
+
+ 13      Weight size and transfer cost                                                      Original report    p. 42
+
+ 14      Two layers ahead, revised                                                          Revised report     p. 43
+
+ 15      Reusing a layer across prompt tokens                                               Original report    p. 44
+
+ 16      First token and sustained generation                                               Original report    p. 45
+
+ 17      Execution policy replay                                                            Original report    p. 47
+
+ 18      Learning from live timings                                                         Original report    p. 49
+
+ 19      Confidence and arithmetic checks                                                   Original report    p. 51
+
+ 20      Specialist selection and scope                                                     Original report    p. 53
+
+ 21      Choosing a distinguishing test                                                     Original report    p. 55
+
+ 22      Pelican Test and changing reliability                                              Original report    p. 57
+
+ 23      Who drew the pelican?                                                              Original report    p. 59
+
+ 24      Changing one requested attribute                                                   Original report    p. 61
+
+
+The three reconstructions are labeled individually. The companion archive includes the source manuscript, 23
+original study packages, the calculation for Study 11 and an audit of selected results.
+
+
+
+
+ROHIT KUMAR GOND      /   WORKING PAPER                                                                           02
+
+<PARSED TEXT FOR PAGE: 10 / 198>
+
+MAHORAGA     /   RESEARCH SYNTHESIS                                            30 DECEMBER 2026
+
+
+
+
+1      What should expand on demand?
+The original proposal asked whether a device could open only the part of a large model
+needed for the current task, use it, and then release it. A phone may have room for a
+checkpoint on storage while lacking the working memory or bandwidth to use it interactively.
+This distinction motivates the whole series.
+
+Three decisions hidden in the word “compression”
+Representation sets the bytes used per weight. Residency sets which bytes stay in fast
+memory and for how long. Execution sets which operations run. Compressing stored weights
+can reduce transfers. Selecting fewer experts can also reduce computation when the
+architecture supports it. Streaming every layer of a dense model preserves its work.
+
+ Question                                                  Control        Primary measurement
+
+ What stays loaded?                          Evict, retain or stream             Bytes and reads
+
+ When is work useful?                            Group or prefetch        Time and output fidelity
+
+ Which answer can be reused?                     Verify or withhold          Errors and coverage
+
+ Who supplied the capability?                Remove a component                    Task success
+
+
+A physical bound
+For P weights at b bits each, raw storage is Pb/8 bytes. At four bits, 400 billion weights
+require 200 GB before scales and runtime state. If a dense pass had to transfer all 200 GB
+anew at 5 GB/s, transfers alone would require at least 40 seconds. This hypothetical
+calculation illustrates the scale of the constraint. A lookahead schedule can hide only work
+that overlaps other computation.
+
+Research questions
+We ask whether conditional residency saves enough time to justify its costs, whether
+observed outcomes improve later decisions, and whether a specialist contributes transferable
+ability. The studies answer different parts of these questions. They do not constitute one
+deployed product.
+
+
+
+
+ROHIT KUMAR GOND    /   WORKING PAPER                                                            03
+
+<PARSED TEXT FOR PAGE: 11 / 198>
+
+MAHORAGA       /   RESEARCH SYNTHESIS                                         30 DECEMBER 2026
+
+
+
+
+2       Evidence and experimental design
+We separate observations by what generated them. Repeating a synthetic stream tests
+sensitivity to its assumptions. Running a trained model measures one implementation. A
+rendered illustration can still reflect rules written into its renderer.
+
+ Evidence                                              Studies               Unit of comparison
+
+ Exhaustive enumeration                                  01, 11          Trace or probability case
+
+ Controlled policies and fixtures                 02–10, 20–22       Request sequence or catalog
+
+ Neural and matrix workloads                             12–13          Session or timed transfer
+
+ Language-model inference                   06–07, 14–19, 22–24              Prompt or paired run
+
+
+
+Runtime and baselines
+The main model was Hugging Face TB’s SmolLM2-135M-Instruct, quantized to the custom
+Q8 layout in Mend Connector 0.1.0. The later experiments used a native C++ port on an
+x86-64 CPU. The original WebAssembly engine supplied token references. The studies did
+not compare multiple frontier models or run on a phone.
+
+We distinguish the weight-buffer allocation from resident set size (RSS), the physical pages
+attributed to a process. Neither accounts for all system memory. File reads count runtime
+requests, which the operating system may serve entirely from memory. The measurements do
+not establish SSD wear or energy consumption.
+
+How to interpret the numbers
+We compare methods within the same study. Prompt length, runtime math, host load, timing
+boundaries and stop rules vary across studies. We report paired outcomes where available
+and avoid pooling timings. Two answer orders share a question. A shuffled replay also shares
+its underlying model predictions.
+
+For verification, accuracy alone can reward a system that declines difficult cases. We
+therefore report correct, wrong and withheld counts together when possible. Simulations that
+supply trusted labels explicitly assume access to evidence an offline system may lack.
+
+
+
+
+ROHIT KUMAR GOND      /   WORKING PAPER                                                          04
+
+<PARSED TEXT FOR PAGE: 12 / 198>
+
+MAHORAGA      /   RESEARCH SYNTHESIS                                                          30 DECEMBER 2026
+
+
+
+
+3       Residency depends on request order
+With room for two of three equally sized specialists, should a runtime protect one specialist
+from eviction? Study 01 enumerated every length-nine request trace. Pinning A helped on
+4,924 traces and hurt on 3,328. The magnitude of losses balanced the more frequent wins.
+Each policy incurred 82,011 loads over all 19,683 traces.
+
+The strongest baseline changes the conclusion
+Study 02 switched among least recently used (LRU), most recently used (MRU) and a fitted
+predictor using recent history. It compared fourteen combinations of request pattern and
+cache size. Below, each value is the largest excess in mean loads over the best of the three
+fixed choices in the same condition.
+
+LRU                                                                                                  55.42 loads
+
+Predictor                                                                                            27.78 loads
+
+MRU                                                                                                  24.39 loads
+
+Switching                                                                                             3.12 loads
+
+
+Figure 1. Validation conditions, 120 requests per session. A small worst-case gap among condition averages does
+not bound the loss in an individual session.
+
+With a forward cycle and three slots, the predictor averaged 39.88 loads, versus 95.30 for
+LRU and 40.61 for MRU. On the reverse cycle, MRU averaged 40.71 while the predictor
+needed 55.66. A large gain over one eviction rule can disappear against another inexpensive
+rule.
+
+Why predicting the next load can cost more
+On a small digit-classification workload, Study 12 correctly anticipated all 433 prefetched
+requests in the median repeating run. The policy still needed 127.9 ms versus 29.6 ms on
+demand. Study 13 found a different regime. At 2 MiB per packed synthetic matrix,
+prefetching won 15 of 15 paired trials against on-demand loading with two slots. At 128 KiB
+it won none.
+
+The evidence favors measuring the cost of a correct prediction on the target workload before
+enabling speculative loading.
+
+
+
+
+ROHIT KUMAR GOND     /   WORKING PAPER                                                                            05
+
+<PARSED TEXT FOR PAGE: 13 / 198>
+
+MAHORAGA       /   RESEARCH SYNTHESIS                                                            30 DECEMBER 2026
+
+
+
+
+4       What fits, and what runs faster?
+Study 14 streamed a dense 30-layer model. Its next layer is known. A background reader can
+therefore request one or two layers in advance without predicting which expert will be active.
+The test measures scheduling overhead and overlap, leaving sparse expert prediction open.
+
+ Study 14 policy                             Weight buffer                 Median time           Wins vs demand
+
+ Fully resident                                 129.16 MiB                    376.9 ms                         9/9
+
+ On demand                                       30.59 MiB                    550.2 ms                    Baseline
+
+ One ahead                                       33.99 MiB                    672.5 ms                         2/9
+
+ Two ahead                                       37.39 MiB                    624.3 ms                         4/9
+
+
+Table 1. Each time covers two prompts. Initial residency and allocation are excluded. Weight buffers include the
+embedding table and final normalization. They exclude the attention cache and scratch space.
+
+Reducing the number of transfers
+Each streamed method requested 1.497 GB across fourteen forward passes. Study 15 changed
+the order of prompt processing. Within a layer, the runtime processes all known positions in
+causal order before releasing the weights. Later output tokens still depend on earlier outputs.
+
+Let L be the number of layers, K the number kept after their first read, P the prompt length,
+and G the number of generated positions. For one prompt starting cold, token-wise streaming
+needs L(P + G − 1) layer reads. Grouping with retention requires K + (L − K)G reads. This
+counts layer transfers, not floating-point operations.
+
+ Study 15 policy                                  Buffer          Reads           Median time                 Wins
+
+ On demand                                    30.59 MiB              420              684.0 ms            Baseline
+
+ Group inputs                                 30.59 MiB              240              491.3 ms                 8/9
+
+ Group + retain eight                         57.78 MiB              184              466.8 ms                 9/9
+
+
+Two prompts shared retained layers in Study 15. Grouping alone cut median elapsed time by
+28.2%. It also allocated 2,304 bytes of state per input token. This cost grows with context
+length.
+
+
+
+
+ROHIT KUMAR GOND      /   WORKING PAPER                                                                            06
+
+<PARSED TEXT FOR PAGE: 14 / 198>
+
+MAHORAGA       /   RESEARCH SYNTHESIS                                                           30 DECEMBER 2026
+
+
+
+
+5       What persists through generation?
+A short reply can conceal both timing and numerical problems. Study 16 extended two
+prompts to 32 greedy positions. Grouping accelerated the first output position on both. It did
+not give the fastest total on the shorter input.
+
+ Input and policy                     First token          Later tokens/s              Total           Peak RSS
+
+ 5 / on demand                            184 ms                     24.10            1.47 s             34.1 MiB
+
+ 5 / group                                131 ms                     14.07            2.37 s             34.0 MiB
+
+ 5 / group + eight                        129 ms                     16.55            1.99 s             61.4 MiB
+
+ 17 / on demand                           792 ms                     18.68            2.36 s             34.5 MiB
+
+ 17 / group                               295 ms                     16.85            2.13 s             34.8 MiB
+
+ 17 / group + eight                       280 ms                     20.55            1.78 s             61.8 MiB
+
+
+Table 2. Medians of five runs per condition. The two inputs also differ in content. Demand and grouping alone share
+a decoding routine, so their speed gap warrants repetition under tighter controls.
+
+A cross-engine discrepancy
+All native policies returned the same output scores in each prompt condition. Native and
+WebAssembly greedy tokens nevertheless diverged at positions 28 and 22. A diagnostic
+build using double intermediates for four mathematical functions matched all 32 token IDs
+on both inputs. The timings above refer to the earlier build.
+
+A stop token changes the experiment
+In Study 17, three of six raw prompts produced a stop ID immediately. Continuing to 12
+positions measured fixed work after an application would have returned. We retained those
+measurements and added two chat-formatted controls. Both favored retaining eight layers on
+median time, but the first chat response also ended before the fixed cap.
+
+These checks motivate reporting the stop condition, exact template and reference comparison
+alongside the result. Agreement at four positions cannot establish equivalence over a
+complete conversation.
+
+
+
+
+ROHIT KUMAR GOND      /   WORKING PAPER                                                                           07
+
+<PARSED TEXT FOR PAGE: 15 / 198>
+
+MAHORAGA         /   RESEARCH SYNTHESIS                                                          30 DECEMBER 2026
+
+
+
+
+6       Does live adaptation earn its cost?
+Study 18 compared three policies on twelve independent chat prompts. Every mode grouped
+the prompt. One never retained extra layers. Another always retained eight when the budget
+permitted it. A third learned from its own previous timing observations.
+
+Choice rule and cost accounting
+Four requests carried an advisory 40 MiB budget and eight carried 72 MiB. At the lower
+budget the controller used grouping. At the higher budget it sought two samples for each
+action. It then estimated the current input cost plus eleven more decoding steps using the
+median projection from the last four samples per action. Retention required an estimated
+saving above 5%.
+
+ Policy                                     Total         First token          Layer reads               Peak RSS
+
+ Group only                             13.93 s               456 ms                   7,290              35.63 MiB
+
+ Retain if allowed                      13.99 s               479 ms                   6,066              62.75 MiB
+
+ Live selector                          13.77 s               474 ms                   6,514              62.75 MiB
+
+
+Table 3. Total inference time includes exploration. First-token latency is the median. Native peak RSS is the
+maximum observed. The budgets were policy inputs, not enforced operating-system limits.
+
+Why the apparent speedup is inconclusive
+Live selection won eight of twelve paired requests and required 10.6% fewer layer reads than
+grouping. Its total advantage was 166 ms, or 1.2%. The median absolute discrepancy between
+repeated runs taking the same action was about 5%. That comparison is a noise diagnostic,
+not a confidence interval.
+
+All policies agreed on native output scores and matched the reference tokens. Five requests
+ended naturally. Seven reached the 24-position cap. A translation request still produced a
+self-introduction. Execution fidelity and task success require different measurements.
+
+For the next device test, grouping is the simplest baseline. Charge policy overhead, memory
+pressure and unsuccessful exploration to the controller. Measure a repeated workload on
+hardware where the intended benefit matters.
+
+
+
+
+ROHIT KUMAR GOND        /   WORKING PAPER                                                                         08
+
+<PARSED TEXT FOR PAGE: 16 / 198>
+
+MAHORAGA      /   RESEARCH SYNTHESIS                                                        30 DECEMBER 2026
+
+
+
+
+7       Learning what to retain
+Studies 03–10 ask when a previous observation warrants a lasting change. The system can
+store a preferred field, an answer, or evidence of reliability without modifying neural
+weights. These forms of memory fail differently.
+
+A working rule can become stale
+The title field correctly identified all 74 original npm command pages. A memory controller
+could only tie it. In controlled pages where the correct field persisted for 18 requests, reusing
+a successful position averaged 68.13 correct versus 24.22 for restart. With random positions
+the corresponding means were 24.97 and 24.88.
+
+With ten reviews per 74 pages, reserving a check for each window improved visible-change
+performance by 7.23 answers over periodic review. Silent changes cost 0.24 answers.
+Resetting evidence when a layout returned helped when the change was observable, but lost
+10.25 percentage points when the layout label hid it.
+
+ Study 06, correct out of 144                          Fixed order            Six shifts             Shuffled
+
+ Raw first-token model                                           71                   71                   71
+
+ Text only                                                     125                   125                  125
+
+ Text plus memory                                              137                   135                  123
+
+
+Table 4. Seventy-two questions appear in both orders. The two orders are dependent. Memory without the model
+produced the same totals as text plus memory.
+
+Writing less can still leave the system wrong
+In Study 08, disguised copies caused 5.402 bad writes per session under the origin rule.
+Staging the write cut this to 0.388 but left 10.474 wrong answers, versus 8.432 originally. An
+old answer could outlive a rejected replacement. Flagging disputes reduced errors to 1.82
+while withholding 16.82 of 80 answers.
+
+In Study 09, retaining feedback gained 3.813 correct unreviewed answers on independent
+fresh facts under the ask policy. Study 10 found no initial benefit from 96 idle observations
+when current reports were immediately available. Selective observation needs a measurable
+reason to spend resources.
+
+
+
+
+ROHIT KUMAR GOND     /   WORKING PAPER                                                                         09
+
+<PARSED TEXT FOR PAGE: 17 / 198>
+
+MAHORAGA        /   RESEARCH SYNTHESIS                                                               30 DECEMBER 2026
+
+
+
+
+8       What counts as independent evidence?
+Suppose five apparent confirmations trace back to a single faulty origin. Counting five copies
+can reverse the preferred answer without adding any observation. The studies separate how
+many times a claim appears from how many independent opportunities there were to detect
+an error.
+
+Consensus and recovery
+In Study 07, changing both title and heading together fooled a two-field rule on all 70 replay
+cases. In Study 10, perfectly aligned false reports led to 40 wrong answers before recovery.
+Spending eight trusted checks on first use prevented that failure in the simulated scenario. It
+left fewer checks when genuine change arrived.
+
+Study 11 formalizes a limit. With three independent tests each wrong 10% of the time, an
+incorrect unanimous decision occurs in 0.1% of trials. With a 10% chance of a shared failure
+that makes every test wrong, the probability rises to 10.09%. The joint error mechanism
+matters more than the number of matching labels.
+
+How quickly should a controller forget?
+ Trust policy, Study 22                                   Stable             Shifted              Last 100 after shift
+
+ Count copied reports                                    70.92%              70.91%                             71.29%
+
+ One vote per origin                                     80.79%              80.80%                             80.92%
+
+ Global score                                            78.11%              78.12%                             79.96%
+
+ Domain history                                          93.87%              79.61%                             71.67%
+
+ Five recent domain checks                               91.50%              87.45%                             91.50%
+
+
+Table 5. Simulated binary facts, 400 paired sessions per condition. A perfect label arrives after every fifth prediction.
+The best source changes after step 150 in the shifted condition.
+
+Short history gained 7.84 percentage points when reliability changed but lost 2.37 points
+when it stayed stable. Origin identities were supplied. Real provenance discovery and
+dependence between apparently independent sources remain unsolved here.
+
+
+
+
+ROHIT KUMAR GOND       /   WORKING PAPER                                                                               10
+
+<PARSED TEXT FOR PAGE: 18 / 198>
+
+MAHORAGA         /   RESEARCH SYNTHESIS                                                             30 DECEMBER 2026
+
+
+
+
+9       Testing a specialist before reuse
+The arithmetic experiments ask whether the controller knows which problem a specialist can
+solve, which implementation deserves trust, and when the evidence is insufficient. These are
+separate decisions.
+
+Confidence can reflect an answer position
+On 48 arithmetic questions in both answer orders, the model preferred A in all 96
+comparisons when restricted to two letters. Only 62 unrestricted first tokens were either
+letter. Spending twelve checks on the smallest score gaps yielded 31 correct answers in the
+original order and 28 after reversal. Uniform checks had an expectation of 30.
+
+An exact parser solved the specified grammar in both orders. The same approach would be
+unsafe to assume correct for arbitrary text. Study 20’s similarity router answered all 48
+out-of-scope requests. A task that asks whether a maximum is even does not ask for the
+maximum itself.
+
+Which question is worth asking?
+ Experiment selection                                 One check                 Up to three               Local calls*
+
+ Random test                                              16 / 400                  65 / 400                       14.6
+
+ First disagreement                                       49 / 400                 276 / 400                       48.9
+
+ Largest split                                            11 / 400                 376 / 400                      384.0
+
+
+Table 6. Unique correct selections with five distinct faulty alternatives in Study 21. *Mean local evaluations at the
+three-check cap. Reference calls and local evaluations are separate costs.
+
+With five identical faulty copies, searching for the first disagreement and consulting one
+exact reference identified the sole correct function in 376 of 400 cases. All 24 misses lacked
+a witness in the sampled pool. An exhaustive check of the finite domain confirmed the
+underlying differences.
+
+When all candidates shared a fault, disagreement supplied no signal. In the noisy-reference
+follow-up, three independent reports reduced incorrect selections from 85 to 27 of 400.
+Repeating one report left 85 errors. An independent observation can be costly, but repeating
+the same claim cannot substitute for it.
+
+
+
+
+ROHIT KUMAR GOND        /   WORKING PAPER                                                                               11
+
+<PARSED TEXT FOR PAGE: 19 / 198>
+
+MAHORAGA         /   RESEARCH SYNTHESIS                                                          30 DECEMBER 2026
+
+
+
+
+10           Who supplied the drawing?
+The Pelican Test [6] exposed a different attribution problem. In Study 22 the model never
+closed its SVG. A repeated suffix detector stopped a later run at position 114 instead of 344.
+It prevented wasted work but did not repair the image. A stricter prompt produced multiple
+roots.
+
+
+
+
+A     Model coordinates                  B    Geometry rules                   C    Model removed
+
+Figure 2. The same authored renderer draws all three panels. In A, the constrained model put every part at (1, 1). In
+B, the search chose among 32 layouts. In C, a central layout was selected without model scores.
+
+In Study 23, shuffling fourteen score vectors 1,000 times never altered the chosen layout. The
+illustration demonstrated an effective specialist, with no evidence that the model understood
+where the parts belonged.
+
+    Study 24, held-out prompts                       Exact scenes             Attributes           Clean switches
+
+    Fixed default                                              1 / 10              32 / 50                      0/5
+
+    Five-keyword rule                                          6 / 10              46 / 50                      1/5
+
+    Model, forced Yes or No                                    2 / 10              29 / 50                      1/5
+
+    Model after calibration                                    0 / 10              28 / 50                      0/5
+
+
+A clean switch changes the requested attribute and leaves all others fixed. The model selected
+the same attributes for eastward and westward requests. It recognized the animal on nine of
+ten descriptions but changed only one required bit cleanly across five paired tests. Future
+evaluations should test the requested change as well as the final scene.
+
+
+
+
+ROHIT KUMAR GOND        /     WORKING PAPER                                                                        12
+
+<PARSED TEXT FOR PAGE: 20 / 198>
+
+MAHORAGA    /   RESEARCH SYNTHESIS                                                30 DECEMBER 2026
+
+
+
+
+11       Limits and conclusions
+What the device experiments establish
+A small quantized model can stream dense layers under a smaller weight-buffer allocation.
+Grouping prompt work can reduce repeated reads without enlarging that buffer. Limited
+retention may improve time on some inputs, at the cost of more resident memory. These are
+useful engineering options even when an adaptive selector adds little.
+
+What the experiments leave open
+No study here establishes practical inference of a 400-billion-parameter model on a phone,
+direct scaling to a trillion parameters, or preservation of quality under arbitrary quantization.
+The dense test does not predict sparse expert activation two layers ahead. The CPU host is
+not an iPhone or Apple Silicon benchmark.
+
+The trust studies use designed events, declared origins or supplied references. The acquisition
+tests select among local functions. They do not demonstrate unsupervised web learning, safe
+installation of unknown software, continual neural training, general reasoning or autonomous
+discovery of reliable sources.
+
+A decisive follow-up
+Freeze the controller before testing. Sample unseen, naturally terminating requests from
+several task families and devices. Compare grouped execution, bounded retention and a live
+selector under the same enforced cap. Randomize order within device and separate cold
+launches from repeated sessions. Record missed budgets and unsuccessful tasks alongside
+successful timings.
+
+For capability tests, compare the model alone, specialist alone, combined system and a
+low-cost rule. Use independent task labels, deliberately correlated sources, unfamiliar
+wording and delayed feedback. Report cost per verified completion, error and abstention
+rates, peak RSS, time to first useful output, energy and thermal behavior.
+
+Conclusion
+The strongest current case for Mahoraga is controlled reuse. Keep a layer when its next use
+justifies the space. Keep an answer when its evidence remains dependable. Keep a learned
+policy only if it continues to outperform a cheaper rule under the same constraints.
+
+
+
+
+ROHIT KUMAR GOND   /   WORKING PAPER                                                                13
+
+<PARSED TEXT FOR PAGE: 21 / 198>
+
+MAHORAGA       /   RESEARCH SYNTHESIS                                                               30 DECEMBER 2026
+
+
+
+
+12         Related work and research record
+LoRA [1] motivates attaching small task-specific updates. MatFormer [2] concerns nested
+model widths. Flash-aware inference [3] and expert caching [4] address the cost of moving
+weights. The dense-layer pilot isolates a narrower scheduling problem. Research on
+dependent sources [5] motivates the distinction between repeated reports and independent
+observations.
+
+[1] Hu et al. LoRA: Low-Rank Adaptation of Large Language Models.
+    https://arxiv.org/abs/2106.09685
+
+[2] Devvrit et al. MatFormer: Nested Transformer for Elastic Inference.
+    https://arxiv.org/abs/2310.07707
+
+[3] Alizadeh et al. LLM in a Flash. ACL, 2024.
+    https://aclanthology.org/2024.acl-long.678/
+
+[4] MoE-Infinity. Expert caching for sparse mixture-of-experts inference.
+    https://arxiv.org/abs/2401.14361
+
+[5] Dong, Berti-Équille and Srivastava. Data Fusion: Resolving Conflicts from Multiple Sources.
+    https://arxiv.org/abs/1503.00310
+
+[6] Willison, S. Pelicans on a bicycle. 25 October 2024.
+    https://simonwillison.net/2024/Oct/25/pelicans-on-a-bicycle/
+
+[7] Hugging Face TB. SmolLM2-135M-Instruct. Model and tokenizer.
+    https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct
+
+
+Authorship and status
+Rohit Kumar Gond proposed the compact, expandable local assistant and directed the
+research questions. AI assistance supported implementation, simulation, analysis, illustrations
+and drafting. This private working paper has not been peer reviewed. No claim of priority for
+the underlying algorithms is made.
+
+Reproducibility and corrections
+The archive includes a scripted check of selected results for each study. It is an internal
+consistency audit, not a fresh replication. Neural reruns require the separate Mend Connector
+checkpoint. Study 14 uses the revised baseline label. In Study 24 the reference to nine
+matching arrangements means the same direction, rider count and umbrella setting, not nine
+correct scenes.
+
+After the illustrated guide, the records retain their original dates, layouts and pagination. The book’s PDF outline
+and linked register on page 2 address the combined edition.
+
+
+
+
+ROHIT KUMAR GOND       /   WORKING PAPER                                                                               14
