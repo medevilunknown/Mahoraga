@@ -1,0 +1,792 @@
+<PARSED TEXT FOR PAGE: 185 / 198>
+
+ MAHORAGA    /   PRIVATE RESEARCH                     ROHIT KUMAR GOND
+
+
+here. Expansion gave no consistent advantage. The original weights remained unchanged. Keep
+explicit rules for this task. No evidence here establishes real incident detection or general learning.
+
+Failure analysis
+In 64 separate counterfactual cases we invert the reported approval bit while retaining the true label.
+The compact ﬁelds-only head misses all 24 unapproved changes and raises 24 false alarms. This
+deliberately extreme intervention measures sensitivity, not expected error rates. The disagreement
+column assumes an independent truthful record, unavailable in many deployments. It cannot reveal
+shared errors.
+
+Next test whether withholding decisions on missing or conﬂicting approvals reduces misses versus
+trusting a single report at equal manual review budgets. Include shared errors and report coverage.
+Do not scale on this evidence.
+
+
+
+
+  Unseen cases · compact accuracy (%)
+
+
+  Hidden values                                                                           81.64
+
+
+
+  With explicit fields                                                                    87.37
+
+
+
+  Fields alone                                                                            100
+
+
+
+
+  The two supplied fields encode the decision rule.
+
+
+
+
+                                                                                           201    /   2 of 2
+
+<PARSED TEXT FOR PAGE: 186 / 198>
+
+ MAHORAGA        /   PRIVATE RESEARCH                      ROHIT KUMAR GOND
+
+
+
+Mahoraga · 202 | When two records agree
+
+Rohit Kumar Gond · Private research · 2 January 2027
+
+
+Decision
+Use conﬂicts to allocate scarce reviews when records are independent. Track their origin. With no new information a
+copy cannot reveal a shared error. Retain random audits of agreements as a candidate for follow-up. No production
+integration or new language-model training occurred.
+
+
+Experiment
+Run python study.py in the extracted folder with NumPy 2.3.5. Check integrity before rerunning with sha256sum -c
+SHA256SUMS. The script regenerates evidence.csv using seed 202. The inputs records.csv and head_64_ﬁelds.npy
+come from Study 201. Only 48 changed records from the new split qualify, 24 of them unauthorized. The classiﬁer
+receives the change ﬂag and ﬁrst approval bit. It ﬂags every reported unapproved change. This is an oﬄine routing
+simulation with synthetic inputs, no live actions or HTB material.
+
+Each of 4,096 paired draws ﬂips each primary approval independently with probability 0.10. The secondary copies the
+primary with probability p per case and otherwise has its own independent 0.10 ﬂip probability. Missingness aﬀects
+the secondary only and is independent. Every policy uses exactly 4, 8 or 16 perfect reviews per batch. Unreviewed
+decisions follow the primary. All policies share the same random tie breakers. Human time and fetching records were
+not measured. Matching review counts does not match total cost.
+
+
+Mean errors per 48 changes
+Eight reviews, complete records, independent sources unless speciﬁed. Automatic coverage is 40/48.
+
+
+ Strategy in evidence.csv     Priority                                             Misses   False alarms
+
+ single                       Random                                                1.988          2.027
+
+ approval_ﬁrst                Primary approvals ﬁrst                                1.630          2.411
+
+ conﬂict                      All disagreements ﬁrst                                0.577          0.590
+
+ miss_ﬁrst                    Disputed approvals, then other conﬂicts               0.252          0.911
+
+ combined                     Primary approvals, conﬂicts ﬁrst within each group    0.216          2.411
+
+ conﬂict with 90% copies      All disagreements ﬁrst                                1.850          1.866
+
+ conﬂict with 100% copies     All disagreements ﬁrst                                1.988          2.027
+
+
+Moving from conﬂict to miss_ﬁrst traded roughly one extra false alarm for each avoided miss. Combined reduced
+misses slightly further at much higher false alarm cost. With 20% of independent secondary records missing, both
+(conﬂicts then missing records) averaged 0.705 misses versus 0.762 for conﬂict. With random missingness this
+changes which non-conﬂicts ﬁll spare review slots.
+
+
+Checks and limitations
+Assertions verify the inherited decision rule, budget, complete-copy equivalence and missingness control. CSV deltas
+are against single. Paired Monte Carlo standard errors quantify simulation noise only. At p=0, estimated misses fell by
+
+
+
+                                                                                                           202   /   1 of 2
+
+<PARSED TEXT FOR PAGE: 187 / 198>
+
+ MAHORAGA     /   PRIVATE RESEARCH                     ROHIT KUMAR GOND
+
+
+1.412 with paired standard error 0.017 for conﬂict. A random audit should leave 24 × 0.10 × 40/48 = 2 misses on
+average. Repeated draws reuse the same cases. Real rates, source bias, reviewer fallibility and unequal review times
+remain unknown. No evidence of exploit detection or language-model improvement.
+
+
+Next question
+If the reviewer consults the same ﬂawed upstream source for half of disputed cases, does conﬂict routing still beat
+random audits at eight reviews on both error counts? Compare with a reviewer using independent evidence. Record
+unresolved cases separately.
+
+
+
+
+  Mean missed changes per batch of 48
+
+  Random audit                                                                                       1.988
+
+
+
+  Independent sources                                                                                0.577
+
+
+
+  90% copies                                                                                         1.85
+
+
+
+  100% copies                                                                                        1.988
+
+
+
+
+  Eight perfect reviews per batch. Disagreements receive priority in the final three rows.
+
+
+
+
+                                                                                                      202    /   2 of 2
+
+<PARSED TEXT FOR PAGE: 188 / 198>
+
+ MAHORAGA    /   PRIVATE RESEARCH                   ROHIT KUMAR GOND
+
+
+
+Mahoraga 203 · Who checks the reviewer?
+
+Rohit Kumar Gond · Private research · 2 January 2027
+
+Finding
+Keep disputes ﬁrst. Within each group prefer a reviewer with independent evidence. The advantage
+of this tie-breaker over ordinary conﬂict routing was 0.236 more correct decisions per 48 changes in
+development and 0.259 on replication (paired Monte Carlo standard error 0.012). These are
+synthetic averages. Reviewer provenance is assumed observable before selection. No language
+model was trained or deployed.
+
+Protocol
+Study 201 provided records.csv and the ﬁelds-only classiﬁer via Study 202. Use its 48 changed
+new-split rows, 24 unauthorized. Primary and secondary approval bits each ﬂip independently 10%
+of the time. Eight of 48 receive review. Unreviewed cases use the original classiﬁer on the primary.
+A reviewer copies the primary with probability echo or uses independent evidence with error
+probability independent_error. A missing answer leaves a case pending. The reviewer origin tag
+ﬂips independently with probability tag_ﬂip. All selection rules share draws and random tie ordering.
+The simulator has access to truth only for generating observations and scoring. Pending counts
+separately and earns no correct credit. Equal budgets count reviews, excluding costs of metadata
+and source access.
+
+Seed 202 reproduced Study 202 under perfect review and informed the new within policy. Seed 203
+used fresh noise on the same 48 cases. Each seed uses 4,096 batches per condition. The
+replication measures simulation stability only.
+
+Replication means per batch
+Half of reviewers copy the primary. Independent error is 5%, unavailability is 10%, and source tags
+are accurate.
+
+ Policy     Selection or decision                    Misses    False alarms    Pending   Correct
+
+ random     Uniform review                             2.279           2.257     0.781   42.683
+
+ conﬂict    Disputes ﬁrst                              1.508           1.517     0.786   44.189
+
+ defer      Disputes ﬁrst, copied answers pending      0.683           0.691     4.418   42.208
+
+ reroute    Independence ﬁrst, then disputes           1.504           1.511     0.792   44.192
+
+ within     Disputes ﬁrst, then independence           1.382           1.380     0.790   44.448
+
+
+Limits and rollback
+At 20% incorrect tags the gain over conﬂict fell to 0.160. Random tags erased it (−0.002). At 75%
+
+
+                                                                                           203   /   1 of 2
+
+<PARSED TEXT FOR PAGE: 189 / 198>
+
+ MAHORAGA    /     PRIVATE RESEARCH                 ROHIT KUMAR GOND
+
+
+copying and 20% independent error with 10% missing, even accurate tags produced a small
+negative result (−0.027, paired SE 0.010). Exploratory grid comparisons have no multiplicity
+correction. An independent reviewer can overturn a correct decision when the two initial sources
+agree. Retain conﬂict as fallback when origin information is unreliable. No live system actions, HTB
+content or external training.
+
+Next test whether using origin only on disputed cases preserves gains and limits regressions on
+agreements. Use new draws and vary the fraction of unauthorized changes.
+
+Replay
+Python with NumPy 2.3.5. Run from the extracted folder.
+
+ sha256sum -c SHA256SUMS
+ python study203.py 202
+ python study203.py 203
+
+
+
+Each CSV includes 120 conditions times ﬁve policies. Delta columns count additional correct
+decisions per batch. Paired NPZ ﬁles hold the headline condition with one array per policy, columns
+misses, false alarms, pending and correct. All four columns sum to 48 per batch.
+
+
+
+
+  Correct decisions per 48 cases
+
+
+  Random                                                                               42.683
+
+
+
+  Disputes first                                                                       44.189
+
+
+
+  Disputes, then origin                                                                44.448
+
+
+
+
+  Simulation seed 203. Review limits and source assumptions are held fixed.
+
+
+
+
+                                                                                        203   /   2 of 2
+
+<PARSED TEXT FOR PAGE: 190 / 198>
+
+ MAHORAGA        /    PRIVATE RESEARCH                  ROHIT KUMAR GOND
+
+
+
+Mahoraga 204 · Learning when to switch sources
+
+Rohit Kumar Gond · 2 January 2027 · Private
+
+
+
+Experiment
+Study 203 supplied the 48 changed ﬁles from the new split and the ﬁelds-only head from Study 201. This simulation
+reuses balanced approval labels. At every round, eight random audits provide feedback after decisions. Only the other
+40 cases are scored. This isolates learning from direct reviewer correction and changes the denominator from Study
+203. No model weights, real logs or live systems were involved.
+
+Source A independently ﬂips 3% of answers, rising to 45% during rounds 21–40 in drift conditions. B stays at 12%.
+Reviewers copy A with probability echo and otherwise ﬂip truth independently with 5% probability. Each policy sees
+paired streams. For each seed and condition 1,024 runs last 60 rounds. Phase changes are hidden from the selector.
+
+Cumulative sums the number of A disagreements minus B disagreements on audited labels. Recent multiplies the
+previous score by 0.7 before adding each round. Both choose B for a positive score. After exploring seeds 204 and
+205, we added guard.py and evaluated on fresh seed 206. It excludes known copies and switches from A to B above
+2 and back below 0. It starts on A and favors A by design. It assumes perfect copy identiﬁcation. This is a routing
+change with fading trust scores. It does not erase stored claims or unlearn model parameters.
+
+
+Mean mistakes per 40 unaudited cases · seed 206
+
+ Condition                Always A    Always B   Cumulative    Recent    Guard
+
+ Stable, independent          1.197      4.797        1.234     1.442     1.213
+
+ Drift, independent           6.799      4.797        5.046     3.170     3.202
+
+ Drift, half copied           6.799      4.797        6.805     6.037     3.538
+
+ Drift, all copied            6.799      4.797        6.799     6.799     6.799
+
+
+Guard cut errors by 2.498 versus recent with half copied (paired Monte Carlo SE 0.024). It cost 0.032 additional errors
+with independent drift (SE 0.008). With all copies there is no learning signal. The ﬁxed B baseline wins there. The two
+changes were tested together. Their individual eﬀects are unresolved. No real-world reliability can be inferred.
+
+Next test each safeguard separately with imperfect copy labels and randomized initial source quality. Does guard still
+beat recent with 20% incorrect tags and half copied?
+
+
+Reproduction
+Use NumPy 2.3.5 and Python 3. Run in this folder.
+
+
+  sha256sum -c SHA256SUMS
+  python study204.py
+  python test_guard.py
+  python chart.py
+
+
+
+Results and trace cover development. Guard and switch CSVs include replication and round-level fractions choosing
+B. Paired SE uses one mean per simulated run. The chart shows seed 206 with independent feedback and drift. The
+input ﬁles are unchanged from Study 203.
+
+
+
+                                                                                                        204   /   1 of 1
+
+<PARSED TEXT FOR PAGE: 191 / 198>
+
+ MAHORAGA   /   PRIVATE RESEARCH                ROHIT KUMAR GOND
+
+
+
+Mahoraga 205 · How far should a correction reach?
+
+Rohit Kumar Gond · Private oﬄine study · 2 January 2027
+
+1 — Feedback with unreliable origin tags
+Study 204's changing source has error rates 3%, 45%, 3% across three blocks of 20 rounds. The
+other source stays at 12%. Randomly swap their assignments to A and B per run. Reviewers copy
+A half the time and otherwise independently err 5% of the time. Each round scores the 40 unaudited
+decisions before updating from eight random audits on the same 48 changed records. Approval
+maps directly to the inverse of the alert label. The classiﬁer is unnecessary for this simulation.
+
+Score = 0.7 × prior score + audited disagreements with A minus those with B. Recent uses B if
+positive. Threshold waits for a score above 2 to switch to B and below 0 to return. Filter excludes
+audits tagged as copies. Both combines these rules. Tags ﬂip symmetrically. The combined rule
+follows guard.py from 204. Each seed uses 1,024 streams paired across methods and noise
+settings.
+
+ Mean errors per 40 at 20% wrong tags     Recent    Threshold        Filter   Both
+
+ 2051                                       5.246        5.645       3.867    4.539
+
+ 2052                                       5.219        5.626       3.830    4.519
+
+
+On seed 2052 ﬁltering saved 1.388 errors versus recent (paired simulation SE 0.032). At 40% tag
+error the combined rule lost to recent, 5.355 vs 5.219. Even random tags change how many
+updates occur. A random thinning control is needed before attributing the entire gain to provenance.
+Systematic mislabeling remains untested.
+
+2 — Correcting one wrong answer
+Study 201's 12 frozen checkpoints and raw ridge classiﬁers reﬁtted on 512 lesson examples use
+identical input tuples at both widths. For each baseline mistake on 64 new cases, reveal one label,
+reset between edits and inspect the other 63. Every edit corrected its target. Counts below pool
+repeated interventions on the same examples. They are not independent incidents or a new
+accuracy benchmark.
+
+ Width and trials   Method               Correct answers broken        Other errors ﬁxed
+
+ Compact 141        Linear margin 1                         2497                      1699
+
+ Compact 141        Linear margin 0.01                      1304                      897
+
+ Compact 141        Exact lookup                                 0                       0
+
+ Compact 141        Scoped lookup                                0                      96
+
+
+
+
+                                                                                             205   /   1 of 2
+
+<PARSED TEXT FOR PAGE: 192 / 198>
+
+ MAHORAGA   /   PRIVATE RESEARCH                 ROHIT KUMAR GOND
+
+
+
+ Expanded 128       Linear margin 1                         2518                 1418
+
+ Expanded 128       Linear margin 0.01                      1287                  865
+
+ Expanded 128       Exact lookup                               0                    0
+
+ Expanded 128       Scoped lookup                              0                  112
+
+
+The linear edit adds the minimum Euclidean change to the classiﬁer including bias to hit a signed
+target score. Both lookup methods store an external override and verify that deletion restores every
+original prediction. Exact uses all four ﬁelds. Scoped drops the ﬁle ID. Each tuple has one sibling in
+the test split with another ﬁle ID. The synthetic rule guarantees identical labels for those siblings.
+The scope was chosen with knowledge of that rule, so zero collateral errors are expected. This is
+reversible memory, with no model unlearning. No inference speed, equal compute, deployment
+readiness or language-model quality claim follows.
+
+Next test — Introduce ﬁle-speciﬁc exceptions unknown to the selector. Compare exact and scoped
+corrections with a rule that abstains across ﬁles when policies diﬀer. Measure newly broken
+answers per additional correction. Keep exact lookup as the default until scope is veriﬁed.
+
+Reproduce
+Python with NumPy 2.3.5. In the extracted folder run
+
+  sha256sum -c SHA256SUMS
+  python trust.py
+  python edit.py
+  python audit.py
+
+
+
+The audit prints width, method, count and totals for broken, ﬁxed and sibling ﬁxed. Compare with
+check.txt. Paired arrays store mean error counts by tag noise (0 to 0.5 in 0.1 increments), policy in
+table order and stream. Training and feature helpers come from Study 201. No external content or
+live system access.
+
+
+
+
+                                                                                         205   /   2 of 2
+
+<PARSED TEXT FOR PAGE: 193 / 198>
+
+ MAHORAGA    /   PRIVATE RESEARCH                   ROHIT KUMAR GOND
+
+
+
+Mahoraga 206 · Editing a shared language-model
+output
+
+Rohit Kumar Gond · Private · 2 January 2027
+
+
+Decision
+Retain the replay penalty for further tests. Keep the original weights. Direct correction is constrained
+by construction. The test of value is what happens elsewhere.
+
+ Measure                                            Minimum change     Replay penalty
+
+ Target prompts correct at both widths after edit             58/58             58/58
+
+ Compact rephrased errors ﬁxed                                28/42             23/42
+
+ Expanded rephrased errors ﬁxed                               26/45             18/45
+
+ Compact correct control predictions broken               29/22,164          2/22,164
+
+ Expanded correct control predictions broken              10/22,156          1/22,156
+
+ Other control errors repaired across widths                     11                4
+
+
+No previously correct paraphrase broke. Counts repeat prompts across widths, checkpoints and
+interventions. The relative drop of 92.3% in collateral errors concerns a small number of events. The
+absolute rate fell from 0.088% to 0.0068%. This is exploratory and does not establish deployment
+safety.
+
+Protocol
+The twelve inherited Mahoraga checkpoints use paired second-layer widths 64 and 192. Each saw
+512 synthetic location questions with one fact separator and ﬁnal question punctuation removed.
+We supplied the correct answer preﬁx and measured only the next city token. Each width missed 52
+of 6,144 predictions. The union contained 58 checkpoint–prompt pairs across 11 checkpoints. Seed
+18110 was perfect so had no edits. Each intervention starts from original weights.
+
+One shared 48-value vector updates the target city column of the language-model output matrix.
+For each width the edited logit must exceed its strongest rival by at least 0.05. Minimize squared
+vector length alone or add the sum of squared target logit shifts on 128 separate clean prompts at
+both widths. Each solver considers the two single-constraint optima and the joint boundary. Both
+use the same cases and cached hidden states. Replay has additional matrix construction cost.
+Widths diﬀer in compute.
+
+Each edit was assessed on a rewording and 384 separate controls (128 clean and 128 damaged
+pairs). All prompts have distinct token sequences. Controls expanded from an exploratory 256 after
+
+
+                                                                                           206   /   1 of 2
+
+<PARSED TEXT FOR PAGE: 194 / 198>
+
+ MAHORAGA        /   PRIVATE RESEARCH             ROHIT KUMAR GOND
+
+
+the initial run. Output weights restored byte for byte after every intervention. This tests isolated
+weight changes and rollback. It does not measure accumulated learning, free generation, or
+removal of one correction while keeping later ones.
+
+When identical-looking cases follow diﬀerent rules
+The second analysis enumerates hypothetical exceptions using Study 205's recorded sibling
+prediction changes. Only the sibling label can ﬂip. At 25% independent exceptions, unconditional
+transfer yields 156 expected additional ﬁxes and 52 breaks. Allowing transfer only when a supplied
+tag predicts matching rules, with symmetric 20% tag error, gives 124.8 ﬁxes and 10.4 breaks. Exact
+lookup adds zero of either. These are conditional expectations over 208 changed sibling
+predictions. No detector was learned. Keep exact lookup when scope is unknown.
+
+Reproduce
+Use Python with NumPy 2.3.5. From this directory run
+
+  sha256sum -c SHA256SUMS
+  python lm.py > baseline.txt
+  python audit.py > summary.txt
+
+
+
+Baseline columns are seed, compact correct, expanded correct and union of mistakes. lm.csv
+records every width and method. edits.csv is the inherited Study 205 input. exceptions.csv gives
+expected counts by width. The study runs locally without network access.
+
+Next test — Apply eight successive shared edits, remove one from the middle, and compare
+against replaying the other seven from the original checkpoint. Measure earlier edits retained,
+control regressions and recovery time.
+
+
+
+
+    206 / What a shared edit changes
+    Control answers broken ↓
+    Minimum                                                          39
+    Replay                     3
+
+
+    Rephrased errors fixed ↑
+    Minimum                                                                           54
+    Replay                                                                41
+
+
+
+
+                                                                                            206   /   2 of 2
+
+<PARSED TEXT FOR PAGE: 195 / 198>
+
+ MAHORAGA    /   PRIVATE RESEARCH                  ROHIT KUMAR GOND
+
+
+
+Mahoraga 207 · Removing the fourth correction
+
+Rohit Kumar Gond · Private oﬄine study · 2 January 2027
+
+
+Finding
+A later update depends on what the model predicted when it was calculated. Subtracting the fourth
+vector can leave those dependencies behind. Restoring the state immediately before edit four and
+replaying edits ﬁve through eight reproduced the seven-edit reference exactly. The faster
+implementation reused a vector only when its two input margins were byte-identical for the same
+prompt, features and penalty matrix. Do not reuse across changed checkpoints or objectives.
+
+ Removing edit four                     Identical output          Sequences with changed            Median
+                                           weights /144              predictions vs rebuild             µs
+
+ Subtract its vector                                  6                                 63                5.54
+
+ Rebuild seven from base                            144                                  0              933.57
+
+ Restore preﬁx and replay                           144                                  0              469.13
+ four
+
+ Restore preﬁx and reuse                            144                                  0              140.13
+ unchanged edits
+
+
+The last method reused 434/576 later vectors. The preﬁx snapshot costs 9,408 raw bytes (48 × 49
+ﬂoat32). Each log entry stores a 192-byte vector and two ﬂoat64 margins plus identiﬁers and
+runtime overhead. Timings are CPU medians over ﬁve shuﬄed repetitions per sequence after
+warmup. They exclude feature extraction, snapshot preparation, I/O and validation on the held-out
+panel. They measure cached edits, not generation speed. Removing a training intervention does not
+guarantee erasing an answer. The rebuilt model still answered the omitted prompt correctly in
+41/288 width-speciﬁc checks.
+
+Why one pass failed
+Every edit was correct immediately at both widths. Some later changes reversed it. In a separate
+exploratory run on the original eight edits, the repair loop rechecked each prompt and updated only
+if either width was wrong. The removal benchmark excludes this loop.
+
+ Extra            Compact           Expanded            Perfect           Control             Median
+ passes             /1152               /1152    sequences /144    answers broken       cumulative ms
+
+ 0                      881              848                 13                  69                       1.34
+
+ 1                     1003              995                 51                  94                       2.01
+
+
+
+
+                                                                                              207   /    1 of 2
+
+<PARSED TEXT FOR PAGE: 196 / 198>
+
+ MAHORAGA    /   PRIVATE RESEARCH                                                            ROHIT KUMAR GOND
+
+
+
+ 2                     1048                               1052                                         85             107             2.65
+
+ 3                     1068                               1074                                        100             111             3.07
+
+ 4                     1078                               1084                                        107             116             3.36
+
+
+Control counts pool repeated checks of 384 separate prompts per sequence and width. Four
+passes also repaired 58 prior control errors versus 45 initially. The gain in retention carries a cost.
+No setting was promoted to a permanent checkpoint. Next test whether adding a penalty for
+changing earlier answers can beat 2,162 retained checks at no more than 69 broken controls under
+a matched update budget on fresh prompts.
+
+Protocol and limits
+The inherited Study 206 output edit raises a city token above its strongest competitor by 0.05 at
+both widths with a penalty on logit changes over 128 calibration prompts. Already satisﬁed
+constraints use a zero update. Frozen hidden states make caching exact for this output-only
+experiment. A known answer preﬁx is supplied. Only next-city predictions are scored, with no free
+generation.
+
+Each of 12 checkpoints evaluated 512 synthetic prompts. To obtain eight or more errors at each
+checkpoint, edit candidates omit two fact separators and ﬁnal punctuation. This diﬀers from Study
+206. Select eight distinct failures of either width per sequence and repeat 12 times per checkpoint.
+Cases recur between sequences. Prediction disagreement covers all 1,536 prompts per width,
+including targets. Exactness compares the entire output matrix. A match to rebuild measures
+reproducibility, not whether all seven corrections survived. Timing and quality ﬁgures are local
+simulation observations.
+
+Replay
+Use Python and NumPy 2.3.5. Run from the extracted directory.
+
+  sha256sum -c SHA256SUMS
+  python prepare.py > candidates.txt
+  python chain.py
+  python repair.py
+  python audit.py > summary.txt
+
+
+
+prepare.py regenerates the omitted feature caches. chains.csv identiﬁes sequences by zero-based
+prompt index. full reports eight targets, other methods seven. time.csv records timings. repair.csv
+reports each pass. Test outputs include assertions on edit success, distinct inputs and exact
+reconstruction. Runtime will vary.
+
+                          207 / Eight corrections retained at both widths
+                          Perfect sequences out of 144
+
+
+
+                          Initial pass                                                                          13
+
+
+
+
+                          Four extra passes                                                                     107
+
+
+                          Previously correct control predictions lost rose from 69 to 116.
+
+
+
+
+                                                                                                                            207   /   2 of 2
+
+<PARSED TEXT FOR PAGE: 197 / 198>
+
+ MAHORAGA      /   PRIVATE RESEARCH               ROHIT KUMAR GOND
+
+
+
+Mahoraga 208 · Keeping eight corrections together
+
+Rohit Kumar Gond · Private oﬄine research
+
+
+Decision
+Keep the joint solver with one extra wording as a candidate for batches of eight. It retained every
+original target across both fresh sets and improved performance on questions worded diﬀerently. It
+still damaged some unrelated predictions. Preserve the original checkpoint and validate before
+adopting a batch. No production weights have been changed.
+
+Method
+Study 207 sequentially increased one city token's score, then revisited errors up to four times. The
+active solver ﬁts a single output matrix change for all eight corrections at widths 64 and 192. For
+each prompt and width require the target to beat each rival by 0.05. Minimize the squared change in
+weights plus the squared change in logits on 128 clean calibration prompts at both widths. The
+implementation adds the most violated constraint and removes negative multipliers, with a 40-
+iteration cap. It can move both target and rival weights. Check predictions after solving. A capped
+solve has no guarantee of success.
+
+On Study 207 sequences the solver retained 2,304/2,304 target checks and broke 37 controls
+versus 2,162 and 116 for sequential repair. It also reduced correct alternate answers from 1,555 to
+1,321. Fresh set A conﬁrmed the tradeoﬀ. We then added one or three other known question
+templates for each correction. Alternate questions come from a separate template pool. The script
+checks for exact input overlap. Set B replicated the comparison on new generated worlds and
+sequence draws using the same 12 checkpoints.
+
+ Set and               Targets        Alternate   Previously correct          Wrong        Median
+ method                  /2304            /2304        controls lost   controls ﬁxed     solver ms
+
+ A sequential             2183            1347                  172              31              2.95
+
+ A joint                  2304            1146                   42              12              1.68
+
+ A joint + 1              2304            1558                   44              13              2.75
+
+ A joint + 3              2300            1773                   47              14              3.57
+
+ B sequential             2159            1469                  112              36              2.70
+
+ B joint                  2304            1321                   46              38              1.52
+
+ B joint + 1              2304            1610                   57              36              1.94
+
+ B joint + 3              2304            1845                   63              34              2.66
+
+
+
+
+                                                                                       208   /   1 of 2
+
+<PARSED TEXT FOR PAGE: 198 / 198>
+
+ MAHORAGA        /   PRIVATE RESEARCH                          ROHIT KUMAR GOND
+
+
+Boundaries
+Each set has 144 sequences, eight selected failures per sequence, two widths, and 384 control
+questions per width. Previously correct control denominators are 110,256 and 110,004. Reuse
+across sequences means counts are paired observations, not independent trials. Some checkpoints
+had fewer than eight eligible mistakes, so extra.py supplies additional candidate worlds for those
+only. All variants see the same sequences within a set.
+
+Only next-city prediction with a supplied answer preﬁx was evaluated. The one-extra approach uses
+16 inputs for eight labels. Both solvers have a cap of 40 update attempts but diﬀerent math and
+unequal total compute. CPU timings exclude feature extraction, including extra wordings, and
+evaluation. This batch method requires retaining the corrections. Study 207's rollback timings do not
+carry over. Aggregated controls hide width diﬀerences, so consult width.txt. The frozen checkpoints
+remain intact.
+
+Reproduce
+Python and NumPy 2.3.5. Run in an extracted working copy. The caches are regenerated.
+
+  sha256sum -c SHA256SUMS
+  python prepare.py
+  python study.py cache
+  python fresh.py
+  python extra.py
+  python study.py fresh
+  python augment.py
+  bash replicate.sh
+  python validate.py
+  python audit.py cache.csv fresh.csv augment.csv replication/fresh.csv replication/augment.csv
+
+
+
+study.py includes the active solver. protect is a sequential penalty ablation. joint in the CSV denotes
+a separate iterative projection baseline. The table's joint solver is active. extra1 and extra3 use
+active. work counts diﬀerent operations by method and cannot compare compute. width.txt lists
+target, alternate, broken and repaired counts.
+
+Next test — Remove the fourth correction from a joint batch, rebuild the seven remaining
+constraints and measure target retention, unrelated regressions and total time including feature
+extraction. Compare against independent re-ﬁtting from the untouched checkpoint.
+
+
+
+    208 / Replication · set B
+    Sequences retaining all eight corrections at both widths
+
+
+    Sequential                                                                          106/144
+
+
+    Joint + 1 wording                                                                   144/144
+
+
+    Correct alternate answers increased from 1,469 to 1,610.
+
+    Control predictions lost fell from 112 to 57.
+
+
+
+
+                                                                                          208     /   2 of 2
