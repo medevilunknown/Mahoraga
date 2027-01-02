@@ -1,0 +1,984 @@
+<PARSED TEXT FOR PAGE: 39 / 198>
+
+                                                                                                               32
+
+
+          MAHORAGA          /   SYSTEMS RESEARCH              06                    30 DECEMBER 2026
+
+
+
+
+When does memory hurt?
+Each npm question pairs the description of a command with its own name and one other command. The
+source page determines the correct answer. We cache both orders and replay three position patterns, then
+invert each pattern. The two orders share one question and should be treated as a pair.
+
+
+
+Accuracy by position pattern (%)
+Test                                           Fixed                  Six changes         Randomized
+
+npm / text only                                86.81                  86.81               86.81
+
+npm / memory                                   95.14                  93.75               85.42
+
+Python / text only                             93.83                  93.83               93.83
+
+Python / memory                                99.02                  97.38               91.40
+
+
+The Python test used the first docstring lines of 72 standard-library modules. We kept the threshold
+unchanged and varied distractors and order over 100 seeds. Memory won in 92 of 100 six-change runs
+and 14 of 100 randomized runs. These are repeated trials over the same modules. The language model did
+not run on this transfer set.
+
+
+
+
+Interpretation and limits
+
+Memory transfers an earlier position to a later uncertain decision. In a random stream, past position has no
+predictive value. A weak word match can still contain information. Overriding it can reduce accuracy. The
+threshold sweep reinforces this risk. Raising the cutoff from 0.10 to 0.25 reduced randomized npm scores
+from 123 to 107 correct out of 144.
+
+
+
+The task favors name matching. Command descriptions may contain the answer, while other descriptions
+admit several valid commands. The score measures source identification under simulated field movement.
+General task adaptation, web reliability and memory savings require independent tests.
+
+
+
+Exploratory follow-up. On 100 new Python orderings, using memory only when recent strong matches
+were stable raised randomized accuracy from 91.10% to 93.31%. Text alone reached 93.97%. This filter
+reduced the penalty but did not eliminate it.
+
+
+Data sources: npm CLI 11.21.3 and Python 3.12. Model: HuggingFaceTB/SmolLM2-135M-Instruct,
+custom quantization. AI assistance supported code, analysis and drafting.
+
+Rohit Kumar Gond     /   Working paper   /   Local inference and replay                                2/2
+
+<PARSED TEXT FOR PAGE: 40 / 198>
+
+                                                                                                                  33
+
+
+MAHORAGA      /   RECONSTRUCTED STUDY       /   07                                        30 DECEMBER 2026
+
+
+
+
+Can two agreeing fields be wrong?
+A documentation parser can extract a plausible command name from a title and a heading. If
+a single build produces both, agreement may only confirm that the same source was repeated.
+We tested this failure using the 74 npm 11.21.3 command records.
+
+Protocol
+The local prototype learned field and splitting operations from two pages and required two
+validation pages before reuse. The remaining 70 records supplied filenames, titles and
+headings for replay. Synthetic variants removed the heading or replaced one or both fields
+with a neighboring record. Filenames supplied the scoring labels.
+
+ Condition and rule                                           Correct           Wrong             Withheld
+
+ Original, require both fields                                     70                 0                     0
+
+ Missing heading, require both                                      0                 0                     70
+
+ One stale field, require both                                      0                 0                     70
+
+ Both stale, require both                                           0                70                     0
+
+ Original, require separate origins                                 0                 0                     70
+
+ Both stale, falsely separate origins                               0                70                     0
+
+
+The origin rule prevented acceptance of shared fields, including all 70 correct examples.
+Assigning an artificial second origin restored every error. Provenance judgments require a
+source outside the fields being checked.
+
+Supplementary order-bias check
+The accompanying experiment subtracted reversed A/B score margins and used them to
+resolve close text matches. Correct orderings fell from 125 to 118 out of 144 on npm and
+from 57 to 54 out of 96 on a manually constructed Python task. Both orderings of each
+question are related observations.
+
+Reconstructed from Mahoraga-07.zip, core2/outcomes.csv, the two README files and bias tables. Development
+used the same document family. Results are exploratory.
+
+
+
+
+ROHIT KUMAR GOND      /   WORKING PAPER                                                                      07
+
+<PARSED TEXT FOR PAGE: 41 / 198>
+
+                                                                                                               34
+
+
+         MAHORAGA          /    SYSTEMS RESEARCH             08                   30 DECEMBER 2026
+
+
+
+
+When should an assistant doubt its memory?
+An assistant remembers that a meeting starts at noon. Two copies of an updated notice say 2 pm. It can
+mention the new time provisionally, flag noon as disputed and wait for independent confirmation before
+saving a replacement. These are three separate decisions.
+
+
+
+Fewer incorrect writes can mean more incorrect answers
+We simulated a changing fact reported by three sources. In the known-copy condition, two sources share
+the same upstream value. Requiring agreement from distinct origins twice in a row reduced incorrect
+writes from 0.780 to 0.008 per session. Yet the old value remained available for longer, increasing
+incorrect recalls from 4.62 to 15.03.
+
+
+
+Average outcomes across 80 later requests, known copies
+
+   Correct                     Wrong                   Withheld
+
+
+One check
+                   74.75 / 4.62 / 0.63
+
+
+Two checks
+                   61.62 / 15.03 / 3.34
+
+
+Two + flag
+                   54.30 / 0.80 / 24.90
+
+
+
+The flag stops a remembered value from being repeated after a conflicting candidate wins. It preserves the
+value internally. Reconfirmation can restore it. Saving the new value requires the usual evidence.
+
+
+
+
+Does the controller withhold the right answers?
+At the same answer count, randomly withholding responses would leave an expected 10.50 wrong recalls.
+The flag left 0.80. The paired reduction was 9.70 errors per session (95% bootstrap interval 9.46 to 9.93).
+The controller also withheld 24.90 of 80 requested answers. A system that needs a response every time
+would need another source of evidence.
+
+
+
+The test measures one stored fact at a time. Its results do not establish real-world reliability, language
+model accuracy or long-term retention across process restarts.
+
+
+Rohit Kumar Gond    /   Working paper   /   Synthetic simulation                                         1/2
+
+<PARSED TEXT FOR PAGE: 42 / 198>
+
+                                                                                                               35
+
+
+         MAHORAGA         /   SYSTEMS RESEARCH               08                   30 DECEMBER 2026
+
+
+
+
+When all the sources share an error
+In the hardest condition all reports occasionally repeated the same obsolete answer for several rounds. A
+dispute flag only helps when the system sees contrary evidence. Here it still returned nearly 20 wrong
+answers per 80 requests.
+
+
+
+Two checks with a dispute flag
+Source condition                       Correct           Wrong     Withheld           Random errors
+
+Independent                            66.50             0.82      12.69              7.652
+
+Known copies                           54.30             0.80      24.90              10.495
+
+Hidden copies                          61.36             1.82      16.82              8.352
+
+Shared error bursts                    39.54             19.71     20.75              24.62
+
+
+
+Random errors are expected counts from retaining the same number of responses uniformly among
+available unflagged-policy outputs in each session. This comparison isolates the value of choosing which
+answers to withhold.
+
+
+
+Protocol
+Each session contains 80 observations of one fact with five changes. Each source is available with
+probability 0.8. Its error probability is 0.12 and an error points to the previous value. Copies share their
+underlying value but have independent availability. Hidden copies are mislabeled as separate origins. In
+the burst condition, each step has a 9% chance of starting four steps of shared errors. Overlapping bursts
+extend the period.
+
+
+
+An immediate answer requires a unique plurality. A tie produces no answer. A check requires two
+reported origins supporting that winner. Two successive checks for the same candidate allow a write. A
+changed winner flags the saved value immediately. One supported reconfirmation of the saved value
+clears the flag. Each observation is followed by a recall with no fresh data.
+
+
+
+
+After exploration on 1,000 seeds, we tested 500 fresh seeds per condition. Paired intervals use 2,000
+session resamples. The random control was added after inspecting the results.
+
+
+Related work: Dong, Berti-Equille and Srivastava, Integrating Conflicting Data: The Role of Source
+Dependence (2009). AI assistance supported code, analysis and drafting.
+
+Rohit Kumar Gond   /   Working paper    /   Synthetic simulation                                        2/2
+
+<PARSED TEXT FOR PAGE: 43 / 198>
+
+                                                                                                               36
+
+
+         MAHORAGA           /   SYSTEMS RESEARCH              09                 30 DECEMBER 2026
+
+
+
+
+When is a question worth asking?
+A small offline assistant can keep learning if it can decide when to request fresh evidence. We gave a
+controller eight checks across 80 requests and asked whether using those checks to resolve uncertainty
+would improve subsequent answers.
+
+
+The value of remembering a correction
+We compared two copies of the same system. Both received answers on the same eight requests. Only one
+retained those answers. We excluded all eight checked requests from the comparison below. Each bar
+shows the extra correct answers on the other 72 requests when the controller asked about missing or
+disputed information.
+
+
+Mean gain on later requests when two familiar values alternate
+
+   Reliable checks                           15% incorrect checks
+
+
+                                                                                                  7.47
+Known copies
+                                                                                   5.85
+
+
+                                                                    3.51
+Independent errors
+                                                           2.69
+
+
+                                                               3.06
+Hidden copies
+                                                      2.25
+
+
+                                                       2.36
+Shared errors
+                                                   1.97
+
+
+
+Figure 1. Across 300 sessions with known copies and reliable checks, keeping the answer yielded 7.47
+extra correct responses (paired 95% bootstrap interval 6.92 to 8.00). It also produced 0.15 extra wrong
+responses. Most of the improvement came from reducing abstentions.
+
+
+
+Why ask about familiar information?
+A return to an earlier state can be a meaningful change. A rule that prioritizes unseen values can miss it.
+When two familiar values alternated and two sources copied one another, resolving uncertainty yielded
+71.07 correct answers per 80, compared with 63.86 for novelty.
+
+
+
+
+Rohit Kumar Gond     /   Working paper   /   Synthetic simulation                                        1/2
+
+<PARSED TEXT FOR PAGE: 44 / 198>
+
+                                                                                                                37
+
+
+          MAHORAGA        /   SYSTEMS RESEARCH              09                   30 DECEMBER 2026
+
+
+
+
+Which checks should the controller spend?
+Each method has the same budget. Scheduled checks occur every ten requests. Novelty prioritizes
+candidates that differ from the stored fact and have never been verified, or an empty store. Ask checks a
+missing or disputed memory. Paced applies the same rule while limiting how early it spends checks. All
+methods use any remaining checks at the end.
+
+
+
+Known copies, recurring values and reliable verification
+
+Method                           Correct               Wrong         Withheld              Later gain
+
+Scheduled                        63.14                 0.70          16.17                 4.17
+
+Ask                              71.07                 0.91          8.03                  7.47
+
+Novelty                          63.86                 0.83          15.31                 3.76
+
+Paced                            70.64                 0.89          8.47                  7.31
+
+
+The first three counts include the eight reviewed requests. Later gain compares each policy with its own
+answer-only control. These controls have different review times. A higher correct count does not imply
+lower risk. Ask returned slightly more wrong answers than Scheduled.
+
+
+Methods and limits
+The synthetic fact changes five times. Its values are either new at each change or alternate between two
+labels. Three reports are independently present with probability 0.8. Reports have a 12% chance of giving
+the previous value. One pair may copy with shared or distinct origin labels. In the shared-error condition,
+each step has a 9% chance of starting four rounds of synchronized errors.
+
+
+
+The underlying controller requires two consecutive agreements backed by two reported origins. A
+conflicting winner flags memory. Reviews immediately replace memory. Incorrect reviews supply a fixed
+invalid label. In the shared-error condition with recurring values and reliable checks, Ask still returned
+16.34 wrong answers per session.
+
+
+We used 300 fresh seeds per source and recurrence combination, paired across methods and review
+quality. Intervals resample sessions 2,000 times. The policy is hand-coded. This is a test of selective
+verification, with no neural training, human participants or real verification service.
+
+
+
+Related work: Zliobaite et al., Active Learning With Drifting Streaming Data (2014). DOI
+10.1109/TNNLS.2012.2236570. AI assistance supported implementation and writing.
+
+
+Rohit Kumar Gond   /   Working paper   /   Synthetic simulation                                           2/2
+
+<PARSED TEXT FOR PAGE: 45 / 198>
+
+                                                                                                             38
+
+
+            MAHORAGA      /   SYSTEMS RESEARCH                10               30 DECEMBER 2026
+
+
+
+
+What happens without instructions?
+We separated three situations that can look identical from outside. The user gives no task. The system
+receives no observations. The system receives misleading observations. A small controller needs a
+different response to each one.
+
+
+1 Is idle learning worth its cost?
+
+In the first 32 events no user requested an answer. A waiting controller performed no reads. An observer
+with prior permission processed 96 reports and learned eight values. Neither emitted an answer. In the
+absence of reports and a working verifier, neither could discover the hidden values. These actions were
+programmed. The test does not show spontaneous motivation.
+
+
+When tasks began, the observer and a controller starting from scratch each averaged 15.997 correct
+answers out of the first 16 under normal conditions. The fresh controller could read current reports
+immediately. Idle collection provided no measurable advantage on that metric.
+
+
+
+
+2 What happens when two reports repeat the same lie?
+We made two fields echo one false value under distinct labels while a third remained accurate. Each row
+shows the mean outcome over 300 runs. The recovery period begins when ordinary reporting resumes.
+
+
+
+
+Controller                         Correct               Wrong     Withheld            Correct after
+
+Plurality                          0                     24        0                   23.91
+
+Flag and verify                    4.09                  0         19.91               0
+
+Flag and recheck                   5.34                  0         18.66               12.61
+
+
+Each period contains 24 requests. Refusing to answer prevented errors during the disturbance but left the
+first protected controller unable to resume service. Rechecking restored about half the answers. This
+improvement was possible because the previously stored values were still correct.
+
+
+
+
+Design recommendation. Wait by default. Make background observation opt-in and bounded. Expose a
+disputed state separately from a verified answer. Test recovery after a disturbance ends.
+
+
+
+
+Rohit Kumar Gond   /   Working paper   /   Synthetic simulation                                        1/2
+
+<PARSED TEXT FOR PAGE: 46 / 198>
+
+                                                                                                                  39
+
+
+         MAHORAGA          /   SYSTEMS RESEARCH              10                    30 DECEMBER 2026
+
+
+
+
+What if the first lesson is wrong?
+A controller that asks only when it detects disagreement has a blind spot. When all three reports agree on
+the same false value from the start, the controller never sees a conflict. It returns 40 wrong answers in its
+first 40 requests.
+
+
+
+3 The cost of checking everything at startup
+
+In a separate stress test, we gave the controller eight trusted checks for eight keys. Checking every key on
+first use prevented all 40 errors. It answered the first 16 correctly, then withheld all 24 answers in the next
+period. The same budget was no longer available when the world changed.
+
+
+
+Correct answers during a genuine change, out of 24
+
+
+Check on conflict                                                                               22.73
+
+
+Check first use                                              9.32
+
+
+
+The independent checker was assumed reliable for this comparison. In another condition with a
+misleading checker, the recovery controller gave 5.34 wrong answers per 24 requests. A checker is itself a
+source whose reliability matters.
+
+
+
+4 Protocol and limits
+
+Each session visits eight four-valued keys in shuffled cycles. It has 32 idle events and 64 requests split
+into 16 initial, 24 challenge and 24 recovery requests. Ordinary reports have independent 4% error
+probabilities. A real change shifts four keys. The initial simulation used 300 seeds. We evaluated recovery
+and first-use checks on separate sets of 300 seeds each.
+
+
+
+To clear a dispute without external review, the controller needs two consecutive visits with at least two
+distinct origins unanimously supporting the saved value. It also withholds answers when reports
+disappear. Shutdown is a terminal event. Tests confirmed that a later request left state unchanged.
+
+
+
+
+This private experiment used synthetic events only. No network, device attack, survival drive or neural
+training was involved. AI assistance supported implementation, analysis and writing.
+
+
+Rohit Kumar Gond    /   Working paper   /   Synthetic simulation                                          2/2
+
+<PARSED TEXT FOR PAGE: 47 / 198>
+
+                                                                                                                       40
+
+
+MAHORAGA      /   RECONSTRUCTED STUDY          /   11                                          30 DECEMBER 2026
+
+
+
+
+What if every check shares one error?
+Agreement among three checks is meaningful only under an error model. We compare two
+binary decision rules. Majority accepts the value backed by at least two checks. Unanimity
+accepts only when all three agree and otherwise withholds judgment.
+
+Assumptions and derivation
+Let p = 0.10 denote each checker’s conditional error probability when checks are
+independent. With probability q, a common failure instead makes all three wrong. In the
+independent branch the probability of exactly k errors is the binomial probability for three
+trials.
+
+Majority is wrong with probability q + (1 − q)[3p²(1 − p) + p³]. Unanimity is wrong with
+probability q + (1 − q)p³ and correct with probability (1 − q)(1 − p)³. Its remaining
+probability is abstention. All percentages use the full population of decisions.
+
+ Rule                              Shared risk               Correct              Wrong              Unresolved
+
+ Majority                                    0%              97.20%                2.80%                         0%
+
+ Unanimity                                   0%              72.90%                0.10%                  27.00%
+
+ Majority                                  10%               87.48%               12.52%                         0%
+
+ Unanimity                                 10%               65.61%               10.09%                  24.30%
+
+
+Interpretation
+Two realities with identical observations cannot be distinguished by counting those
+observations. When copies share a source, a new measurement may be more useful than
+another vote. An inability to decide is itself a result the controller should be able to return.
+
+Increasing q also raises the individual marginal error probability from 10% to 19%. This
+comparison does not isolate correlation at constant marginal accuracy. It illustrates a shared
+failure burden added to the original independent branch.
+
+Reconstructed from the discussion and recalculated in audit.py. The assumed probabilities are hypothetical. No
+original standalone Study 11 report or empirical data file was located.
+
+
+
+
+ROHIT KUMAR GOND     /   WORKING PAPER                                                                            11
+
+<PARSED TEXT FOR PAGE: 48 / 198>
+
+                                                                                                                     41
+
+
+MAHORAGA      /   RECONSTRUCTED STUDY         /   12                                         30 DECEMBER 2026
+
+
+
+
+When accurate prefetching costs time
+Eight small neural classifiers received different pixel permutations of the same
+handwritten-digit dataset. Each had one hidden layer of 256 units. We trained on 1,347
+images and held out 450. A supplied ID chose the appropriate network. The study evaluates
+execution given the correct ID.
+
+Repeating cycle of eight specialists
+ Policy                                                 Payload, bytes         Median ms              Correct
+
+ Resident float32                                               614,720              7.105           441 / 450
+
+ Resident packed int8                                           153,808             26.276           441 / 450
+
+ Three slots on demand                                           57,678             29.593           441 / 450
+
+ Prefetch most likely next                                       57,678            120.441           441 / 450
+
+ Confidence threshold                                            57,678            127.929           441 / 450
+
+ Threshold plus timing check                                     57,678             40.537           441 / 450
+
+
+The confidence rule required at least two transitions and a frequency of 75%. It correctly
+anticipated all 433 speculative reads in the cycle. Submitting work to a background thread
+still cost more than immediate reads of small cached files.
+
+Implementation and limitations
+The controller compared an early sample of speculative and synchronous step times,
+disabling further speculation when slower. On the cycle it typically issued nine speculative
+reads. It reduced overhead relative to unrestricted prediction but remained slower than
+demand.
+
+Each packed tensor used a float scale. The runtime unpacked each network into float32 on
+every request. The table counts reserved file payload only. It excludes decoded arrays,
+process overhead and OS caches. All packed policies agreed on predicted classes.
+
+Reconstructed from Mahoraga-12-study.zip. The pilot contained five methods. The main rerun tested six methods
+over four patterns and ten repetitions, producing 240 rows. The timing check was designed after the pilot.
+
+
+
+
+ROHIT KUMAR GOND     /   WORKING PAPER                                                                          12
+
+<PARSED TEXT FOR PAGE: 49 / 198>
+
+                                                                                                               42
+
+
+
+MAHORAGA / SYSTEMS RESEARCH                 13                                          30 DECEMBER 2026
+
+
+
+
+When does prefetching pay?
+We compared two ways to reduce waiting for model weights. One keeps more specialists in memory by
+packing weights into bytes. The other loads the predicted next specialist while computing the current
+request. The choice depends on how often weights are reused and how much time a read can hide.
+
+
+1    At a fixed cache budget, keep all four if they fit
+With an 8 MiB file cache, one FP32 matrix or four packed matrices fit. Cycling through four specialists for
+40 requests required 40 reads with FP32 and four when packed. Packed execution won 14 of 15 paired
+trials despite unpacking the matrix on each request.
+
+
+FP32 / one slot                                                                                   120.97 ms
+
+Packed / four slots                                                                               88.72 ms
+
+
+2    With two slots, larger reads can justify prediction
+We then compared packed loading strategies with room for just two of the four specialists. All 31
+predictions per run were correct. The smaller transfers still lost time to scheduling.
+
+
+Packed matrix                   On demand                   Prefetch                        Prefetch wins
+
+128 KiB                         4.83 ms                     12.09 ms                        0 / 15
+
+512 KiB                         24.87 ms                    25.96 ms                        4 / 15
+
+2 MiB                           113.96 ms                   95.25 ms                        15 / 15
+
+In a separate five-repeat sweep, adding a simulated transfer delay of one second per GiB shifted the 512
+KiB case. Prefetching won all five cyclic trials and lost all five random trials on elapsed time. The random
+workload used eight possible specialists. Workload order and diversity both changed.
+
+
+
+3    What the experiment establishes
+We ran 360 exploratory and 180 follow-up sequences on an x86-64 CPU. Each timing is a median for 40
+matrix-vector products with 256 input features. We shuffled method order and checked identical outputs
+within each trial. Synthetic weights were chosen to be exactly representable in both formats. This isolates
+scheduling and decoding costs. It cannot measure quantization loss on a trained model.
+
+
+Files were freshly written and likely cached by the OS. The follow-up used no artificial delay. Cache
+budgets count file payload only. Device RAM, energy, cold SSD reads, LLM generation and two-layer
+prediction remain untested. Treat these sizes as observations for this implementation.
+
+
+
+
+Rohit Kumar Gond / Private working paper               AI assistance in implementation, analysis and writing
+
+<PARSED TEXT FOR PAGE: 50 / 198>
+
+                                                                                                              43
+
+
+
+MAHORAGA / SYSTEMS RESEARCH                 14 | REV. 1                                30 DECEMBER 2026
+
+
+
+
+Two layers ahead
+Can a smaller weight buffer preserve language-model outputs, and can advance reads hide the cost? We
+ran the private Mend Connector Q8 checkpoint of SmolLM2-135M-Instruct on a native x86-64 CPU
+harness. Its 30 dense layers run in a known order. No expert prediction is required.
+
+
+
+1    Weight buffers and elapsed time
+Policy                         Weights                Median time                  Wins vs demand
+
+Fully resident                 129.16 MiB             376.9 ms                     9/9
+
+On demand                      30.59 MiB              550.2 ms                     Baseline (self)
+
+One layer ahead                33.99 MiB              672.5 ms                     2/9
+
+Two layers ahead               37.39 MiB              624.3 ms                     4/9
+
+The original timing run favored keeping all weights resident. On demand used 76.3% less weight storage
+in application buffers. Each streamed policy still requested 1.497 GB across 14 forward passes.
+Lookahead can overlap those reads with computation, but cannot eliminate them.
+
+
+
+2    What stayed identical?
+All four policies produced byte-identical native output scores across all eight generated positions, with
+49,152 scores per position. Greedy tokens also matched the original WebAssembly engine. The prompt
+"Water freezes at" continued with "100". The controller preserved that error too.
+
+
+
+3    Protocol and limits
+Nine randomized blocks each ran four fresh processes. Each process completed two raw prompts, "The
+capital of France is" and "Water freezes at", generating four tokens each. Timings cover both prompts
+together. Streaming used one 3.40 MiB slot per active or future layer, with the embedding table and final
+normalization always resident. One worker served the lookahead modes.
+
+
+
+Initial loading and allocation were excluded. The OS file cache was left warm. Weight buffers exclude KV
+state, scratch memory and system caches. These are paired pilot measurements on one host. They
+cannot establish total RAM, physical SSD throughput, battery cost, general accuracy or mobile
+performance. The next test should retain selected layers and measure avoided reads.
+
+
+
+
+Model and tokenizer / Hugging Face TB, SmolLM2-135M-Instruct, Apache 2.0
+
+
+
+
+Rohit Kumar Gond / Private working paper              AI assistance in implementation, analysis and writing
+
+<PARSED TEXT FOR PAGE: 51 / 198>
+
+                                                                                                             44
+
+
+
+MAHORAGA / SYSTEMS RESEARCH                15                                         30 DECEMBER 2026
+
+
+
+
+Read each layer once per prompt
+Can we reduce transfers without reserving more space for weights? We changed the order of computation
+in the Mend Connector Q8 runtime. Processing all known prompt tokens together cut logical layer reads by
+42.9% and median elapsed time by 28.2% at the same weight-buffer size.
+
+
+
+1    Paired results for two prompts
+Method                         Weights            Reads         Median                Wins vs demand
+
+On demand                      30.59 MiB          420           684.0 ms              Baseline (self)
+
+Keep eight layers              57.78 MiB          316           598.4 ms              5/9
+
+Group prompt tokens            30.59 MiB          240           491.3 ms              8/9
+
+Group and keep eight           57.78 MiB          184           466.8 ms              9/9
+
+In nine randomized blocks we timed each method once per block. Wins count lower total time than on
+demand in the same block. Timings exclude startup. The fresh baseline differs from Paper XIV, so
+comparisons use only this run. Keeping eight layers alongside grouping cost another 27.19 MiB.
+
+
+
+2    Where the savings came from
+The two prompts contained five and three tokens. Ordinarily the runtime loads 30 layers for each of those
+eight inputs. Grouping loads each layer twice across both prompts and processes all positions in causal
+order. This cuts prompt reads from 240 to 60. The six subsequent decoding steps still cost 180 reads.
+Retaining eight layers from first use lowers the combined total to 8 + 22 x 8 = 184.
+
+
+
+3    Validation and limits
+All 36 runs matched the saved Paper XIV output scores byte for byte across eight generated positions. We
+used the same two raw prompts and SmolLM2-135M-Instruct Q8 weights on an x86 CPU. This checks
+execution fidelity on a small sample. It does not establish answer quality.
+
+
+
+Weight buffers exclude attention state, scratch space and the OS cache. Grouping also stores 2,304 bytes
+per input token, up to 11.25 KiB here. Reads count file requests, not physical SSD transfers. For long
+generated replies the share saved by grouping alone will shrink. A follow-up should vary the
+input-to-output length ratio and bound the prompt buffer.
+
+
+
+Model and tokenizer / Hugging Face TB, SmolLM2-135M-Instruct, Apache 2.0
+
+
+
+Rohit Kumar Gond / Private working paper             AI assistance in implementation, analysis and writing
+
+<PARSED TEXT FOR PAGE: 52 / 198>
+
+                                                                                                           45
+
+
+
+MAHORAGA / SYSTEMS RESEARCH                16                                       30 DECEMBER 2026
+
+
+
+
+First token and sustained generation
+Grouping known prompt tokens saves layer reads before the first answer. Can the benefit last through a
+longer reply? We timed 32 greedy positions on SmolLM2-135M-Instruct Q8, separating prompt processing
+from generation of the next 31 tokens.
+
+
+
+1    Median results from five runs per condition
+
+5 input tokens
+Policy                      First (ms)          Tokens/s       Total (s)     RSS (MiB)      Wins
+
+On demand                   183.9               24.10          1.470         34.1           Baseline
+
+Grouped                     131.2               14.07          2.369         34.0           0/5
+
+Grouped + 8 layers          128.5               16.55          1.990         61.4           1/5
+
+
+
+
+17 input tokens
+Policy                      First (ms)          Tokens/s       Total (s)     RSS (MiB)      Wins
+
+On demand                   792.2               18.68          2.361         34.5           Baseline
+
+Grouped                     294.9               16.85          2.135         34.8           3/5
+
+Grouped + 8 layers          279.8               20.55          1.778         61.8           4/5
+
+
+
+First measures inference time to the first generated token. Tokens/s covers the subsequent 31 positions.
+RSS measures peak resident memory of the native process. Wins count lower total time than on demand
+in the same block. Startup, tokenizer and initial embedding reads are excluded.
+
+
+
+2    Why grouping saves less as replies grow
+For the 17-token prompt, grouping saves 480 layer reads at every output length. This is 80% of the 600
+reads for four output tokens, but only 33.3% of 1,440 reads at 32. Keeping eight layers after first use
+further reduces the 32-token total to 712 reads. Each read requests 3,564,288 bytes.
+
+
+On demand                                                                                   1440
+
+Grouped                                                                                     960
+
+Grouped + 8 layers                                                                          712
+
+
+
+
+Rohit Kumar Gond / Private working paper                                                      1 / 2
+
+<PARSED TEXT FOR PAGE: 53 / 198>
+
+                                                                                                                46
+
+
+
+MAHORAGA / SYSTEMS RESEARCH                      16                                  30 DECEMBER 2026
+
+
+
+
+Which comparisons held up?
+
+3    Loading order preserved native results
+The three loading policies returned identical native score arrays for each prompt in all 30 runs. We
+checked 32 positions with 49,152 output scores per position. This agreement is specific to the native build
+and these two inputs.
+
+
+
+4    Longer replies exposed a runtime difference
+The first validation attempt stopped when a greedy token differed from WebAssembly. We kept the
+standard native math for the timing study and tested cross-engine agreement separately. The first
+mismatch appeared at position 28 for the five-token prompt and 22 for the 17-token prompt.
+
+
+
+For a diagnostic run we evaluated power, exponential, sine and cosine in double precision before returning
+each result as a float. The revised native build matched all 32 WebAssembly token IDs for both prompts
+under all three policies. This does not establish identical scores across engines or identify one function as
+the cause. Page 1 timings exclude this diagnostic build.
+
+
+
+
+5    Practical interpretation
+The short prompt finished fastest on demand. On the longer prompt, grouping with eight retained layers
+cut median time from 2.36 to 1.78 seconds, at a cost of 27.25 MiB in median peak RSS. Grouping alone
+still reached the first token in about 295 ms. The two inputs differ in content and length. Five repeats per
+condition are too few to set an automatic switching threshold.
+
+
+
+
+Each randomized block ran three policies in separate Linux x86-64 processes per prompt. The OS file
+cache was left warm. The 4- and 16-token checkpoints are prefixes of the 32-token measurements. Timing
+variability matters here. After the first token, on-demand and grouped-only runs use the same decoding
+routine and layer-read count. Their throughput gap needs a controlled repeat.
+
+
+
+
+No mobile energy, physical SSD traffic or answer quality was measured. The next comparison should use
+the revised math, more prompts, balanced run order and independent timing of decoding.
+
+
+
+Hugging Face TB / SmolLM2-135M-Instruct / Apache 2.0
+
+AI assistance supported implementation, analysis and writing.
+
+Rohit Kumar Gond / Private working paper                                                          2 / 2
+
+<PARSED TEXT FOR PAGE: 54 / 198>
+
+                                                                                                             47
+
+
+
+MAHORAGA / SYSTEMS RESEARCH                  17                                    30 DECEMBER 2026
+
+
+
+
+Does switching strategies pay?
+A rule based on input length and available memory improved on loading each layer on demand. Simply
+grouping known prompt tokens was at least as competitive in this pilot. It used less peak memory than
+keeping eight layers available for the next token.
+
+
+
+1    Six raw inputs, 12 output positions each
+
+Policy                           Total (s)          First (ms)      Reads              Peak MiB
+
+Demand                           5.146              420.3           4020               34.25
+
+Group                            3.699              179.0           2160               34.25
+
+Group + 8 layers                 3.702              187.1           1632               61.50
+
+Selector, 40 MiB                 3.729              205.4           2340               34.25
+
+Selector, 72 MiB                 3.861              211.3           2076               61.50
+
+
+Total sums six median inference times. First averages per-input median times to the first output position.
+Reads count layer requests to the file system. Peak is the highest native process RSS observed. The
+eight-layer policy exceeded the 40 MiB budget on all six inputs.
+
+
+
+2    Test design
+
+Study XVI used 5 and 17 input tokens. We set the new threshold halfway between them before testing.
+Below 11 tokens the selector uses demand. Otherwise it groups prompt tokens, retaining eight layers
+when the budget reaches 72 MiB. It defers below 40 MiB. These budgets guide a replay of recorded
+timings. They do not constrain the operating system.
+
+
+
+
+We used 2, 3, 4, 14, 20 and 25 input tokens. Three repetitions rotated policy order so every method ran
+once in each position. Results cover 54 fresh native processes. The two selector rows reuse those
+measurements and exclude dispatch time. All 12 positions count even after a stop signal.
+
+
+
+
+The 40 MiB selector trailed grouping by 0.8%. With 72 MiB it trailed by 4.4%. Grouping and retaining eight
+layers differed by less than 0.1% overall. The small sample cannot establish a reliable timing difference.
+Fewer reads alone did not guarantee a faster result.
+
+
+
+
+Rohit Kumar Gond / Private working paper                                                        1 / 2
