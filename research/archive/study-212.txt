@@ -1,0 +1,119 @@
+<PARSED TEXT FOR PAGE: 1 / 2>
+
+MAHORAGA       /   STUDY 212         +   PRIVATE
+
+
+
+Choosing a local skill
+Rohit Kumar Gond       /   02 January 2027
+
+
+
+
+A user can now ask for one of eight local operations using an English phrase and quoted inputs. Two
+operations use previously learned relation tables. Six are built-in string functions. This prototype tests
+the controller independently of the language model.
+
+
+
+Follow-up requests before teaching
+
+Selector                                     Correct of 32             False actions of 24
+
+Word overlap                                 28                        23
+
+Overlap plus filters                         27                        14
+
+Full phrase match                            16                        0
+
+
+All other requests were deferred. Simple overlap treated a request to count vowels as a command to
+count every character. The stricter matcher refused that request but also missed half the valid
+phrasings.
+
+
+
+
+What one clarification can teach
+
+A simulated reviewer supplied a skill choice and three labeled demonstrations for each missed phrase.
+We accepted a phrase only when one operation fit all examples. All 16 phrases then worked on
+changed inputs. Removing them restored the baseline on all 56 follow-up requests.
+
+
+
+
+The additional phrase map serialized to 445 bytes. It recognizes those exact phrases. The test does not
+establish broad paraphrase understanding or autonomous learning of new procedures. A person still
+has to validate the intent.
+
+
+
+
+The grammar was tuned on a separate development panel. Both panels were written for this
+experiment. Full request-level logs accompany the report.
+
+
+
+
+ELASTIC LANGUAGE MODELS       /   RESEARCH NOTE                                                      1/2
+
+<PARSED TEXT FOR PAGE: 2 / 2>
+
+MAHORAGA        /   STUDY 212         +     PRIVATE
+
+
+
+How much does search cost?
+Rohit Kumar Gond     /   02 January 2027
+
+
+
+
+We repeated the storage test with searchable titles and an SQLite full-text index. The synthetic catalog
+contains 100,000 records. Each has a short source label and 144 three-state decisions. The same titles
+and queries were used for both formats.
+
+
+
+
+Database size including the search index
+
+
+Raw tables                                                                           24.17 MB
+
+
+
+Packed tables                                                                        12.82 MB
+
+
+
+
+Packing saved 47.0% of total database space. Median lookup with two identifying keywords took 29.84
+microseconds packed and 27.08 raw. All 300 qualified queries located the requested row. All 300
+ambiguous queries were withheld in both formats.
+
+
+
+
+What remains open
+
+These queries included identifying keywords. The eight-skill language experiment ran separately. This
+does not demonstrate correct free-text routing among 100,000 skills. Executable code, dependencies,
+verification history and model weights are outside these database figures.
+
+
+
+
+Next test independently written requests, including near matches and mistaken feedback. Count the
+number of reviews required per new phrase and the cost of retaining evidence for each approval.
+
+
+
+
+Evidence / Mahoraga-212.zip       +   Study 210 relation lessons
+
+
+
+
+ELASTIC LANGUAGE MODELS       /   RESEARCH NOTE                                                  2/2
