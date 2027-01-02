@@ -1,0 +1,124 @@
+<PARSED TEXT FOR PAGE: 1 / 2>
+
+MAHORAGA         /   STUDY 218       +   PRIVATE
+
+
+
+Learning an unfamiliar instruction
+Rohit Kumar Gond      /   02 January 2027
+
+
+
+
+A new command, tavir, chooses a previous or current location using four yes-or-no flags. The model
+already knows both questions. Can a small controller learn when to ask each one, detect an exception
+and remember the corrected choice?
+
+
+
+One page, two decisions
+
+tavir zuri 1000                                    Zuri was in Mirden.
+
+tavir zuri 1100                                    Zuri is in Velora.
+
+
+The first five examples left one error among 16 settings. An exhaustive check found it. The demo
+verified the revised rule, reloaded it, answered both requests and then forgot the command on explicit
+removal.
+
+
+
+Exact answers on new visual scenes
+
+Wrong rule                                                                                49.74%
+
+
+Five examples                                                                             76.04%
+
+
+Verified table                                                                            94.01%
+
+
+
+Three checkpoints at two widths each received the same 512 questions. The full table improved exact
+answers from 2,336 to 2,888 in 3,072 trials. Both widths had the same totals. The remaining 184 errors
+occurred after choosing the correct question.
+
+
+
+
+All 16 contexts were supplied during verification. This measures reuse on new scenes. The system
+learned a choice between two supported actions. It did not infer a new primitive or improve its language
+weights.
+
+
+
+
+Evidence / demo.txt, transfer.csv and bank.bin
+
+
+
+ELASTIC LANGUAGE MODELS       /   RESEARCH NOTE                                                  1/2
+
+<PARSED TEXT FOR PAGE: 2 / 2>
+
+MAHORAGA        /   STUDY 218      +   PRIVATE
+
+
+
+When every grader agrees
+Rohit Kumar Gond     /   02 January 2027
+
+
+
+
+A short check missed exceptions
+
+With five demonstrations, active selection recovered 512 of 512 simple rules. Random choice recovered
+416. Add one hidden exception and neither method could represent the complete rule. Three more
+checks still admitted 270 incorrect active proposals and 227 incorrect random proposals.
+
+
+
+
+Exhaustive repair cost 37 label requests including proposals and confirmation. The short screen used
+eight. Enumerating all inputs directly would also recover the table with a reliable teacher. This approach
+grows exponentially with the number of flags.
+
+
+
+
+A copied error defeats majority voting
+
+In a separate simulation two graders repeated one wrong answer. Asking a third only on disagreement
+accepted 512 wrong tables. Always consulting a correct third grader and withholding on conflict blocked
+all 512. When all three shared the error, every wrong table passed again.
+
+
+
+
+What fits in 256 bytes?
+
+Sixteen slots each hold a short name, 16 decisions and a complemented copy. We changed the popular
+commands midway through each of eight runs. The percentages show requests served without asking
+the simulated teacher to teach the command again.
+
+
+
+Keep first 16                                                                   59.06%
+
+Replace oldest insertion                                                        80.88%
+
+Replace least recently used                                                     85.56%
+
+
+
+The 256-byte figure excludes code, weights, source evidence and runtime memory. Next, test whether
+the system can defer on unknown settings and reduce teacher calls when complete labels are
+unavailable.
+
+
+
+
+ELASTIC LANGUAGE MODELS     /   RESEARCH NOTE                                                      2/2
