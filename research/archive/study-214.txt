@@ -1,0 +1,124 @@
+<PARSED TEXT FOR PAGE: 1 / 2>
+
+MAHORAGA         /   STUDY 214          +   PRIVATE
+
+
+
+Learning a procedure from failures
+Rohit Kumar Gond       /   02 January 2027
+
+
+
+
+Mahoraga combined six existing text operations into procedures of up to three steps. If the wording was
+unfamiliar, a trusted simulator supplied expected outputs. The learner selected practice inputs,
+discarded inconsistent combinations and retried failed procedures.
+
+
+
+
+Trials passing all 64 final examples
+
+Random probes                                                                         82 / 312
+
+
+Random plus repair                                                                    299 / 312
+
+
+Active probes                                                                         296 / 312
+
+
+Active plus repair                                                                    312 / 312
+
+
+
+
+There were 39 supported behaviors, each repeated under eight probe orders. The final inputs were
+reused. Three practice queries preceded six diagnostic examples for repair. Six separate checks
+screened the result. Final examples were reserved for measurement.
+
+
+
+
+One correction in detail
+
+A procedure trimmed text and counted its characters. On the input ■z it predicted two. The reference
+expected three because lowercasing the dotted capital I adds a combining mark. The search inserted
+lowercase before trimming and counting.
+
+
+
+
+The controller adds no neural parameters. It depends on a reliable reference for unfamiliar jobs. The
+experiment tested a bounded library of string functions, not arbitrary programming or independent
+interpretation of a new goal.
+
+
+
+
+Evidence   /   final.csv and demo.txt
+
+
+
+ELASTIC LANGUAGE MODELS         /   RESEARCH NOTE                                                 1/2
+
+<PARSED TEXT FOR PAGE: 2 / 2>
+
+MAHORAGA         /   STUDY 214      +   PRIVATE
+
+
+
+When passing the checks misleads
+Rohit Kumar Gond      /   02 January 2027
+
+
+
+
+We gave a second set of tasks a hidden exception. An input containing a number sign required a
+special answer. None of the six verification inputs contained that symbol. All 312 repaired procedures
+passed verification, then failed on half of the final examples.
+
+
+
+
+Strengthening the verifier
+
+One check containing all 32 ASCII punctuation marks caught every single-symbol exception. It still
+missed 993 possible ordered pairs. We then generated a sequence that placed every symbol next to
+every other symbol, including itself.
+
+
+
+
+Checks                             Characters           Pairs missed          Triples missed
+
+
+Single symbols                     66                   993 / 1,024           32,738 / 32,768
+
+
+Ordered pairs                      1,066                0 / 1,024             31,749 / 32,768
+
+
+
+These are mathematical coverage counts for substring triggers. Both sets contain six checks. The
+second processes over sixteen times as much text. It still misses most three-character exceptions.
+
+
+
+
+Adoption policy
+
+Keep proposals separate from permanent skills. An explicit review step remains in the demo. We tested
+local saving, reloading and removing one skill without changing the other fifteen entries. The memory
+limit refuses overflow rather than deleting an existing skill.
+
+
+
+
+Next compare verifiers at equal character cost. Include independent tasks whose hidden conditions are
+unknown to the person designing the checks.
+
+
+
+
+ELASTIC LANGUAGE MODELS      /   RESEARCH NOTE                                                   2/2
