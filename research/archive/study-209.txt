@@ -1,0 +1,121 @@
+<PARSED TEXT FOR PAGE: 1 / 2>
+
+MAHORAGA        /     STUDY 209      +   PRIVATE
+
+
+
+Removing one of eight corrections
+Rohit Kumar Gond       /   02 January 2027
+
+
+
+
+Can we undo the fourth correction and keep the other seven? Across 288 sequences from Study 208,
+refitting the surviving corrections on cached features reproduced clean refits byte for byte when the
+input dimensions stayed fixed.
+
+
+
+Output matrices identical to a clean refit
+
+Drop terms directly                                                                           18 / 288
+
+
+
+Refit with variable shapes                                                                    278 / 288
+
+
+
+Refit with fixed shapes                                                                       288 / 288
+
+
+
+
+Why the shortcut failed
+The eight corrections were solved together. Removing the fourth contribution leaves the other
+coefficients unchanged, even though they depended on it. Only 68 of 288 sequences then retained
+every requested answer at both widths. Refitting the seven remaining groups kept all 288.
+
+
+
+With variable batch shapes, 10 refitted matrices differed slightly from the reference. The largest absolute
+weight difference was 0.00000477. Across 230,400 next-token checks, none of those differences
+changed the chosen token. Fixing batch size and padded length removed the discrepancy here.
+
+
+
+
+What rollback leaves behind
+The seven retained prompts passed 4,032 of 4,032 checks. Alternate wording passed 2,791. Against
+the original unedited model, 85 previously correct control predictions broke and 42 errors were repaired.
+Counts include repeated prompts across widths, sequences and checkpoints.
+
+
+
+The fourth answer remained correct in 52 of 576 checks. Reproducing a model trained without one
+correction does not guarantee that the model cannot produce that answer.
+
+
+
+
+ELASTIC LANGUAGE MODELS       /   RESEARCH NOTE                                                    1/2
+
+<PARSED TEXT FOR PAGE: 2 / 2>
+
+MAHORAGA        /   STUDY 209            +   PRIVATE
+
+
+
+What the timing includes
+Rohit Kumar Gond       /   02 January 2027
+
+
+
+
+Median CPU time across 24 paired cases
+
+Operation                                                                   Recompute    Reuse cache
+
+Prepare correction features and metric                                      95.072 ms    0.024 ms
+
+Solve the joint update                                                      2.801 ms     2.471 ms
+
+Validate both widths                                                        249.003 ms   0.288 ms
+
+Total elapsed                                                               358.269 ms   2.853 ms
+
+
+Stage medians need not sum to the median total. We timed one sequence per checkpoint on each
+panel. Weights and tokenized inputs were ready. Caching moved most of the work to preparation. The
+warm result depends on reusing the same validation questions.
+
+
+
+
+Memory and validity
+The warm path retained 341,248 bytes of numerical arrays. Peak process RSS reached 39,828 KiB with
+recomputation and 39,868 KiB with reuse. These process measurements include interpreter and
+temporary storage. They do not isolate the cache or measure phone memory and energy.
+
+
+
+Only output weights changed. A backbone change invalidates the cached representation. Fixed mode
+padded correction batches to 17 rows and 43 positions. The test used 12 checkpoints, two operating
+widths, a supplied answer prefix and synthetic city questions. Both panels were reused from Study 208.
+
+
+
+
+Next experiment
+Keep only correction features and the calibration metric. Rotate the control prompts on every update.
+How much time does caching still save, and how many new mistakes would a smaller validation panel
+miss?
+
+
+
+
+Source / Mahoraga-209.zip         +    Study 208 paired sequences A and B
+
+
+
+ELASTIC LANGUAGE MODELS       /       RESEARCH NOTE                                                 2/2
