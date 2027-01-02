@@ -1,0 +1,986 @@
+<PARSED TEXT FOR PAGE: 72 / 198>
+
+MAHORAGA       /   LANGUAGE MODEL        /   26                                                 30 DECEMBER 2026
+
+
+
+
+How much time did it save?
+We timed compact exports on a CPU. Reducing the feed-forward width from 128 to 32
+removed 31.7% of the stored parameters. Median time per forward pass fell by 8.5% in this
+run. A smaller weight file alone cannot predict the speedup.
+
+ Width                       Float32 weights                 Median time                   Middle 50% of blocks
+
+ 32                                 51.75 KiB                    156.0 µs                         141.0–173.0 µs
+
+ 64                                 59.75 KiB                    156.9 µs                         141.7–178.7 µs
+
+ 128                                75.75 KiB                    170.4 µs                         157.9–180.5 µs
+
+
+Seed 0, NumPy on an Intel Xeon Platinum 8573C host. After 50 warm-ups per width, each of 41 blocks timed 100
+passes per width in shuffled order. Each pass predicts all 32 positions of one fixed input. We report medians of
+block means. Weight sizes exclude file headers and runtime allocations.
+
+What the timing supports
+Width 32 beat width 128 in 26 of 41 blocks. The middle ranges overlap. The experiment
+excludes loading time and autoregressive decoding. It cannot establish a phone speedup or a
+reduction in peak RAM, battery use or GPU memory.
+
+Training and evaluation
+We used one causal attention head, 32-dimensional character and position embeddings, RMS
+normalization and a ReLU feed-forward layer. Adam optimized next-character loss for 2,100 updates
+with eight 32-character windows each. All runs within a seed saw identical windows. Elastic training
+cycled 32, 64 and 128 units. Training compute varied by width.
+
+Study reports 01–19 supplied 57,900 training characters, 20–21 supplied 5,880 validation characters
+and 22–24 supplied 6,870 test characters. Exact repeated lines were filtered. Related topics and
+recurring wording remain. We evaluated complete 32-position blocks with context reset at each
+boundary.
+
+Next experiment
+Test whether training the widest path more often closes the quality gap. Keep the same data, report
+the added computation and select the schedule on validation text. Reserve fresh material for the final
+comparison.
+
+Private pilot by Rohit Kumar Gond with AI-assisted coding and analysis. Width sharing builds on prior work
+including Yu et al., Slimmable Neural Networks (1812.08928) and Hou et al., DynaBERT (2004.04037).
+
+
+
+
+ROHIT KUMAR GOND      /   WORKING PAPER                                                                            02
+
+<PARSED TEXT FOR PAGE: 73 / 198>
+
+MAHORAGA        /   LANGUAGE MODEL       /   27                                                   30 DECEMBER 2026
+
+
+
+
+How often should we train at full width?
+Training at full width on 60% of updates improved the largest version of our small character
+model across all three follow-up seeds. The smallest version lost a little accuracy. The
+preferred schedule depends on how often each size will run.
+
+Choosing a schedule on validation text
+ Training schedule                                32 units          64 units         128 units         Mean loss
+
+ Equal rotation                                      2.932             2.856              2.806              2.865
+
+ 60% at full width                                   2.950             2.832              2.731              2.838
+
+ 80% at full width                                   3.024             2.866              2.683              2.858
+
+ Equal shares in blocks of ten                       3.005             2.932              2.895              2.944
+
+
+Bits per character, lower is better. Each width received equal weight in the mean. Seeds 0–2 used matched training
+windows. Grouping ten steps at a time hurt all three widths despite identical width counts.
+
+What changed on three new training seeds?
+ Active units                Equal rotation           60% full         Change in loss             Accuracy at 60%
+
+ 32                                    3.130             3.144                   +0.014                     35.13%
+
+ 64                                    3.059             3.034                   −0.025                     37.29%
+
+ 128                                   3.014             2.960                   −0.054                     38.58%
+
+
+Seeds 3–5, on 4,704 next-character targets from Studies 25 and 26. These reports were absent from training. The
+follow-up reused the same evaluation text across seeds, so it checks sensitivity to initialization and training
+windows. It cannot establish generalization to other domains.
+
+At full width, 42% of the loss gap closed
+Equal rotation                                                                                               +0.126
+
+60% full                                                                                                     +0.073
+
+Fixed 128                                                                                                    +0.000
+
+Excess bits per character above the fixed 128-unit model. The fixed model still led with 40.99% accuracy.
+
+Each run used 2,100 updates. The selected schedule raised average active width from 74.7 to 96 units,
+adding 28.6% to feed-forward matrix work. End-to-end cost was not measured. A fair next test would
+hold the arithmetic budget constant.
+
+
+
+
+ROHIT KUMAR GOND      /   WORKING PAPER                                                                           01
+
+<PARSED TEXT FOR PAGE: 74 / 198>
+
+MAHORAGA        /    LANGUAGE MODEL      /   28                                                    30 DECEMBER 2026
+
+
+
+
+Can the wide model teach the small one?
+On this character model, extra ordinary training was a better use of computation than asking
+the widest configuration to teach the smaller ones. The result held at every width on both
+evaluation texts when averaged over six seeds.
+
+Three ways to train the same network
+Study 27 used the full 128 units on 60% of updates. We kept that schedule. On the remaining
+updates, the self-distillation run gave equal weight to the correct next character and the
+current full model’s predicted probabilities. The teacher received no gradient from that
+prediction.
+
+ Training method                                    Steps            32 units           64 units         128 units
+
+ Study 27 baseline                                   2,100              3.148              3.044              2.968
+
+ Self-distillation                                   2,100              3.145              3.050              2.979
+
+ Extra ordinary training                             2,415              3.122              3.013              2.930
+
+
+Mean bits per character over 4,704 targets from the reports for Studies 25 and 26. Lower is better. The same text
+appeared in Study 27. It is held out of training but has already informed research decisions.
+
+How often did loss improve over the baseline?
+32 units                                                     2/6                                               6/6
+
+64 units                                                     3/6                                               6/6
+
+128 units                                                    2/6                                               6/6
+
+Gold counts seeds improved by self-distillation. Black counts seeds improved by extra ordinary training. The 32-unit
+mean gain from teaching depended heavily on seed 0.
+
+How closely did the computation match?
+The 840 teacher passes added about 15.1% to estimated matrix work. The longer run added 15.0%
+through 315 more updates. It also saw more windows and stretched the learning-rate decay. The
+comparison answers how to spend a budget here. It does not isolate the effect of soft targets alone.
+
+All models used a 32-character context, one attention head and 19,392 parameters. The comparison excludes
+optimizer and non-matrix costs. Only one teacher temperature and one mixing weight were tested.
+
+
+
+
+ROHIT KUMAR GOND       /   WORKING PAPER                                                                             01
+
+<PARSED TEXT FOR PAGE: 75 / 198>
+
+MAHORAGA       /   LANGUAGE MODEL         /   29                                                  30 DECEMBER 2026
+
+
+
+
+When is expansion worth the work?
+A model can be uncertain even when more computation will not help. We trained a small
+linear predictor to estimate the improvement in next-character loss from expanding. It beat
+random expansion, but a fixed middle width remained competitive and ran faster.
+
+Predicting benefit before choosing a width
+The model first computes 32 hidden units. A predictor reads the current character, position and two
+hidden representations. If the predicted benefit exceeds a threshold, the model adds the remaining 96
+units. Both paths share one final output projection.
+
+ Policy                                       Expanded              Loss          Accuracy           MACs / target
+
+ Compact only                                         0%            3.122            35.38%                   11,232
+
+ Low confidence                                    26.5%            3.086            36.45%                   13,667
+
+ Random for learned rate                           27.0%            3.071            36.44%                   12,892
+
+ Learned benefit                                   27.0%            3.018            37.91%                   13,083
+
+ Always 64 units                                       —            3.013            37.86%                   13,280
+
+ Always 128 units                                  100%             2.930            39.60%                   17,376
+
+
+Same six longer-trained checkpoints and 4,704 targets as Study 28. MACs are estimated matrix
+multiply-accumulates per position. Confidence requires an early output projection. Its own rate-matched random
+control scored 3.071 bits per character at the same estimated cost.
+
+CPU time for a single 32-character window
+Fixed 64                                                                                                    155.9 µs
+
+Learned benefit                                                                                             220.0 µs
+
+Fixed 128                                                                                                   159.5 µs
+
+Seed 5, one input, NumPy CPU. Median of 31 shuffled blocks of 100 calls after warm-up. The adaptive
+implementation includes feature construction and selection. These timings cannot predict mobile latency.
+
+On the other 6,848 targets, learned routing scored 2.931 bits against 2.933 at width 64. That small
+reversal makes a general quality advantage uncertain. The next test should include routing overhead
+in the decision itself.
+
+Exploratory analysis. The predictor was developed after inspecting confidence routing. It used validation data for
+fitting and threshold selection. A new corpus is needed for independent confirmation.
+
+
+
+
+ROHIT KUMAR GOND      /   WORKING PAPER                                                                              02
+
+<PARSED TEXT FOR PAGE: 76 / 198>
+
+MAHORAGA       /   LANGUAGE MODEL         /    30                                                   30 DECEMBER 2026
+
+
+
+
+Does deciding earlier save time?
+Moving the width decision earlier brought adaptive execution close to the speed of a fixed
+64-unit model. The small timing advantage varied by input, and the fixed model predicted the
+next character slightly better. We recommend keeping 64 units as the default for this
+prototype.
+
+Where the model makes the decision
+Early                 Attention                     Choose              32 or 128 units               Output
+
+
+Late               Attention             32 units              Choose            Add 0 or 96            Output
+
+
+The early predictor uses the current character, position and attention state. The late predictor also reads the result
+of the first 32 units. Both reuse the same attention cache within each 32-character window.
+
+ Policy                                Loss              Accuracy              Elapsed time                 CPU time
+
+ Fixed 32                              3.098                 36.70%                    0.812×                   0.833×
+
+ Fixed 64                              3.009                 38.91%                    1.000×                   1.000×
+
+ Late decision                         3.011                 38.84%                    0.980×                   1.075×
+
+ Early decision                        3.017                 38.68%                    0.961×                   0.983×
+
+ Fixed 128                             2.939                 40.42%                    1.284×                   1.389×
+
+
+Loss is bits per character, lower is better. Accuracy and loss average six checkpoints and three texts equally. Time
+is the median paired ratio to fixed 64. Ratios below 1 indicate faster execution. CPU time uses a separate random
+sample of windows.
+
+A narrow lead that changed with the text
+Early routing chose 128 units on 27.8% of positions. It beat fixed 64 in 107 of 198 elapsed-time pairs
+and 101 of 198 CPU-time pairs. On the new prose sample, fixed 64 scored 38.77% against 38.32% for
+early routing. The timing evidence is too mixed to claim a consistent speedup.
+
+Verification and scope
+A C implementation processed 13,408 targets per checkpoint, including 1,856 from new short stories.
+Every routing decision matched the reference. The largest absolute probability difference was below
+0.000003. The tests used a shared Xeon host with all weights resident. Phone performance and
+memory savings remain open.
+
+Study 28 supplied the checkpoints. Study 29 supplied the late predictor. This test measures sequential predictions
+from supplied text, with no sampling or file loading in the timed loop.
+
+
+
+
+ROHIT KUMAR GOND      /   WORKING PAPER                                                                                  01
+
+<PARSED TEXT FOR PAGE: 77 / 198>
+
+MAHORAGA       /   LANGUAGE MODEL        /   31                                                  30 DECEMBER 2026
+
+
+
+
+When should weights leave memory?
+Mahoraga expanded for 28.4% of the characters in this test. Every one of the 2,514 windows
+still needed the extra weights at least once. Choosing a small network for most predictions
+left little opportunity to release memory for an entire window.
+
+Measured resident pages in the two weight mappings
+
+
+
+
+ 52 KiB                        76 KiB                        52 KiB                        76 KiB
+
+Compact                      Expanded                      Released                      Reopened
+All six checkpoints followed the same cycle. The compact weights occupy 13 pages and the extension occupies six
+4 KiB pages. Unmapping drops the extension from this process mapping. The operating system may still cache file
+contents.
+
+How long should the extension stay loaded?
+ After an expanded step                                Mappings              Mean footprint              CPU ratio
+
+ Release at first compact step                             13,516                  58.81 KiB                  2.48×
+
+ Keep for 2 compact steps                                   8,430                  66.02 KiB                  1.98×
+
+ Keep for 8 compact steps                                   1,502                  74.23 KiB                  1.23×
+
+ Keep until stream ends                                         18                 75.98 KiB                  1.00×
+
+
+Mappings count extension loads over one pass through 18 streams. Footprint weights each character equally using
+the measured page counts and verified live residency decisions. CPU ratios are medians across 90 paired runs. All
+four policies reached the same 76 KiB peak.
+
+What this means for the runtime
+Keep the extension loaded within an active stream when 76 KiB fits. Under a hard limit of 52 KiB,
+disable expansion or use a different layout. Unloading between predictions cannot make the 76 KiB
+peak fit.
+
+All four policies reproduced the original probabilities exactly. Releasing immediately was slower in
+89 of 90 pairs. This warm-cache Linux test measures thread CPU time, with the model already on
+local storage. It does not measure SSD reads, total process memory or phone battery use.
+
+Six Study 28 checkpoints, Study 30 early routing, three texts, 80,448 positions per pass. The attention cache resets
+every 32 characters. Weight mappings persist across window boundaries within a stream.
+
+
+
+
+ROHIT KUMAR GOND      /   WORKING PAPER                                                                            01
+
+<PARSED TEXT FOR PAGE: 78 / 198>
+
+MAHORAGA       /    LANGUAGE MODEL        /   32                                                  30 DECEMBER 2026
+
+
+
+
+A bounded buffer for model weights
+We ran the full 128-unit network in a 48 KiB weight buffer. The resident control allocated 80
+KiB. Both produced exactly the same probability values under strict floating-point settings.
+The smaller buffer cost more CPU time, especially when the input arrived one character at a
+time.
+
+What stays in the buffer
+Resident                                                                                                       80 KiB
+
+16 units per tile                                                                                              52 KiB
+
+8 units per tile                                                                                               48 KiB
+
+Black covers 44.5 KiB of shared weights and routing parameters. Gold holds either all feed-forward weights or a
+single reusable tile. Grey is padding. All three allocations include the routing parameters. Study 31 counted model
+weights alone.
+
+CPU cost relative to the matching resident control
+ Mode                                 Input group              52 KiB            48 KiB                   Tile traffic
+
+ Adaptive                              1 character              1.43×              1.90×               1,163.67 MiB
+
+ Adaptive                            32 characters              1.05×              1.09×                   78.56 MiB
+
+ Full width                            1 character              1.57×              2.24×               2,514.00 MiB
+
+ Full width                          32 characters              0.99×              1.06×                   78.56 MiB
+
+
+Median paired CPU ratios over 18 checkpoint and text combinations, three timed passes each. Traffic counts logical
+reads across 80,448 positions in one pass. Both tile sizes move the same bytes. The 48 KiB design makes twice as
+many read calls.
+
+Why the prompt and the answer differ
+A known prompt can reuse each tile across 32 positions. That cuts full-width reads by a factor of 32.
+A generated answer must wait for each preceding character. The sequential test supplies characters
+one at a time and excludes sampling.
+
+The limit applies to the weight buffer. Activations, the operating system file cache and other process
+memory are separate. We tested warm local files on Linux. This does not establish physical SSD
+speed or mobile feasibility.
+
+Verification covered all six checkpoints and three texts in both modes. The first fast-math build differed by up to
+0.0000013 on the first comparison. We disabled floating-point contraction and reran both implementations before
+accepting the results.
+
+
+
+
+ROHIT KUMAR GOND      /   WORKING PAPER                                                                               01
+
+<PARSED TEXT FOR PAGE: 79 / 198>
+
+MAHORAGA       /   LANGUAGE MODEL        /   33                                                   30 DECEMBER 2026
+
+
+
+
+Keeping common weights ready
+Mahoraga always uses the first 32 hidden units. At a 64 KiB weight limit, keeping those units
+loaded reduced repeated reads and made generation faster than streaming every unit. Keeping
+all weights in 80 KiB was faster still.
+
+Two ways to use the same 64 KiB
+Stream all
+
+Keep 32
+
+Black covers 44.5 KiB of shared weights and routing parameters. Gold holds the first 32 units. Grey is the read
+buffer. Keeping 32 units reduces the read buffer from 19 to 11 KiB.
+
+ Adaptive generation                     Stream calls         Keep 32 calls          CPU ratio        Faster pairs
+
+ First 64 KiB test                                35,587              23,817             0.900×             15 / 18
+
+ Repeat                                           35,346              23,094             0.852×             14 / 18
+
+
+The ratio compares keeping 32 units with streaming every unit. Each test covers 864 prompts across six
+checkpoints and three texts. Each 8-character prompt produced 24 sampled characters. All layouts within each
+mode matched the generated characters, probabilities and width choices exactly.
+
+Why a smaller staging area can cost more
+At 64 KiB, streaming every unit takes one read for a compact step and two for an expanded
+step. Keeping 32 units takes zero and three reads respectively. The second layout wins on call
+count when fewer than half the positions expand. In the repeat, 27.8% expanded.
+
+At 56 KiB, keeping 32 units leaves space for just 12 more at once. Each expansion then takes eight
+reads. Its CPU result changed direction across runs. With forced full expansion, the repeat at 64 KiB
+showed almost no time advantage either.
+
+Median paired thread CPU ratios use five timed passes per configuration. The repeat reused checkpoints and
+overlapping prompts with new sampling draws. At 64 KiB, keeping 32 units still cost 1.19 times the CPU time of the
+80 KiB resident control in the adaptive repeat. These warm-cache tests exclude startup and physical storage
+latency.
+
+
+
+
+ROHIT KUMAR GOND      /   WORKING PAPER                                                                           01
+
+<PARSED TEXT FOR PAGE: 80 / 198>
+
+MAHORAGA       /   LANGUAGE MODEL        /    34                                                 30 DECEMBER 2026
+
+
+
+
+Compressing only the expansion weights
+We stored the 96 optional units as signed 8-bit values with separate scales. This reduced the
+resident weight allocation from 80 to 60 KiB. Compact predictions stayed identical on the
+same inputs. Expanded predictions changed enough to alter some sampled text.
+
+Which weights change?
+Original                                                                                                        24 KiB
+
+Compressed                                                                                                  6.75 KiB
+
+Black covers 52.5 KiB of shared and compact weights including the router. Gold is the optional extension. Labels
+give extension size before page rounding. Decoding uses a separate 256-byte scratch vector.
+
+Nearly identical loss can hide a different continuation
+ Mode                         Original loss          8-bit loss       Top choice changed             Exact strings
+
+ Adaptive                           3.01733            3.01735                  124 / 80,448              713 / 864
+
+ Always full                        2.93871            2.93875                  422 / 80,448              513 / 864
+
+
+Loss is mean bits per character on three texts across six checkpoints. Each generation test starts with eight
+characters and samples 24 more using shared random draws. A single changed draw makes a continuation
+different. These counts do not measure semantic quality.
+
+For adaptive generation the first difference came after an average of 21.55 matching characters,
+counting perfect matches as 24. The corresponding full-width average was 18.32.
+
+Does it run faster?
+Against the same rounded weights predecoded into a larger float buffer, packed adaptive inference
+took 0.97 times the median paired CPU time. It was slower in 8 of 18 comparisons. Forced full width
+cost 1.25 times as much. The two implementations have different inner loops.
+
+Streaming the compressed extension through a 56 KiB weight buffer preserved all quantized outputs
+but cost 27% more median paired CPU time than keeping the extension loaded at 60 KiB. The smaller
+buffer makes sense only under a tighter memory constraint.
+
+Private CPU experiment using the Study 28 model and Study 30 router. Weight allocations exclude activations, the
+harness and file cache. No phone or GPU measurements were taken.
+
+
+
+
+ROHIT KUMAR GOND      /   WORKING PAPER                                                                             01
+
+<PARSED TEXT FOR PAGE: 81 / 198>
+
+MAHORAGA       /   LANGUAGE MODEL         /    35                                                 30 DECEMBER 2026
+
+
+
+
+One million parameters, three sizes
+We trained a two-block character Transformer from random weights. Its largest configuration
+has 1,025,664 parameters. The smallest export removes 50.3% of them and loses 0.96
+percentage points of next-character accuracy on the main test.
+
+What changes inside the network?
+224 units                                                                                                     509,568
+
+448 units                                                                                                     681,600
+
+896 units                                                                                                   1,025,664
+
+Both blocks use the same active width. Black covers embeddings and attention and output projections. Gold shows
+the adjustable feed-forward weights. Counts refer to physical exports. Running a smaller slice alone does not
+release memory.
+
+ Width                Elastic loss            Fixed loss            Elastic accuracy                Fixed accuracy
+
+ 224                         3.124                  3.124                     35.21%                         35.57%
+
+ 448                         3.089                  3.043                     35.88%                         36.27%
+
+ 896                         3.072                  3.014                     36.17%                         37.18%
+
+
+Main test, 6,848 next-character targets from Studies 22–24. Loss is bits per character, lower is better. Each fixed
+model trained at its own width. At 224 units the two losses differ by less than 0.001 bits.
+
+What did the extra capacity buy?
+At 224 units, simply trimming a model trained at 896 units scored 33.53%. Training for all three
+widths improved that result to 35.21%. The dedicated compact model still predicted slightly more
+characters correctly. At full width the elastic model also trailed its fixed control on two additional
+texts.
+
+Full-width elastic loss was 2.962 on training text and 2.976 on validation text. The small gap gives
+little evidence of severe overfitting on this split. The generated sample still breaks down within a few
+words.
+
+Unedited sample from the full elastic model after “the model”
+
+fius kits. we : or-odefiivtach siclon agrane ret. biftely thimplicalie.
+
+Pilot with one seed. Four runs used the same 800 updates and 102,400 target positions, with repeated windows
+drawn from 57,900 characters. Arithmetic varied with width. This does not establish an improvement over the
+earlier, differently trained 19,392-parameter model.
+
+
+
+
+ROHIT KUMAR GOND      /   WORKING PAPER                                                                               01
+
+<PARSED TEXT FOR PAGE: 82 / 198>
+
+MAHORAGA       /   LANGUAGE MODEL         /   36                                                  30 DECEMBER 2026
+
+
+
+
+What survives a change of width?
+The second attention layer reads representations produced by the first block. When that block
+changes width halfway through a prompt, earlier keys and values still reflect the old width.
+We tested whether the model could recover the predictions of a full replay.
+
+Repairing the prefix after a switch
+ Keep                     First attention output plus residual for each prefix position
+
+ Recompute                First feed-forward layer at the destination width
+
+ Replace                  Second attention layer’s prefix keys and values
+
+ Resume                   Decode the next position using the repaired cache
+
+
+The diagram applies to the two-block model. Saving the 16 prefix states adds 12 KiB per sequence at float32
+precision. Repair also requires computation. Its latency has not been measured.
+
+ Switch after position 16                          Targets             Reused cache                Repaired cache
+
+ 224 to 896                                           6,704                93 changes                        0 changes
+
+ 896 to 224                                           6,704               140 changes                        0 changes
+
+
+Count of top predictions differing from replay at the destination width. Across 419 known windows from three texts,
+we evaluated the final 16 positions in both directions. The two directions reuse the same inputs.
+
+When is repair necessary?
+Without repair, expansion changed 1.39% of top choices and contraction changed 2.09%. A different
+choice is not automatically an error. If a runtime promises the same result as replaying at the
+destination width, the difference matters.
+
+In the sequential cache test, the maximum absolute probability difference after repair was zero. A
+second test changed only the final feed-forward layer while keeping the first block wide. That also
+preserved the corresponding replay predictions, because no later attention block reads its output.
+
+Limits include one trained elastic checkpoint, one switch per window and teacher-forced inputs. The next
+comparison should time repair against full replay and measure the cost of storing the extra prefix states.
+
+
+
+
+ROHIT KUMAR GOND      /   WORKING PAPER                                                                               02
+
+<PARSED TEXT FOR PAGE: 83 / 198>
+
+MAHORAGA       /   LANGUAGE MODEL         /     37                                                  31 DECEMBER 2026
+
+
+
+
+Is cache repair worth the memory?
+When Mahoraga changes width, it can rebuild the second attention layer’s cache from saved
+intermediate states. Including the cost of saving those states, the float32 version used 24.6%
+less median paired CPU time than rebuilding both caches from the input.
+
+Two ways to time a width change
+ Method                               Extra at 16      Switch only             Prepare + switch         Top changes
+
+ Replay prefix                                 0 KiB         1.000×                        1.000×                    0
+
+ Reuse keys and values                         0 KiB         0.787×                        0.817×                    0
+
+ Save float32 states                          12 KiB         0.413×                        0.754×                    0
+
+ Save float16 states                           6 KiB         0.465×                        0.682×                    0
+
+
+Time ratios are relative to replay. Extra memory counts only the retained intermediate states at a 16-character
+prefix. The ordinary two-layer attention cache at this length occupies 48 KiB. Prefix preparation includes the original
+cache and any state copies. Neither timer includes generation.
+
+Switch-only CPU time by prefix length
+4 chars                                                                                                  248 / 106 µs
+
+8 chars                                                                                                  463 / 312 µs
+
+16 chars                                                                                               1,169 / 390 µs
+
+24 chars                                                                                               1,373 / 541 µs
+
+31 chars                                                                                               1,948 / 839 µs
+
+Black shows replay. Gold shows float32 repair. Each pair gives separate median times across inputs and switch
+directions. The table above uses paired ratios, so the two summaries need not match.
+
+Which state should the runtime keep?
+When memory is tight, reusing the existing first-layer keys and values saved time without storing
+another state. When a switch is expected, saving the first attention output can save more. If the model
+stays at one width, the copy has no repair benefit.
+
+All paths preserved the top character in 64,526 comparisons per method. Half precision changed
+probabilities by up to 0.0000321. The test reused known text across prefix lengths. It does not
+guarantee identical generated sequences.
+
+Study 35 checkpoint, two blocks, one width change per input. Switch-only results cover 240 cases. The preparation
+test covers 72 cases. In a no-switch control, identical code paths differed by 8.8%, so small timing differences
+between methods are inconclusive.
+
+
+
+
+ROHIT KUMAR GOND       /   WORKING PAPER                                                                              01
+
+<PARSED TEXT FOR PAGE: 84 / 198>
+
+MAHORAGA          /   ADAPTIVE MEMORY        /   38                                                31 DECEMBER 2026
+
+
+
+
+Can a correction stay local?
+We gave Mahoraga 48 fictional badge assignments, changed 12 and withdrew 12. Editing the
+output weights could reproduce all the trained answers. Those same edits changed many
+unrelated predictions and transferred poorly to new wording.
+
+What happened to the other 24 badges?
+Patch 12 corrections                                                                                              40.8%
+
+Rebuild from 36 active                                                                                          100.0%
+
+Fit all widths together                                                                                         100.0%
+
+Retention on the exact training prompts at 896 units. Each bar averages ten assignments. The first method has no
+withdrawal operation. The two rebuilds exclude withdrawn assignments.
+
+ Full-width results                               Corrected           Alternate wording              Prose changed
+
+ Patch corrections                                    100%                          15.3%                       95.2%
+
+ Rebuild active facts                                 100%                          16.4%                       95.3%
+
+ Fit all widths                                       100%                          16.9%                       95.8%
+
+
+The alternate prompt asks for the same 36 active badges. Prose changed means the share of 1,856 ordinary text
+positions whose highest-probability next character changed. A changed prediction need not be wrong.
+
+Why successful recall was misleading
+The joint fit recovered every active assignment at all three widths. Yet none of the withdrawn prompts
+returned to the original model’s top prediction. Removing a row from the fitting data did not restore
+its previous behavior. This does not tell us whether an earlier value is recoverable.
+
+We also tried six regularization levels while raising only the desired output score. The least
+regularized version recalled 79.5% of active answers but changed 94.9% of prose predictions. The
+strongest recalled 11.5% and still changed 14.2%.
+
+The input was “badge 1000 is ” or another four-digit ID. Each target was one random letter from a to h. Only the
+final projection was edited. The aggressive exact fits set a target logit of 10 and all other logits to zero. These
+results concern those specific edits to a single checkpoint.
+
+
+
+
+ROHIT KUMAR GOND         /   WORKING PAPER                                                                            01
+
+<PARSED TEXT FOR PAGE: 85 / 198>
+
+MAHORAGA       /   ADAPTIVE MEMORY         /   39                                              31 DECEMBER 2026
+
+
+
+
+Memory that survives a restart
+A separate SQLite store kept each assignment and its revision number. On withdrawal the
+value became empty while its revision stayed in place. That prevented a stale copy from
+restoring the old value when the database was reopened.
+
+A single assignment through three updates
+ 1   Record                     Revision 1 holds badge c
+
+ 2   Correct                    Revision 2 replaces c with f
+
+ 3   Withdraw                   Revision 3 keeps the ID but removes the value
+
+ 4   Replay                     A delayed revision 2 cannot restore f
+
+Illustrative sequence. The measured test used separate corrected and withdrawn IDs. Across ten runs it inserted
+480 assignments, corrected 120, withdrew 120 and rejected 480 stale or equal revision writes.
+
+Can the system tell when to consult memory?
+ Lookup rule                                          Valid requests served                   Incorrect lookups
+
+ Two exact templates                                                     0 / 12                                0 / 20
+
+ Keyword and ID                                                         12 / 12                           18 / 20
+
+ Learned text classifier                                                 9 / 12                                2 / 20
+
+
+Held-out wording only. Each template ran against 36 IDs and counts once. A lookup on a non-request or on a
+request for a different attribute counts as incorrect. The classifier is a separate character-pattern model.
+
+The learned rule returned the current badge for a historical question. It also answered a question about
+a missing badge. Both requests require context the store lacks. Returning a real stored value can still
+give a wrong answer.
+
+Recommendation for the offline prototype
+Keep corrections in the versioned store. Use exact supported requests for automatic answers. For
+uncertain wording, ask which field and time the user means. The learned rule is a candidate for
+suggesting a lookup, pending tests with independent users.
+
+The store assumes trusted incoming revisions. Logical withdrawal does not establish physical erasure. An empty
+lookup returns no stored value. The base language model may still guess if permitted to answer.
+
+
+
+
+ROHIT KUMAR GOND      /    WORKING PAPER                                                                            02
+
+<PARSED TEXT FOR PAGE: 86 / 198>
+
+MAHORAGA       /   ADAPTIVE MEMORY        /   40                                                 31 DECEMBER 2026
+
+
+
+
+What does replay protect?
+Replaying older facts prevented forgetting on the prompts we trained. It did little to protect
+ordinary language predictions. The more useful distinction was whether every prompt shared
+one edited output matrix or a separate memory layer activated near a known example.
+
+Older facts recalled after the fourth batch
+No replay                                                                                                      14.1%
+
+Replay 12 older facts                                                                                          46.7%
+
+Replay all older facts                                                                                       100.0%
+
+Each batch introduced 12 fictional badge assignments. The bars cover 36 older assignments after batch four. Every
+method recalled all 12 new assignments. Results average ten assignment sets and three widths of one checkpoint.
+
+After correcting 12 assignments
+ Method                                                Corrected           Untouched               Prose changed
+
+ No replay                                                   100%                14.2%                       94.6%
+
+ Replay 12                                                   100%                49.2%                       95.0%
+
+ Replay all                                                  100%                100%                        97.1%
+
+ Replay all + protect 24 directions                          100%                100%                        96.5%
+
+
+Untouched covers 24 active facts outside the correction and withdrawal lists. Prose changed is the fraction of 1,856
+unrelated positions whose top next character differed from the original model. It measures disruption, not an error
+rate.
+
+We constrained one version to avoid changing 24 high-variance directions from a separate text
+sample. Its recall stayed high, but ordinary predictions still shifted. The best-performing replay
+method on the exact prompts answered only 15.2% correctly on the first alternate wording.
+
+What this rules out
+This particular output edit is too broad for routine fact updates. Its target forces one character score to
+10 and all others to zero. The result does not rule out replay with a different objective, a trained
+adapter or a larger model.
+
+The Study 35 checkpoint stayed frozen except for experimental copies of the output matrix. New labels were
+supplied as correct by construction. No external facts were verified.
+
+
+
+
+ROHIT KUMAR GOND      /   WORKING PAPER                                                                            01
+
+<PARSED TEXT FOR PAGE: 87 / 198>
+
+MAHORAGA        /   ADAPTIVE MEMORY        /   41                                                  31 DECEMBER 2026
+
+
+
+
+When a smaller memory loses recall
+A separate layer compares the current hidden state with stored examples. A close match
+raises the score of the stored letter. A narrow matching range avoided interference on our
+probes, but ordinary 8-bit rounding moved the examples too far from their original positions.
+
+Store the difference from a shared reference
+ Group                     Collect 36 examples at each of three model widths.
+
+ Center                    Subtract the average state for that width.
+
+ Compress                  Round each difference to signed 8-bit values with its own scale.
+
+ Restore                   Rescale and add the average before measuring distance.
+
+ Example storage                               Payload          Exact recall        Reworded            New width
+
+ Float16                                       41,588 B                 100%                  0%                0%
+
+ Direct 8-bit                                  21,284 B                  0%                   0%                0%
+
+ Centered 8-bit                                23,588 B                 100%                  0%                0%
+
+
+At the selected narrow range, exact recall covers 1,080 fact-width trials. Reworded covers two alternate prompts.
+The new width uses 672 hidden units instead of 224, 448 or 896. Payload counts arrays only. The centered
+representation is 43.3% smaller than float16.
+
+What happened when a fact was withdrawn?
+With a broad range, dropping the relevant examples left 15.3% of withdrawn prompts with a changed
+top prediction. At the narrower range, centered 8-bit storage restored the original top choice on all 360
+withdrawal probes. We also observed no top-choice changes on ordinary prose or two groups of 256
+unseen IDs.
+
+These are results for a specific checkpoint and template. Matching the original top character does not
+establish erasure. The failure on new wording shows that the layer depended on particular hidden
+states and did not generalize across phrasings.
+
+The matching range was explored on the same task. A direct table remains the simpler choice for structured IDs.
+The next test should separate recognizing the question from retrieving the answer.
+
+
+
+
+ROHIT KUMAR GOND       /   WORKING PAPER                                                                            02
+
+<PARSED TEXT FOR PAGE: 88 / 198>
+
+MAHORAGA       /   ADAPTIVE MEMORY         /   42                                                31 DECEMBER 2026
+
+
+
+
+What is the user asking for?
+A request for today’s badge can look almost identical to a question about yesterday’s badge.
+The store only holds the current assignment. We tested whether the model could tell when a
+lookup would answer the question.
+
+One small change can reverse the decision
+ Retrieve                  show my badge for 1001
+
+ Decline                   show my badge for 1001 yesterday
+
+Each of 32 pairs contains one valid request and one that changes the time, negates the request, asks for a different
+field or asks to change a record. Both decisions must be correct to pass a pair.
+
+ Classifier at width 672                       Served / 32         False accepts / 32            Pairs passed / 32
+
+ Character patterns                                    22                            13                          10
+
+ Model states, wide fit                                  3                            0                            3
+
+ Model states, joint fit                                 3                            0                            3
+
+ Patterns + model states                               23                            10                          14
+
+
+Results after adding 14 training examples to the original 26. The pattern-only classifier does not use the model. We
+withheld width 672 when fitting the other classifiers. The wide fit used 896 units. Joint fits used 224, 448 and 896
+units.
+
+What the extra examples changed
+At width 672 the combined classifier went from 13 to 23 valid requests accepted. False accepts rose
+from 5 to 10. Both versions passed 14 complete pairs. Measuring only the number of correct lookups
+would have hidden this trade-off.
+
+The joint classifier using only model states accepted just three valid requests and declined all 32
+invalid ones. Its apparent caution came at the cost of declining most useful requests.
+
+One frozen checkpoint from Study 35. We masked the four-digit ID, fitted linear classifiers on the wording and set
+the threshold at the highest validation negative. The templates were authored for this experiment. These scores do
+not measure open-ended language understanding.
+
+
+
+
+ROHIT KUMAR GOND       /   WORKING PAPER                                                                             01
+
+<PARSED TEXT FOR PAGE: 89 / 198>
+
+MAHORAGA        /   ADAPTIVE MEMORY         /   43                                                    31 DECEMBER 2026
+
+
+
+
+A narrow offline lookup rule
+For the current-badge task, an explicit rule recognized more valid questions than the learned
+classifier on a second set of templates. It required one four-digit ID and a whole request that
+matched a supported form.
+
+A second set of 16 pairs
+ Method                                      Correct requests             Wrong lookups             Both sides correct
+
+ Combined model at 672                                    6 / 16                      2 / 16                        5 / 16
+
+ Whole-request rule                                      14 / 16                      0 / 16                       14 / 16
+
+ Require both                                             6 / 16                      0 / 16                        6 / 16
+
+
+The rule was written after reviewing Study 42 and before scoring the second set. All templates were written within
+this project. The same rule serves every width because it bypasses neural prediction.
+
+What the system does with a request
+  Current value              Return the stored letter for a recognized, active record.
+
+  No record                  Return no value if the ID is unknown or withdrawn.
+
+  Clarify                    Ask for clarification if wording or the identifier is ambiguous.
+
+The prototype returns a status and an optional letter. A caller must turn the clarification status into a question. It
+does not grant access, verify a writer or generate a missing fact.
+
+Two failures worth keeping in the test suite
+The classifier accepted “badge for 1001 tomorrow” and “read badge 1001 in march”. A current
+assignment cannot answer either question reliably. The rule declined both, but also missed “let me
+know badge 1001” and “what badge is for 1001?”
+
+We closed and reopened the database after 12 corrections and 12 withdrawals. Each recognized
+template returned the expected letters for 36 active IDs. All 12 withdrawn and 16 unseen IDs returned
+no value. Repeating a template with 64 IDs tests record handling, not 64 different phrasings.
+
+Recommendation Keep the rule as a baseline for structured lookups. Before expanding automatic access, collect
+independently written questions and test ambiguous IDs, historical requests and unsupported fields.
+
+
+
+
+ROHIT KUMAR GOND       /   WORKING PAPER                                                                                 02
