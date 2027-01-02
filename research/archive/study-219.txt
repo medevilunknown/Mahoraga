@@ -1,0 +1,122 @@
+<PARSED TEXT FOR PAGE: 1 / 2>
+
+MAHORAGA         /   STUDY 219        +     PRIVATE
+
+
+
+Learning when to defer
+Rohit Kumar Gond       /   02 January 2027
+
+
+
+
+Can a controller learn a new command without seeing all 16 settings? We let it choose examples,
+compare possible rules and withhold a decision when the remaining rules disagree. The language
+weights stayed frozen.
+
+
+
+How many settings could it resolve?
+Across 512 simulated rules with two exceptions, we tested every setting. Bars show the fraction
+answered correctly. Gold marks answers inferred without a direct example.
+
+
+
+
+Eight examples                                                                            50.0%
+
+
+Twelve, lookup                                                                            75.0%
+
+
+Up to twelve, learned                                                                     87.5%
+
+
+
+The wider search used 5,972 labels and made 7,168 correct decisions out of 8,192. It withheld 1,024.
+The simulation assumed clean labels and at most two exceptions. Under those assumptions all 1,196
+inferred decisions were correct.
+
+
+
+
+A third exception broke the guarantee
+The controller considered 4,384 candidate rules. With three exceptions it made 740 wrong decisions
+under the same twelve-call limit. Agreement among candidates only helps when they include the true
+explanation.
+
+
+
+
+One wrong label can look identical to a real exception. Allowing for one mistake eliminated all observed
+errors in the corrupted-label panel, but allowed only 793 answers out of 8,192. This is too conservative
+for routine use.
+
+
+
+
+Evidence / eight.txt, twelve.txt and reproducible decision logs
+
+
+ELASTIC LANGUAGE MODELS        /   RESEARCH NOTE                                                  1/2
+
+<PARSED TEXT FOR PAGE: 2 / 2>
+
+MAHORAGA         /   STUDY 219        +    PRIVATE
+
+
+
+From a decision to a sentence
+Rohit Kumar Gond       /   02 January 2027
+
+
+
+
+We stored partial observations, reloaded them and tested the controller with the visual reader and
+language decoder. A new panel used 32 commands, 128 pages and 512 requests. Each command
+selected the former or current city for a person.
+
+
+
+
+512 requests per model configuration
+
+
+Direct evidence                     373               2,118 / 2,238 exact answers
+
+
+Inferred decision                   71                410 / 426 exact answers
+
+
+Unresolved                          68                408 abstentions
+
+
+
+Three checkpoints at two widths repeated the same requests. The decoder got 94.89% of attempted
+answers exactly right. Including withheld requests, 2,528 of 3,072 were correct. Sixteen errors followed
+correctly inferred choices.
+
+
+
+
+Why asking twice can fail
+
+With eight calls, repeat checks caught a single transient mistake in each simulated episode. When the
+same source repeated a wrong answer, all 512 episodes retained one wrong decision. A second call to
+the same source cannot establish independence.
+
+
+
+
+Next experiment
+
+Can a controller choose when to seek a separate source instead of another example? Hold the total
+cost fixed and compare correct answers, wrong answers and abstentions under both isolated errors and
+shared misinformation.
+
+
+
+Evidence / transfer.csv, evidence.bin, audit.txt and repeat.csv
+
+
+ELASTIC LANGUAGE MODELS        /   RESEARCH NOTE                                                  2/2
