@@ -1,0 +1,125 @@
+<PARSED TEXT FOR PAGE: 1 / 2>
+
+MAHORAGA          /   STUDY 224       +         PRIVATE
+
+
+
+Reconsidering rejected rules
+Rohit Kumar Gond       /   02 January 2027
+
+
+
+
+Study 223 found that a report filter could discard the correct explanation before verification. We trained a
+720-parameter network to score all 704 possible rules. It can keep low-ranked explanations available
+until a reference check contradicts them.
+
+
+
+
+When every publisher changed one answer
+
+In 256 fresh trials, the filter excluded 86 true rules. The neural ranker recovered 48 of those 86. All
+methods could ask up to three questions of a simulated, accurate reference.
+
+
+
+
+Original filter
+                              72 correct    /       54 wrong   /   130 withheld
+
+
+Reopen on failure
+                              76 correct    /       44 wrong   /   136 withheld
+
+
+Linear ranking
+                              105 correct       /    2 wrong   /   149 withheld
+
+
+Neural ranking
+                              174 correct       /    0 wrong   /   82 withheld
+
+
+
+
+What the ranker learned
+
+It compares each explanation with the reports, using the distribution of disagreements. The same 720
+weights score every candidate. We trained the ranker on 1,200 synthetic worlds. The language model
+stayed frozen.
+
+
+
+
+The neural method used all 768 available checks. The original filter used 732. The limit was equal, while
+actual work differed. We did not measure a speed or memory improvement.
+
+
+
+
+Private evidence / confirm.csv, neural.npz, audit.txt
+
+
+ELASTIC LANGUAGE MODELS        /   RESEARCH NOTE                                                     1/2
+
+<PARSED TEXT FOR PAGE: 2 / 2>
+
+MAHORAGA        /     STUDY 224      +      PRIVATE
+
+
+
+When the reports change
+Rohit Kumar Gond       /   02 January 2027
+
+
+
+
+Each row uses 512 requests repeated across six decoder configurations. Every method receives the
+same image, person and wording index. A withheld answer counts separately from a mistake.
+
+
+
+
+Report changes                           Method         Correct           Wrong           Held
+
+One edit per report                      Original       1,303             545             1,224
+
+                                         Neural         2,156             172             744
+
+Zero to two edits                        Original       1,286             394             1,392
+
+                                         Neural         1,112             88              1,872
+
+Independent edits                        Original       84                12              2,976
+
+                                         Neural         408               168             2,496
+
+
+
+
+On the first panel, the ranker recovered 863 previously withheld answers and corrected 278 mistakes. It
+also withheld 288 formerly correct answers. On independent edits, it increased mistakes from 12 to 168.
+
+
+
+
+A bad check can still erase the truth
+
+On a separate 256-trial panel with one deliberately wrong reference answer, strict elimination accepted
+111 wrong rules and no correct ones. Allowing for a 50% chance of a single false check gave one
+correct rule, two wrong and 253 withheld.
+
+
+
+
+Before adoption, test whether a different measurement can resolve a contradiction without excessive
+deferrals. Keep the same budget and report failures separately for unfamiliar reporting patterns.
+
+
+
+
+Private evidence / paired.csv, fault.csv, README.md
+
+
+ELASTIC LANGUAGE MODELS       /   RESEARCH NOTE                                                   2/2
