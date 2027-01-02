@@ -1,0 +1,990 @@
+<PARSED TEXT FOR PAGE: 22 / 198>
+
+MAHORAGA    /   ILLUSTRATED GUIDE         /   STUDIES 01–02                         30 DECEMBER 2026
+
+
+
+
+A specialist’s life in memory
+A phone can keep a small model ready while loading a specialist for one task. The three
+snapshots show a proposed runtime with room for one specialist beside the base model.
+
+
+
+
+        01 Ready                                  02 Solve                     03 Release
+
+
+
+
+          Waiting                               What is 17 × 6?                      102
+
+
+          Free slot                                Arithmetic                     Free slot
+
+
+        Base model                                Base model                     Base model
+
+
+
+
+                                                         Load
+
+
+
+         Arithmetic                                Arithmetic                    Arithmetic
+
+
+
+         On storage                               On storage                     On storage
+
+
+
+  WHEN SHOULD THE SLOT STAY FULL?
+
+If another calculation follows, keeping the arithmetic module saves a read. If the next task
+needs a different specialist, releasing it makes space. The copy on storage survives either
+decision.
+
+
+  What Study 01 tested
+  With two slots and three specialists, both policies made 82,011 loads across all traces. The
+  order of requests determined which policy won on an individual trace.
+
+
+
+
+ROHIT KUMAR GOND      /   WORKING PAPER                                                           15
+
+<PARSED TEXT FOR PAGE: 23 / 198>
+
+MAHORAGA      /   ILLUSTRATED GUIDE       /    STUDIES 14–16                                 30 DECEMBER 2026
+
+
+
+
+One layer read, three input tokens
+Consider a three-token prompt and two layers, A and B. Each rectangle shows one layer read.
+The numbered circles show which input positions use those weights before the runtime
+releases them.
+
+
+  TOKEN BY TOKEN                                                                                       6 reads
+
+
+   Layer A                Layer B             Layer A          Layer B            Layer A           Layer B
+
+       1                       1                2                2                  3                  3
+
+
+The runtime reloads both layers each time it moves to the next token.
+
+
+
+  GROUPED INPUTS                                                                                       2 reads
+
+
+                      Layer A                                                      Layer B
+
+                  1        2        3                                         1         2      3
+
+
+The runtime processes all known positions in order before it changes layers.
+
+
+
+  MEASURED OVER TWO PROMPTS IN STUDY 15
+
+
+
+Token by token             420 reads                                                                 684.0 ms
+
+Grouped inputs             240 reads                                                                 491.3 ms
+
+
+The bars show layer reads. The times are medians at a fixed 30.59 MiB weight buffer. The example above covers
+prompt processing only. The measurements also include generation.
+
+
+
+
+   Why the saving has a limit
+   An output token depends on the preceding output. The runtime cannot process future
+   generated tokens together in the same way.
+
+
+
+
+ROHIT KUMAR GOND      /   WORKING PAPER                                                                         16
+
+<PARSED TEXT FOR PAGE: 24 / 198>
+
+MAHORAGA     /   ILLUSTRATED GUIDE      /   STUDIES 07, 11 AND 22                  30 DECEMBER 2026
+
+
+
+
+Five copies, one observation
+A copied report can look like a new confirmation. Trace each claim to its origin before
+deciding how much weight to give an apparent majority.
+
+
+
+  FIVE REPORTS SHARE THE SAME SOURCE
+
+
+
+
+                                                     A
+
+
+
+
+        A                     A                      A                      A             A
+
+
+      Copy 1                Copy 2                 Copy 3                Copy 4        Copy 5
+
+
+
+  A SEPARATE CHECK CAN REVEAL THE ERROR
+
+
+
+
+                                                                                   Investigate
+        A                                                           B
+
+
+  Original claim            New measurement                 Conflicting result
+
+
+A conflict tells us to investigate. It does not tell us which source is right. An independent
+measurement helps only when its failure modes differ from those of the first source.
+
+
+
+
+  Study 11 / Probability model
+  With three independent checks at 10% error each, all three fail in 0.1% of cases. Adding a
+  10% chance of a shared failure raises the joint error rate to 10.09%.
+
+
+
+
+ROHIT KUMAR GOND    /   WORKING PAPER                                                            17
+
+<PARSED TEXT FOR PAGE: 25 / 198>
+
+                                                                                                          18
+
+
+Mahoraga Systems research proposal                                                        R. K. Gond
+
+
+
+                                        Mahoraga
+                      When Should a Local Language Model
+                         Keep a Specialist in Memory?
+                                       Rohit Kumar Gond
+                Independent research    ·   github.com/medevilunknown/Mahoraga
+
+                                            Abstract
+         A local language model can load specialist weights on demand and release them after
+     each request. Immediate release limits idle memory but can force repeated reads. We
+     propose Mahoraga, a runtime that chooses a compatible specialist and decides how long to
+     retain it under a device memory budget. We isolate the retention decision by enumerating
+     all 19,683 length-nine request sequences over three equal-sized specialists with two cache
+     slots. Protecting one specialist reduces reads relative to least recently used eviction on
+     4,924 sequences and increases them on 3,328. Both policies incur exactly 82,011 reads
+     in aggregate. Two sequences with identical task counts reverse the policy ranking. This
+     observation motivates a device experiment that conditions retention on recent task order.
+     The analysis measures logical module loads. Device latency, energy and answer quality
+     remain open questions.
+
+
+1    Introduction
+A student asks a phone to draft an invitation, revise its tone and shorten it. All three requests
+might use the same writing specialist. The student then alternates between code and arithmetic.
+Keeping the writing specialist available helped during revision, but it may now displace a
+module needed on every other turn.
+   This example motivates two separate decisions. Selection determines which weights participate
+in inference. Residency determines which weights remain in memory after inference. A module
+can be inactive and still occupy memory. Conversely, a file on storage contributes nothing to
+the current forward pass until its required weights become accessible.
+
+
+
+                                                     Figure 1. The working set. The archive
+                                                     represents stored specialists. The worker moves
+                                                     one module into a limited workspace beside the
+                                                     base model. The transfer has a cost even if the
+                                                     specialist is used for only one request. The draw-
+                                                     ing illustrates a single load. Section 3 studies a
+                                                     two-slot cache.
+
+
+
+We first specify the proposed runtime, then give an exhaustive example in which request order
+changes the preferred policy. Finally, we define a test that can reject the proposed policy on
+real hardware.
+
+
+
+
+Working paper / 29 December 2026                                                                     1
+
+<PARSED TEXT FOR PAGE: 26 / 198>
+
+                                                                                                    19
+
+
+Mahoraga Systems research proposal                                                   R. K. Gond
+
+
+2     Model and prior work
+2.1   Which part of the model changes?
+Low-rank adaptation (LoRA) learns a small update to selected weight matrices while keeping
+the pretrained weights fixed [1]. S-LoRA manages many adapters for concurrent serving [2].
+Mahoraga starts with a narrower setting, a single user issuing sequential requests on one device.
+For a linear layer with frozen weights W , a compatible specialist s computes
+
+                                    y = W x + αs Bs (As x).                                  (1)
+
+Here x is the layer input, As projects it to rank r, Bs projects it back to the output dimension
+and αs scales the update. Detaching the specialist removes the second term. Keeping its
+matrices in memory makes reactivation possible without reloading them.
+  This mechanism preserves the size of the base network. Changing the network width requires
+compatible training, as in MatFormer [3]. Reading selected weights from flash has its own data
+layout and bandwidth constraints [4]. Expert offloading further introduces routing decisions
+inside a mixture-of-experts model [5]. The experiment below operates at request boundaries. A
+request for a writing adapter differs from a token selecting experts within a layer.
+
+2.2   Proposed runtime
+The first implementation would keep a quantized base model resident. Each specialist declares
+a base checkpoint identifier, target layers, tensor shapes, precision and byte size. The loader
+rejects incompatible modules before allocation. A task label selects at most one adapter per
+request. A base-only path handles tasks without a validated specialist.
+Memory admission. Let B be the allowed process memory, M0 the resident base footprint,
+Kt the attention cache allowance, Ut temporary workspace including transfer buffers and H
+reserved headroom. A resident set Ct is admissible when
+                                                     ∑
+                              M0 + Kt + Ut + H +           ms ≤ B,                           (2)
+                                                    s∈Ct
+
+where ms is the resident size of module s. The runtime checks this inequality during transfer as
+well as after loading. A growing context can force eviction even if the task stays unchanged.
+Request lifecycle. On a miss, evict inactive modules until the requested module fits. If
+it cannot fit, record a fallback and report the capability change. Hold the selected weights
+fixed throughout generation. At completion, detach the update and apply the retention policy.
+Discard cached attention states when their generating weights change unless equivalence has
+been verified. An offline request must never trigger a remote call.
+Scope. The first test supplies the correct task label to every policy. This isolates memory
+management from classification errors. Section 4 introduces learned routing only after the
+controlled comparison.
+What would count as expansion? Activating an adapter changes the computation for a
+request. Loading it changes the resident footprint. A third mechanism, executing a wider or
+deeper subnetwork, would change the number of active base parameters. A device trace should
+log all three events independently. Otherwise a change in allocator usage could be mistaken for
+an increase in model capacity.
+
+
+
+
+Working paper / 29 December 2026                                                               2
+
+<PARSED TEXT FOR PAGE: 27 / 198>
+
+                                                                                                                   20
+
+
+Mahoraga Systems research proposal                                                                    R. K. Gond
+
+
+3     An exhaustive cache experiment
+3.1    Design
+Let st ∈ {A, B, C} denote the required specialist at step t. Each trace starts with an empty
+cache. The base model occupies a separate fixed allocation. Two equal-sized specialists fit at
+once. Each miss costs one logical load. We count R = 9t=1 1[st ∈
+                                                         ∑
+                                                                   / Ct−1 ], where Ct−1 is the
+retained set before request t. We enumerate all 39 sequences once, with no sampling or fitted
+parameters.
+Policies. Release discards every specialist after use. LRU evicts the least recently used
+specialist on a full-cache miss. Pin A uses LRU until the first request for A, then keeps A and
+uses the remaining slot for B or C. Pinning is a deliberately simple proxy for a fixed preference.
+
+                   Policy     Total loads     Mean per trace             Minimum        Maximum
+                   Release        177,147                    9.000                  9         9
+                   LRU             82,011                    4.167                  1         9
+                   Pin A           82,011                    4.167                  1         9
+      Table 1. Logical loads across 19,683 traces. Pin A and LRU tie on 11,431 traces. A logical
+      load may be served by the operating system’s page cache.
+
+3.2    Why the order matters
+                Request      A      B    C      A        B      C        A      B       C
+                   LRU                                                                      9 loads
+                  Pin A                                                                     7 loads
+
+                Request      A      A    A      B        B      C        B      C       C
+                   LRU                                                                      3 loads
+                  Pin A                                                                     5 loads
+    Figure 2. Filled circles mark loads and open circles mark hits. Both traces contain three requests
+    for each specialist. Protecting A saves two loads in the upper trace and costs two in the lower
+    trace.
+
+In the upper trace, A returns just after LRU would evict it. In the lower trace, A never returns
+after step three. Reserving its slot makes B and C displace each other. A frequency count over
+the entire trace cannot distinguish these cases.
+  The aggregate tie also follows analytically. Under uniform independent requests, both
+retaining policies have the same occupancy at each step, either zero, one or two distinct modules.
+Conditional on the history, the next hit probability is occupancy divided by three. Their
+expected load counts therefore coincide even though their individual decisions differ.
+A check on the totals. The first request always misses. For t ≥ 2 the cache contains only one
+specialist if all t − 1 earlier requests were identical, an event with probability 32−t . Otherwise it
+holds two. Summing the conditional miss probabilities gives
+                                              9
+                                                    (                )
+                                              ∑         1 32−t               82,011
+                                 E[R] = 1 +               +              =          .
+                                              t=2
+                                                        3   3                19,683
+
+The tie depends on uniform independent requests. It need not persist under bursts of related
+tasks.
+
+
+
+
+Working paper / 29 December 2026                                                                               3
+
+<PARSED TEXT FOR PAGE: 28 / 198>
+
+                                                                                                   21
+
+
+Mahoraga Systems research proposal                                                  R. K. Gond
+
+
+4     Proposed on-device evaluation
+4.1   A policy that can be falsified
+The candidate policy protects a specialist only when its estimated reuse justifies the slot. On
+development sessions, count transitions from the last two task labels to the next label. For a
+history h, estimate the next-use probability of specialist s by
+
+                                                n(h, s) + 1
+                                   pb(s | h) = ∑              ,                             (3)
+                                                j n(h, j) + S
+
+where S is the number of specialists. On a miss, evict the inactive module with the smallest
+pb(s | h)ds /ms , breaking ties by LRU. Here ds is the median cold load time from a separate
+calibration run. Use LRU for unseen histories. Freeze the table before testing. This heuristic
+values near-term transfer time saved per byte. It can fail when task sequences shift or when a
+large module displaces several smaller ones.
+
+4.2   Protocol
+Workloads. Prepare three disjoint task families with executable or exact checks, such as
+arithmetic, structured extraction and short code completion. Separate training, calibration and
+test prompts by template and session. Use the same held-out requests in grouped, alternating
+and shuffled order. Reset conversational state between independent prompts. Include natural
+multi-turn sessions as a separate workload.
+Controls. On each device, compare release, LRU, Pin A and the transition policy under the
+same byte cap. Add an all-resident reference wherever it fits. Fix the checkpoint, quantization,
+adapters, prompt format, generation limit, seed and decoding method. Run each order with
+a cold application start and again with a warm cache. Record file-cache status separately.
+Randomize policy order within each session and allow the device to cool between runs.
+Primary test. Compare paired end-to-end session times against LRU on held-out natural
+sessions. Report the median paired difference and a 95% bootstrap interval over independent
+sessions, using 10,000 resamples. Claim a latency improvement only if the interval lies below
+zero, no run exceeds the memory cap and deterministic token outputs match the reference.
+Count failed runs and fallbacks separately. A pilot should set the sample size before the final
+comparison.
+Secondary tests. Log time to first token, decode rate, peak resident memory, accelerator
+allocations, physical bytes read and joules per completed task where metering permits. Report
+device model, OS, thermal state and power source. Test automatic routing against supplied
+labels separately, measuring task accuracy and routing errors.
+Two-layer lookahead. In a separate routed model, compare demand loading with one- and
+two-layer prediction at equal buffer capacity. Log useful and wasted bytes, blocking time and
+output agreement. Always execute the actual router’s choice. Charge prediction and recovery
+time to the measured run.
+
+
+
+
+Working paper / 29 December 2026                                                              4
+
+<PARSED TEXT FOR PAGE: 29 / 198>
+
+                                                                                                           22
+
+
+Mahoraga Systems research proposal                                                          R. K. Gond
+
+
+5    Limitations and implications
+The exhaustive study is exact for a small combinatorial problem. It assigns equal weight to every
+trace, assumes constant module size and ignores overlap between transfers and computation. It
+gives no estimate of how often these traces occur in everyday use. In particular, a reduction in
+logical loads cannot establish a reduction in battery consumption.
+Capacity and speed. Even perfect scheduling cannot remove the cost of compulsory reads.
+If a token requires D uncached bytes from one storage path with sustained bandwidth b,
+transferring those bytes takes at least D/b seconds. For example, 500 MB per token at 2 GB/s
+requires at least 0.25 seconds of transfer per token in steady state. These are illustrative decimal
+units. The bound excludes device-specific measurements and assumes the bytes cannot be
+reused across tokens.
+Quality and scope. A writing adapter may improve a familiar format while degrading
+arithmetic. Earlier project notes describe a small invitation-writing demonstration, but the
+prompts, scoring logs and held-out controls were unavailable for verification. We exclude it
+from the numerical results. No phone benchmark, large-model equivalence claim or priority
+claim follows from this paper.
+Conclusion. Two sessions can request identical specialists equally often and still favor opposite
+eviction policies. The next useful test is whether recent task order predicts enough reuse to
+reduce measured latency under a fixed memory cap. If it fails, the simpler LRU policy remains
+the appropriate baseline.
+
+
+Reproducibility and attribution
+The accompanying replay.py enumerates the traces using the Python standard library. The archive
+includes traces.csv, a verification script and the editable manuscript. The project concept and original
+box analogy are attributed to Rohit Kumar Gond. AI assistance supported drafting, illustration and
+simulation code. Figure 1 follows Ian’s Ian Xiaohei Illustrations guidance, adapted to English. Figure 2
+encodes the simulated traces. This working paper has not undergone peer review.
+
+
+References
+[1] E. J. Hu et al. LoRA: Low-Rank Adaptation of Large Language Models. ICLR, 2022. arXiv:2106.09685.
+[2] Y. Sheng et al. S-LoRA: Serving Thousands of Concurrent LoRA Adapters. 2023. arXiv:2311.03285.
+[3] Devvrit et al. MatFormer: Nested Transformer for Elastic Inference. 2023. arXiv:2310.07707.
+[4] K. Alizadeh et al. LLM in a Flash: Efficient Large Language Model Inference with Limited Memory.
+    ACL, 2024. doi:10.18653/v1/2024.acl-long.678.
+[5] A. Eliseev and D. Mazur. Fast Inference of Mixture-of-Experts Language Models with Offloading.
+    2023. arXiv:2312.17238.
+
+
+
+
+Working paper / 29 December 2026                                                                      5
+
+<PARSED TEXT FOR PAGE: 30 / 198>
+
+                                                                                                                23
+
+
+         MAHORAGA         /   SYSTEMS RESEARCH              02                   30 DECEMBER 2026
+
+
+
+
+When should a specialist cache change its rule?
+A local assistant has four specialist modules and room for two or three. Which should it evict? We
+compare a fixed predictor with two simple rules and a controller that follows recent performance. Across
+fourteen synthetic conditions, switching limits the largest penalty for choosing the wrong rule. It never
+requires advance knowledge of the next request.
+
+1 The best eviction rule changes with the workload
+A repeating sequence can punish least recently used eviction (LRU). In A, B, C, D, A, the oldest module
+is about to return. Evicting the most recently used module (MRU) can help. When two frequent tasks
+dominate, MRU can instead evict the very specialist needed next.
+
+
+Largest excess over the best fixed rule, in loads per 120 requests
+
+
+LRU                                                                                            55.42
+
+Predictor                                                         27.78
+
+MRU                                                       24.39
+
+Switching                 3.12
+
+
+Figure 1. For each condition we subtract the lowest mean load count among LRU, MRU and the frozen
+predictor. Each bar shows the largest difference across conditions. The comparison uses condition
+averages. Individual sessions can incur larger penalties.
+
+
+
+2 Why the strongest baseline matters
+On the forward cycle with three slots, the predictor averages 39.88 loads against 95.30 for LRU, a 58.2%
+reduction. MRU needs only 40.61. Reversing the cycle raises the predictor to 55.66 while MRU stays near
+41. A comparison with LRU alone would overstate the benefit of learning.
+
+
+Switching also has a cost. On the two-slot mixed workload it averages 52.54 loads against 49.42 for the
+predictor. This gap of 3.12 is its largest across the fourteen conditions. On the two-slot hot-pair workload,
+LRU wins with 21.18 loads against 23.37 for switching.
+
+
+The result supports testing a small controller alongside fixed rules. A logical module load can hit the
+operating system cache. These counts alone cannot establish faster inference, lower energy use or better
+answers.
+
+
+
+Rohit Kumar Gond   /   Working paper   /   Synthetic simulation                                         1/2
+
+<PARSED TEXT FOR PAGE: 31 / 198>
+
+                                                                                                                 24
+
+
+           MAHORAGA        /   SYSTEMS RESEARCH                02                 30 DECEMBER 2026
+
+
+
+
+Evaluation protocol and validation results
+Each session starts empty. Four equal-sized modules share two or three slots. Every miss loads the
+requested module and evicts one resident if full. The predictor learns from 100 forward-cycle sessions
+using the last two labels, including the current request. It evicts the resident with the fewest observed next
+uses for that pair, breaking ties by LRU.
+
+Switching tracks three virtual caches using module IDs. Before each request it chooses the rule with the
+fewest misses over the previous 16 requests, breaking ties in order LRU, MRU, predictor. It applies that
+rule to its own cache without copying virtual contents. The oracle evicts the module needed farthest in the
+future and serves only as an offline reference.
+
+
+3 Mean logical loads per session
+
+Workload           Slots         LRU               Predictor        MRU       Switching          Oracle
+
+Cycle              2             107.11            76.28            77.83     78.69              72.13
+Reverse            2             107.35            105.76           77.98     80.22              72.21
+Switch             2             106.27            91.18            77.76     79.90              71.86
+Burst              2             10.19             10.28            10.32     10.29              7.93
+Uniform            2             60.86             60.58            60.68     60.70              43.58
+Hot                2             21.18             22.43            45.57     23.37              16.65
+Mixed              2             63.74             49.42            62.00     52.54              44.13
+
+Cycle              3             95.30             39.88            40.61     41.88              35.96
+Reverse            3             95.31             55.66            40.71     43.11              35.98
+Switch             3             93.70             47.93            40.62     42.96              35.64
+Burst              3             6.54              6.71             6.67      6.59               5.10
+Uniform            3             31.99             32.00            32.01     31.91              18.96
+Hot                3             7.89              10.86            21.53     8.69               6.87
+Mixed              3             51.09             25.88            32.73     27.85              21.22
+
+
+Table 1. Validation uses 500 seeds per workload, each replayed at both capacities. The same seeds pair
+conditions. After an exploratory run with 200 other seeds, we froze the rules and used fresh seeds 5000
+through 5499. The validation shares the same synthetic generators.
+
+
+Cycle advances one step modulo four, reverse steps backward and burst repeats. Each uses a uniform
+random draw instead with probability 0.15. Uniform draws independently. Hot selects from a fixed pair
+85% of the time and from all four otherwise. Switch and mixed change from cycle to reverse and hot
+respectively after request 60. Initial labels are uniform.
+
+Checks. Exhaustive six-request tests verify LRU and the oracle against independent algorithms. The
+archive includes a two-rule variant. AI assistance supported code and drafting. A device trial must
+measure routing errors, controller overhead, physical reads and answer quality.
+
+
+Rohit Kumar Gond   /   Working paper     /   Synthetic simulation                                         2/2
+
+<PARSED TEXT FOR PAGE: 32 / 198>
+
+                                                                                                                25
+
+
+         MAHORAGA         /    SYSTEMS RESEARCH             03                    30 DECEMBER 2026
+
+
+
+
+When does a remembered rule help?
+A small controller can change how it extracts information without updating any neural weights. We test
+one change, remembering which field last produced a verified command name. Reuse helps when layouts
+persist. Its advantage disappears under random layouts, and a weak verifier can turn a stale field into a
+persistent error.
+
+
+1 Real pages establish the baseline
+We parsed all 74 command pages bundled with npm 11.21.3. The target was the command identifier given
+by the filename stem. Reading the HTML title alone succeeded on 74 of 74 pages. The adaptive controller
+tied this result. These pages provide no evidence that adaptation improves routine extraction.
+
+
+
+
+2 Controlled changes isolate the value of memory
+We generated minimal HTML fixtures using the same 74 identifiers. Each page places its correct
+identifier in one of five alternative fields. Each two-probe method may inspect at most two fields per page.
+A trusted equality check supplies a yes or no after each attempted candidate.
+
+
+Mean correct answers out of 74 across 100 seeded sessions
+
+Persistent layout / restart                                  24.22
+
+Persistent layout / reuse                                                                        68.13
+
+Random layout      / restart                                 24.88
+
+Random layout      / reuse                                   24.97
+
+
+Figure 1. Restart chooses a random starting field on every page. Reuse tries the last successful field first.
+Persistent layouts change every 18 pages. Random layouts are sampled independently. The same input
+order is used for each paired comparison.
+
+
+Reuse gained 43.91 correct answers per persistent session (95% paired bootstrap interval 43.07 to 44.77).
+Under random layouts the gain was 0.09 (-0.91 to 1.09). These intervals describe variation across
+generated sequences for this one corpus.
+
+
+An additional control retained the search position but forgot the successful field. It averaged 24.62 correct
+answers on persistent layouts. The useful state was the verified field preference.
+
+
+
+Rohit Kumar Gond   /   Working paper   /   Offline replay                                                1/2
+
+<PARSED TEXT FOR PAGE: 33 / 198>
+
+                                                                                                                   26
+
+
+          MAHORAGA         /   SYSTEMS RESEARCH               03                    30 DECEMBER 2026
+
+
+
+
+What happens when the verifier is weak?
+A page can contain two plausible command names. In a collision test the title names another real
+command, while a different field contains the intended name. The previously listed command supplies the
+decoy, wrapping at the first page. A catalog check can confirm that a command exists without confirming
+it belongs to this page.
+
+
+3 Failure analysis
+
+Check                                               Correct        Wrong           Abstain           Probes
+
+Name format only                                    0              74              0                 74
+
+Catalog membership                                  0              74              0                 74
+
+All catalog matches agree                           0              0               74                444
+
+Trusted equality + reuse                            68.13          0               5.87              82.68
+
+Trusted equality + full search                      74             0               0                 294.88
+
+
+Table 1. Mean counts per collision session. Full search stops at the first verified match. The agreement
+rule checks all six fields and abstains on disagreement. It prevented every wrong answer here by declining
+every page. All probes are field lookups following HTML parsing.
+
+
+4 Method and limits
+The controller checks title, first heading text, og:title, twitter:title, doc-name and article-name in circular
+order. It stores a cursor and one preferred index. A rejected preference is cleared. After two misses it
+abstains and continues the search on the next page. The preference resets at session boundaries. No page
+content is executed.
+
+
+The equality check uses the answer key. It models a trusted external test and cannot be assumed available
+in deployment. These fixtures measure selection among predefined fields. They do not demonstrate new
+tool synthesis, open-ended learning, faster scraping, lower RAM use or improved model weights.
+
+
+
+The next experiment should withhold the answer key during execution, provide independently sourced
+evidence on only some pages and test recovery after misleading feedback. Track wrong answers,
+abstentions and the number of pages required to recover.
+
+
+Context. Xu et al., Harness², arXiv 2610.14224 (2026), motivates cross-task reuse. This is an independent
+controller study. AI assistance supported code and drafting. Data and checks accompany the manuscript.
+
+
+
+Rohit Kumar Gond   /   Working paper   /   Offline replay                                                    2/2
+
+<PARSED TEXT FOR PAGE: 34 / 198>
+
+                                                                                                              27
+
+
+          MAHORAGA        /   SYSTEMS RESEARCH              04                   30 DECEMBER 2026
+
+
+
+
+When should a remembered rule be checked again?
+A correct rule can keep running after it stops being useful. In this study, a small controller remembers
+which field contains a command name. If two fields trade roles, both still look valid. What evidence
+should prompt another check?
+
+
+
+
+Figure 1. Yesterday the stamp landed inside the box. Today the worker repeats the same action after the
+box moves. A successful action can still produce the wrong result.
+
+
+One review per window
+Mahoraga gets ten trusted checks across 74 pages. Use the first check to learn the field. Reserve one check
+for each subsequent window. Spend it early when one field disappears and another appears. Otherwise
+check at the deadline. This leaves a way to catch changes the detector cannot see.
+
+
+
+Change in correct answers per 74 pages versus a check every eight pages
+
+
+Visible                                                              +7.23   [+6.54, +7.95]
+
+Noisy                                                                +4.18   [+3.48, +4.93]
+
+Mixed                                                                +1.55   [+0.94, +2.15]
+
+Silent                                                               -0.24   [-0.29, -0.20]
+
+
+Figure 2. Each comparison uses ten checks. Brackets show paired 95% bootstrap intervals. The small loss
+on silent changes comes from the timing of the final check (page 2).
+
+
+Rohit Kumar Gond   /   Working paper   /   Offline replay                                              1/2
+
+<PARSED TEXT FOR PAGE: 35 / 198>
+
+                                                                                                                28
+
+
+           MAHORAGA       /    SYSTEMS RESEARCH             04                   30 DECEMBER 2026
+
+
+
+
+Visible changes, hidden changes and false alarms
+Each synthetic session has six fields, two initially populated by distinct command names. Four changes
+occur at random distinct positions after the first page. A visible change moves the answer to an empty
+field and leaves a decoy in its old position. A silent change swaps the two roles. Noisy sessions add an
+unrelated field on 25% of pages over visible changes. Mixed sessions add the same noise and choose
+either change type with equal probability.
+
+
+
+Correct answers per 74 pages
+
+Scenario               Periodic              Trigger only          Reserved             Deadline only
+
+Visible                61.65                 74.00                 68.88                61.33
+
+Noisy                  61.65                 38.68                 65.83                61.33
+
+Mixed                  62.16                 43.75                 63.71                61.87
+
+Silent                 62.80                 44.77                 62.56                62.56
+
+
+Trigger only checks every change in populated fields until the ten reviews run out. It uses five checks on
+visible sessions and just one on silent sessions. On noisy sessions it exhausts all ten and averages 15.88
+wrong answers and 19.44 abstentions. Reserving reviews reduces those counts to 7.64 and 0.53.
+
+
+
+Periodic reviews occur on pages 1, 9, 17 and so on through 73. The reserved policy uses nine windows
+after page 1, eight of length eight and a final window of nine. Deadline only uses the same windows
+without early checks. In all 500 silent sessions the two window policies produced identical scores. The
+final deadline falls on page 74 instead of 73.
+
+
+
+Evidence and limits
+After exploratory runs we tested on 500 fresh seeds per scenario, paired across policies. The deadline
+control was added after observing the silent result. Intervals resample paired sessions 2,000 times. The
+archive includes the preliminary hybrid rule, per-session records and checks.
+
+
+A trusted check reveals the correct field before output. Other pages use the saved field or abstain if empty.
+Observing field presence is free in this simulation. No live site, language model or device was tested. A
+real system needs an independent verifier with measured cost and error rates.
+
+
+Concept by Rohit Kumar Gond. AI-assisted illustration, code and drafting. Figure 1 follows Ian Xiaohei
+Illustrations by Ian. Source and reproducibility notes accompany this paper.
+
+
+Rohit Kumar Gond   /   Working paper   /   Offline replay                                               2/2
+
+<PARSED TEXT FOR PAGE: 36 / 198>
+
+                                                                                                                  29
+
+
+         MAHORAGA         /   SYSTEMS RESEARCH              05                      30 DECEMBER 2026
+
+
+
+
+What should an adaptive system forget?
+A form disappears for a month. When it returns, should a local assistant remember where to find the
+answer? Our experiment separates two things a system can retain, the rule itself and the evidence that
+once made it trustworthy.
+
+
+
+
+Figure 1. The archived stamp is useful again if the target returns to its old position. A familiar layout alone
+cannot guarantee that the correct target is still there.
+
+
+Keep the rule, reset the vote
+The proposed controller retrieves the rule stored for a returning layout. It starts a new vote after a layout
+change. The first fresh review replaces the old choice immediately. Later reviews vote using up to three
+recent observations from this visit. The baseline simply stores the latest review for each layout.
+
+
+
+
+Accuracy gain over the latest review per layout, in percentage points
+
+
+Rule returns                                                               +4.38    [+4.13, +4.64]
+
+Rule changes                                                               +3.45    [+3.23, +3.67]
+
+One rule changes                                                           +4.09    [+3.84, +4.34]
+
+Change hidden                                                              -10.25    [-10.67, -9.86]
+
+
+Figure 2. Paired 95% bootstrap intervals in brackets. The controller gained accuracy when layout changes
+were visible. When every layout carried the same label, it could never reset its vote.
+
+
+
+Rohit Kumar Gond   /   Working paper   /   Offline replay                                                 1/2
+
+<PARSED TEXT FOR PAGE: 37 / 198>
+
+                                                                                                                30
+
+
+           MAHORAGA       /    SYSTEMS RESEARCH                 05               30 DECEMBER 2026
+
+
+
+
+How much does the old evidence cost?
+Every session contains 120 requests in six blocks. Three visible labels recur in order A, B, C, A, B, C. The
+correct field is one of six choices. A review arrives after every fifth prediction. Each review independently
+has a 15% chance of naming a uniformly selected wrong field. The first five requests provide a warm-up.
+We score all remaining 115 predictions.
+
+
+Validation accuracy (%)
+Scenario               Last            Archive               Expire   Vote      Confirm           Reset
+
+Return                 73.90           80.41                 73.93    87.48     88.94             84.80
+
+Changed                73.86           73.92                 73.86    69.11     64.05             77.37
+
+Partial                73.83           78.24                 73.84    81.33     80.45             82.33
+
+Hidden                 73.90           73.90                 73.90    63.65     54.85             63.65
+
+
+Last uses the most recent review globally. Archive keeps one reviewed choice per label. Expire discards it
+after 30 requests without review. Vote uses the last three reviews per label with ties going to the newest.
+Confirm accepts an initial choice immediately but requires two consecutive matching reviews to replace
+it. Reset is the proposed rule. Unseen labels fall back to Last.
+
+
+Return preserves all three rules. Changed assigns a new field to each returning label. Partial changes only
+B. Hidden repeats the original rules but reports a single constant label. Block boundaries vary
+independently by up to six requests around multiples of twenty.
+
+
+
+What to implement next
+Confirm leads when mappings remain stable. Reset leads when all or some mappings change visibly. Last
+beats both when changes are hidden. A deployment should test whether its layout labels actually
+distinguish tasks before relying on them. An independent content check could reveal silent changes.
+
+
+
+We designed Reset after inspecting fixed-length simulations. Validation used 1,000 fresh seeds per
+scenario and 2,000 paired bootstrap resamples. These simulated reviews give no estimate of real verifier
+quality, device latency or model learning. No neural weights were changed.
+
+
+
+Prior work. Gomes, Sousa and Menasalvas (2012), Tracking recurrent concepts using context,
+doi.org/10.3233/IDA-2012-0552. Concept by Rohit Kumar Gond. AI-assisted code, writing and
+illustration following Ian Xiaohei Illustrations by Ian.
+
+
+
+Rohit Kumar Gond   /   Working paper    /   Offline replay                                             2/2
+
+<PARSED TEXT FOR PAGE: 38 / 198>
+
+                                                                                                               31
+
+
+            MAHORAGA      /   SYSTEMS RESEARCH              06                    30 DECEMBER 2026
+
+
+
+
+Can a small controller detect a silent change?
+A documentation page offers two plausible command names. Their positions can swap while both fields
+remain populated. A layout detector sees no difference. We test whether the words in the description
+provide enough evidence to update a remembered position without receiving the correct answer.
+
+
+
+The decision rule
+Compare each name with the description using short character sequences. If one similarity score leads by
+at least 0.10, choose that name and remember its position. On a closer call, use the last decisive position.
+A control makes every decision from the current description alone.
+
+
+Local benchmark / npm documentation
+Accuracy over 72 questions presented in both orders. Higher is better.
+
+
+SmolLM2 135M Q8                                                                               71/144
+
+
+Word TF-IDF                                                                                   112/144
+
+
+Character TF-IDF                                                                              123/144
+
+
+Text only                                                                                     125/144
+
+
+Text with memory                                                                              135/144
+
+
+Figure 1. Six hidden position changes. The last two rows isolate the effect of memory.
+
+
+
+SmolLM2 ran locally in the Mend Connector WebAssembly engine. Each independent prompt requested
+A or B. We scored the first greedy token after trimming spaces and normalizing case. This strict format
+tests one narrow behavior. It cannot establish general reasoning quality.
+
+
+
+The model returned A on 140 of 144 prompts. Median elapsed time was 1.49 seconds per call. The engine
+reserved 146.7 MiB of linear memory. This excludes other process allocations. No phone or GPU
+measurement was made.
+
+
+
+The memory result comes from a standalone rule. The same score was attainable without running a
+language model. No weights were updated.
+
+
+Rohit Kumar Gond   /   Working paper   /   Local inference and replay                                   1/2
