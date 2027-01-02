@@ -1,0 +1,123 @@
+<PARSED TEXT FOR PAGE: 1 / 2>
+
+MAHORAGA          /   STUDY 222        +         PRIVATE
+
+
+
+A second measurement
+Rohit Kumar Gond        /   02 January 2027
+
+
+
+
+Can the system answer more questions by choosing which evidence to gather? We gave each
+controller at most six calls. The primary checker was consistently wrong in five settings. A simulated
+second channel could make one transient error.
+
+
+
+
+Complete rules recovered in 256 matched trials
+
+
+Primary only
+                               59 correct    /       117 wrong       /    80 withheld
+
+
+Repeat checks
+                               163 correct       /    0 wrong    /       93 withheld
+
+
+Primary hint
+                               182 correct       /    0 wrong    /       74 withheld
+
+
+Adaptive checks
+                               219 correct       /    0 wrong    /       37 withheld
+
+
+
+
+Why the question order matters
+
+The controller keeps explanations that contradict at most one measurement. It asks the question that
+leaves the smallest worst-case set of possible explanations and error placements. A rule is accepted
+only when one explanation remains.
+
+
+
+
+Against repeated checks on the same second channel, adaptive selection recovered 56 additional rules
+and used 4.23 calls on average versus 4.52. Comparing with the primary alone also changes the quality
+of the evidence. The secondary channel was simulated from known answers.
+
+
+
+
+Matched trial / cross.csv, one transient error, four of five policies shown
+
+
+ELASTIC LANGUAGE MODELS         /   RESEARCH NOTE                                                  1/2
+
+<PARSED TEXT FOR PAGE: 2 / 2>
+
+MAHORAGA         /   STUDY 222        +     PRIVATE
+
+
+
+When confidence fails
+Rohit Kumar Gond       /   02 January 2027
+
+
+
+
+We repeated each trial with the same primary problem and changed only the second channel. The
+stricter controller tolerates two transient errors. The figures below count complete rules, including the
+four settings that could never be queried.
+
+
+
+
+Second channel                            Tolerance            Correct           Wrong            Held
+
+
+Two transient errors                      One error            99                142              15
+
+
+                                          Two errors           78                0                178
+
+
+Copies primary bias                       One error            77                162              17
+
+
+                                          Two errors           48                74               134
+
+
+
+
+What happened to previously withheld answers?
+
+On 512 fresh requests repeated across three checkpoints and two widths, the primary controller
+withheld 1,176 responses. Adaptive checks recovered 874 correctly, gave 62 wrong answers and still
+withheld 240. They also withheld 104 previously correct answers.
+
+
+
+
+Across 3,072 paired trials, the adaptive path produced 2,512 correct answers, 152 mistakes and 408
+deferrals. The original path produced 1,167 correct answers, 729 mistakes and 1,176 deferrals. The
+decoder weights stayed fixed.
+
+
+
+
+A separate channel helped only under specific assumptions about its errors. The next test should hide
+whether it shares the original bias and charge the controller for checking its reliability before trusting it.
+
+
+
+
+Evidence / requests.csv, paired.csv, cross.csv and audit.txt
+
+
+ELASTIC LANGUAGE MODELS        /   RESEARCH NOTE                                                         2/2
