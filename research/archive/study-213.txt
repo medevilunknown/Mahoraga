@@ -1,0 +1,129 @@
+<PARSED TEXT FOR PAGE: 1 / 2>
+
+MAHORAGA         /   STUDY 213         +   PRIVATE
+
+
+
+Learning from automatic feedback
+Rohit Kumar Gond         /   02 January 2027
+
+
+
+
+Can a small model learn a new routing convention without a person rating every attempt? A simulator
+assigned twelve cities to four groups. Mahoraga had 48 attempts to learn the mapping from success or
+failure. The verifier knew the correct answer.
+
+
+
+
+Correct responses across both widths
+
+Policy                                         Clean     10% flipped              One stale city
+
+Random action                                  90.94%    76.73%                   83.72%
+
+Try every action                               99.48%    78.01%                   91.13%
+
+Choose uncertain trials                        99.48%    93.60%                   91.13%
+
+Direct neural training                         57.43%    46.51%                   52.50%
+
+
+
+
+The adaptive policy spent trials where a new answer could most change its decision. It matched
+exhaustive testing with clean feedback and gained 15.58 percentage points with occasional errors. More
+attempts did not resolve a consistently wrong verifier.
+
+
+
+
+What an independent check costs
+
+For the stale-city condition, reserving 12 of 48 calls for another checker reduced wrong answers from
+8.87% to 0.89%. The system withheld 11.82% of requests. Correct responses fell from 91.13% to
+87.29%. Repeating the stale check left the error rate at 8.87%.
+
+
+
+
+The second checker used independent simulated evidence and had its own 5% error rate. This
+experiment does not establish the reliability of any real-world verifier.
+
+
+
+
+Evidence   /   confirm.csv + results.txt
+
+
+
+
+ELASTIC LANGUAGE MODELS         /   RESEARCH NOTE                                                  1/2
+
+<PARSED TEXT FOR PAGE: 2 / 2>
+
+MAHORAGA         /   STUDY 213           +       PRIVATE
+
+
+
+Can the model keep the skill?
+Rohit Kumar Gond         /   02 January 2027
+
+
+
+
+A second panel used fresh category assignments on the same stories. We trained a small neural output
+head from the active policy’s decisions. The original language model stayed frozen. No additional
+environment rewards were requested.
+
+
+
+
+Transfer panel with clean feedback
+
+
+Direct policy gradient                                                                   56.98%
+
+
+
+Teacher table                                                                            99.50%
+
+
+
+Student, 48 examples                                                                     99.19%
+
+
+
+Student, 384 examples                                                                    99.41%
+
+
+
+
+The 48-example student reached 99.04% compact and 99.33% expanded. The 12-byte table still beat
+the 768-byte neural head on this small task. Neither size includes the base model. The student also
+inherited errors when the teacher was misled.
+
+
+
+
+Limits and next question
+
+This was a one-step contextual bandit using a supplied answer prefix, twelve candidate cities and a
+hand-built simulator. Twelve checkpoints shared synthetic prompts. The test measures new group
+assignments, not unfamiliar domains or independent goal formation.
+
+
+
+
+Can a verifier detect its own blind spots when multiple sources share an error? Compare matched
+feedback budgets and report wrong answers, coverage and compute together.
+
+
+
+
+Methods, prior work and correction log       /   README.md in Mahoraga-213.zip
+
+
+
+ELASTIC LANGUAGE MODELS         /   RESEARCH NOTE                                                 2/2
