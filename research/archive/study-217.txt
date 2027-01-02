@@ -1,0 +1,124 @@
+<PARSED TEXT FOR PAGE: 1 / 2>
+
+MAHORAGA       /   STUDY 217      +   PRIVATE
+
+
+
+The wrong page still worked
+Rohit Kumar Gond    /   02 January 2027
+
+
+
+
+Replacing a page with unrelated memory should hurt recall. With predictable aliases the decoder still
+got seven answers in ten right. The order of the aliases carried information about the answer. We
+repeated the test with a fresh permutation per page.
+
+
+
+Exact answers on the same 128 worlds
+
+Ordered, correct page                                                                        94.27%
+
+
+Ordered, wrong page                                                                          70.05%
+
+
+Random, correct page                                                                         93.75%
+
+
+Random, wrong page                                                                           8.76%
+
+
+Each bar covers 512 questions across three frozen checkpoints and two widths. Only the four memory
+vectors were swapped. The original question and output dictionary stayed in place. With random
+aliases, wrong-page accuracy approached the 1 in 12 city baseline.
+
+
+
+
+What the model retained
+
+Four slots gave 2,880 exact five-token answers in 3,072 trials. Full sentences with the same random
+aliases gave 2,861. Input length fell from 29.26 to 10.49 positions on average. These repeated
+questions are correlated. One checkpoint lost 11 compact and 12 expanded answers in aggregate.
+
+
+
+
+The learned reader identifies characters, person and city roles, and time. A programmed dictionary
+maps new names to familiar tokens and copies them back. It cannot infer the meaning of an unfamiliar
+verb. A direct lookup on the extracted text facts got all 512 unique questions right using a fixed question
+list.
+
+
+
+Use direct lookup for supported factual queries. The demo defers when the generated answer disagrees
+with lookup. The scores above were measured before this check.
+
+
+
+
+ELASTIC LANGUAGE MODELS    /   RESEARCH NOTE                                                        1/2
+
+<PARSED TEXT FOR PAGE: 2 / 2>
+
+MAHORAGA         /   STUDY 217         +    PRIVATE
+
+
+
+The cost of recovering pixels
+Rohit Kumar Gond       /   02 January 2027
+
+
+
+
+                                                                             TEST INPUT
+
+                                                                             75% scale, then restored
+
+                                                                             Three blank pixel rows
+
+
+
+
+The learned reader alone could not verify any of 128 resized pages. A retry modeled the resize filter,
+corrected neighboring ink and reproduced all 128 pages exactly. It recovered all names in this test. A
+pixel match alone cannot guarantee unique reconstruction.
+
+
+
+At 67% the first repair failed on every page. Adding that scale explicitly recovered 32 of 32 new pages.
+All 32 at 82% still deferred. The reader also withheld every tested negation and every unfamiliar verb.
+These results depend on a known grid and font.
+
+
+
+Median milliseconds for ten answers per page
+
+Input                      Full text             Text slots               Image slots               Repaired slots
+
+Compact                    75.41                 57.25                    58.37                     116.25
+
+Expanded                   73.49                 60.06                    57.53                     120.76
+
+
+
+One CPU checkpoint, 32 pages, four queries repeated cyclically. Includes preparation and generation.
+Excludes initial rendering. Shared-host timing varied. Separate processes ended around 26 MiB
+resident for text and 31.5 MiB for repair. No RAM saving was observed.
+
+
+
+
+Next test
+
+Can a reader estimate an unknown resize scale from the pixels, recover at least 95% of held-out pages,
+and keep total time below full text at both widths? Include an abstention count and inspect every
+accepted mismatch.
+
+
+Private evidence / Matched trials, model weights, failure cases and reproduction steps in the archive.
+
+
+ELASTIC LANGUAGE MODELS        /   RESEARCH NOTE                                                                 2/2
