@@ -1,0 +1,119 @@
+<PARSED TEXT FOR PAGE: 1 / 2>
+
+MAHORAGA        /   STUDY 226       +   PRIVATE
+
+
+
+A public forensic time check
+Rohit Kumar Gond     /   02 January 2027
+
+
+
+
+Could the existing language model answer a time question from a Hack The Box investigation? We
+used public timestamp metadata from the official Cyber Apocalypse 2026 write-up for Deception
+Strategy. This was an offline replay. There was no live lab or platform score.
+
+
+
+
+The native model failed the conversion
+
+The question supplied a UTC time and asked for Unix seconds. The tokenizer mapped 23 of 24 input
+tokens to unknown. Its output vocabulary cannot spell digits. None of the six checkpoint and width
+combinations returned the correct timestamp.
+
+
+
+
+Native decoder                                                                                    0/6
+
+
+
+Mapped recall                                                                                     538 / 576
+
+
+
+
+The second row measures a different task. Python sorted four public event timestamps. A helper
+converted the order into familiar earlier and later facts. The decoder recalled the resulting IDs across 24
+permutations. Sorting already supplied the answer.
+
+
+
+
+What the new adapter fixed
+
+A local helper returned the published conversion. After a negation failure, a gate limited input to five
+request forms. The helper passed 240 generated conversions, 240 rejection probes and the earlier
+failure case. The language core itself still lacks numeric output.
+
+
+
+
+Source / Hack The Box, Cyber Apocalypse 2026, Deception Strategy. Link and source ID in README.
+
+
+
+
+ELASTIC LANGUAGE MODELS      /   RESEARCH NOTE                                                            1/2
+
+<PARSED TEXT FOR PAGE: 2 / 2>
+
+MAHORAGA         /   STUDY 226       +      PRIVATE
+
+
+
+When should a strategy roll back?
+Rohit Kumar Gond      /   02 January 2027
+
+
+
+
+On a separate synthetic test, the controller could retain the adaptive strategy, fall back to the previous
+ranker, or pause. A simulated grader scored both strategies four tasks later. Each strategy used the
+same three reference checks.
+
+
+
+
+Final test / 1,920 decisions per condition
+
+Change rate                      Strategy                   Correct            Wrong           Held
+
+Every 32 tasks                   Always adaptive            917                234             769
+
+                                 Global guard               737                74              1,109
+
+                                 Local guard                754                92              1,074
+
+Every 4 tasks                    Always adaptive            921                212             787
+
+                                 Global guard               584                161             1,175
+
+                                 Local guard                759                150             1,011
+
+
+
+
+The local guard keeps four short histories grouped by evidence patterns. Under fast changes, it
+recovered 175 correct decisions compared with the global guard and made 11 fewer mistakes. It still
+gave up 162 correct decisions compared with staying adaptive.
+
+
+
+
+Counting a wrong answer as three times the cost of a missed correct answer, the local guard beat
+always adaptive in nine of ten slow streams and four of ten fast streams. The delay hurt when the
+environment changed as fast as the feedback arrived.
+
+
+
+
+Next test / Can the guard learn using only the result of the action it actually chose? The present
+simulator also supplies the unchosen outcome, even when the system pauses.
+
+
+
+
+ELASTIC LANGUAGE MODELS      /   RESEARCH NOTE                                                         2/2
