@@ -1,0 +1,120 @@
+<PARSED TEXT FOR PAGE: 1 / 2>
+
+MAHORAGA         /   STUDY 223          +           PRIVATE
+
+
+
+Can trust be learned?
+Rohit Kumar Gond      /   02 January 2027
+
+
+
+
+A source answered reliably at first, then began repeating a biased report. We gave each controller six
+units per rule. A source call cost one. A reference check cost two and returned a correct answer from
+the simulator.
+
+
+
+When the source changed mid-task
+Each row covers 256 matched trials. A correct rule must answer all sixteen settings, including four that
+could never be queried.
+
+
+
+
+Original
+                           131 correct          /    105 wrong     /   20 withheld
+
+
+Learned filter
+                           59 correct       /       22 wrong   /    175 withheld
+
+
+Mixed checks
+                           171 correct          /    0 wrong   /    85 withheld
+
+
+Reference only
+                           213 correct          /    0 wrong   /    43 withheld
+
+
+
+
+A limit on what the controller could know
+
+We built 256 pairs with identical reports and identical answers to every permitted source query. The
+underlying rule differed in each pair. Both learned filters made identical decisions across each pair, so
+neither could reliably recover both truths.
+
+
+
+
+The reference supplied genuinely new information by construction. This experiment does not establish
+that Mahoraga can find a trustworthy reference on its own.
+
+
+
+Evidence / paid.csv, challenge.csv and audit.txt
+
+
+ELASTIC LANGUAGE MODELS       /   RESEARCH NOTE                                                     1/2
+
+<PARSED TEXT FOR PAGE: 2 / 2>
+
+MAHORAGA         /   STUDY 223       +    PRIVATE
+
+
+
+Correct checks, wrong rule
+Rohit Kumar Gond      /   02 January 2027
+
+
+
+
+What changed in the generated answers?
+
+The same 512 requests ran at two widths across three frozen language checkpoints. The controller
+chose which question to answer or whether to withhold. Results are paired across 3,072 trials.
+
+
+
+
+Method                                       Correct            Wrong                   Withheld
+
+Original                                     2,165              715                     192
+
+Learned filter                               815                313                     1,944
+
+Mixed checks                                 2,109              123                     840
+
+Reference only                               2,557              155                     360
+
+Biased reference                             1,897              935                     240
+
+
+
+Reference checks corrected 470 earlier mistakes and recovered 70 withheld answers. The controller
+also withheld 148 previously correct responses. A biased reference led to 935 errors.
+
+
+
+
+Where the rule search failed
+
+After extra edits to the seven reports, accurate reference checks still yielded 51 wrong rules in 256 trials.
+The report filter could remove the truth before testing. On a fresh panel, reserving one check for
+validation cut errors from 50 to 20 but reduced correct rules from 79 to 27.
+
+
+
+
+The next experiment should allow dismissed rules back into consideration after a contradiction.
+Compare gains and new errors at the same six-unit ceiling.
+
+
+
+Evidence / paired.csv, requests.csv and veto.txt
+
+
+ELASTIC LANGUAGE MODELS       /   RESEARCH NOTE                                                      2/2
