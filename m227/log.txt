@@ -1,0 +1,18 @@
+prompt tokens, unknown 24 23
+helper verified True
+32 200064 269 269
+prompt tokens, unknown 24 23
+helper verified True
+8 52772 269 269
+prompt tokens, unknown 24 23
+helper verified True
+4 27764 268 266
+prompt tokens, unknown 24 23
+helper verified True
+ff4 40484 266 269
+prompt tokens, unknown 24 23
+helper verified True
+attn4 43556 269 267
+prompt tokens, unknown 24 23
+helper verified True
+group16 37116 260 266

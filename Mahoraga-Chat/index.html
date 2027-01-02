@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Mahoraga · Local lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10110f;color:#f5f1e7;font:16px/1.55 system-ui}main{max-width:840px;margin:auto;padding:34px 18px}h1{font:42px Georgia;margin:5px 0}small,summary,b{color:#e6be72}small{letter-spacing:2px}p{color:#c3c3bb;margin:6px 0 12px}section,details{padding:16px 0;border-top:1px solid #393933}input:not([type=checkbox]),textarea,select,button{font:inherit;padding:10px;border-radius:9px;color:inherit;border:1px solid #49483f;background:#22231f;max-width:100%}button,summary{cursor:pointer}button:hover{border-color:#ecc073}button:disabled{opacity:.5}textarea,input:not([type=checkbox]){display:block;width:100%;margin:9px 0}textarea{resize:vertical}#send{background:#edc576;color:#111;font-weight:bold;padding:10px 24px}article{padding:15px;background:#191a17;margin:12px 0;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere}a{color:#ebc77f}#status,#stats,#notice{font-size:14px;color:#ddc99c}label{display:block;margin:8px 0}.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#log{max-height:55vh;overflow:auto}#mark{float:right;color:#e6be72;font-size:48px}#notice{white-space:pre-wrap}</style>
+<main><span id=mark>☸</span><small>MAHORAGA / LOCAL LAB</small><h1>Research desk</h1>
+<div id=status>Checking local Qwen…</div>
+<p>Mahoraga chooses a mode. Qwen writes answers. Only approved lessons change the router.</p>
+<div id=log aria-live=polite></div>
+<section><textarea id=q rows=3 maxlength=3000 placeholder="Look into HorizonKV and explain where it might fail."></textarea>
+<div class=bar><select aria-label="Mode" id=mode><option value=auto>Auto · student</option><option value=chat>Chat</option><option value=research>Research</option><option value=code>Code</option></select><button id=send>Send</button><button id=clear>New chat</button><label><input id=use type=checkbox checked> Use notes</label></div>
+<p id=stats></p>
+<div id=research hidden><b>Public search terms</b><input id=query maxlength=120 placeholder="ashhart/HKV or a short topic"><p>Only these terms go to GitHub and arXiv. The question, code and notes stay on this Mac. Check terms before searching.</p></div>
+<div id=code hidden><label>Optional source file · up to 5,500 characters <input type=file id=file></label><textarea id=source maxlength=5500 rows=5 placeholder="Paste code here. Remove secrets first."></textarea><p>Review suggestions before using them. The assistant cannot run or overwrite your files.</p></div>
+<div id=notice role=status></div></section>
+<details open><summary>Teach the Mahoraga router</summary><p>Enter a request above. Ask local Qwen for a label or choose one yourself. Approval trains only the mode selector. Scores are raw votes.</p>
+<div class=bar><button id=teach>Ask Qwen</button><select id=target aria-label="Approved label"><option>chat</option><option>research</option><option>code</option></select><button id=train>Approve lesson</button><button id=undo>Undo last</button><button id=reset>Reset router</button></div><p id=suggestion></p></details>
+<details id=library><summary>Local notebook</summary><p>Verify sources before saving. Up to three related notes are recalled per question.</p><input id=topic maxlength=120 placeholder="Topic"><textarea id=note rows=4 maxlength=900 placeholder="An observation or procedure worth reusing"></textarea><p id=refs></p><button id=save>Save note</button><div id=notes></div></details>
+</main><script>
+const $=id=>document.getElementById(id),msg=s=>$('notice').textContent=s;
+let historyRows=[],seq=0,proposal='',busy=false;
+async function api(path,data={}){
+ let r=await fetch('/'+path,{method:'POST',headers:{'Content-Type':'application/json','X-Session':'SESSION_TOKEN'},body:JSON.stringify(data)});
+ if(!r.ok)throw Error('Request failed. Check inputs and the local Ollama service.');return r.json()
+}
+window.onunhandledrejection=e=>msg(e.reason.message);
+function item(parent,tag,s){let a=document.createElement(tag);a.textContent=s;parent.append(a);return a}
+async function preview(){
+ let id=++seq,q=$('q').value,r=await api('student',{prompt:q});if(id!==seq)return;
+ let mode=$('mode').value==='auto'?r.mode:$('mode').value;
+ $('stats').textContent='Student → '+r.mode+'   ·   votes [chat, research, code] '+r.scores.join(', ')+'   ·   '+r.lessons+' lessons   ·   '+r.weights+' weights';
+ $('research').hidden=mode!=='research';$('code').hidden=mode!=='code';
+ $('send').textContent=mode==='research'?'Search & answer':'Send';return mode
+}
+$('q').oninput=()=>{proposal='';$('suggestion').textContent='';$('query').value='';preview()};$('mode').onchange=preview;
+$('teach').onclick=async()=>{let prompt=$('q').value.trim();if(!prompt)return msg('Enter a request first.');$('suggestion').textContent='Asking the teacher…';try{let r=await api('teacher',{prompt});if(prompt!==$('q').value.trim())return;if(r.label)$('target').value=r.label;$('suggestion').textContent=r.label?'Qwen suggests '+r.label+'. Review before approval.':'No valid suggestion.'}catch{$('suggestion').textContent='Teacher unavailable. You can still label it yourself.'}};
+for(let action of ['train','undo','reset'])$(action).onclick=async()=>{if(action==='reset'&&!confirm('Remove every routing lesson?'))return;let prompt=$('q').value;if(action==='train'&&!prompt.trim())return msg('Enter a request first.');await api('student',{action,prompt,label:$('target').value});await preview();msg('Router updated. Try a different phrase.')};
+$('file').onchange=async()=>{let f=$('file').files[0];$('source').value='';if(!f)return;if(f.size>22000)return msg('Choose a smaller file.');let s=await f.text();if(s.length>5500||s.includes('\0'))return msg('Use a shorter text file.');$('source').value=s};
+$('send').onclick=async()=>{
+ if(busy)return;let prompt=$('q').value.trim();if(!prompt)return msg('Enter a request.');busy=true;$('send').disabled=true;
+ try{
+ let mode=await preview();if(!mode)return;
+ let search=mode==='research'?$('query').value.trim():'';
+ if(mode==='research'&&(!search||!confirm('Send these terms to GitHub and arXiv?\n'+search)))return msg('Enter and confirm public search terms to continue.');
+ msg('Working…');let d=await api('chat',{mode,prompt,search,file:mode==='code'?$('source').value:'',history:historyRows.slice(-6),use:$('use').checked});
+ let a=item($('log'),'article','');item(a,'b',prompt);item(a,'div',d.answer);
+ if(d.used.length)item(a,'p','Recalled · '+d.used.join(', '));
+ d.sources.forEach(([title,url,text],i)=>{let box=item(a,'details','');item(box,'summary','['+(i+1)+'] '+title);let link=item(box,'a','Open source ↗');link.href=url;link.target='_blank';link.rel='noopener noreferrer';item(box,'p',text)});
+ if(d.candidate){let b=item(a,'button','Review proposed note');b.onclick=()=>{if($('note').value&&!confirm('Replace unsaved draft?'))return;$('library').open=true;$('topic').value=search;$('note').value=d.candidate.slice(0,900);$('refs').textContent=d.sources.map(s=>s[1]).join('\n');$('note').focus()}}
+ if(mode==='code'){let match=d.answer.match(/```[^\n]*\n([\s\S]*?)\n```/);if(match&&!d.warnings.length){let l=item(a,'a','Download proposed code as text');l.href=URL.createObjectURL(new Blob([match[1]],{type:'text/plain'}));l.download='review.txt'}}
+ historyRows.push(['user',prompt],['assistant',d.answer]);$('log').scrollTop=a.offsetTop-$('log').offsetTop;msg(d.warnings.join('\n')||'Done. Edit the question or teach this example below.')
+ }finally{busy=false;$('send').disabled=false}
+};
+$('clear').onclick=()=>{if(busy)return;historyRows=[];$('log').replaceChildren();for(let id of ['q','query','source','file'])$(id).value='';$('suggestion').textContent='';msg('');preview()};
+async function notes(d={}){
+ let rows=await api('notes',d);$('notes').replaceChildren();for(let [key,t,n,r,date] of rows){let a=item($('notes'),'article',t+' · '+date+' UTC\n'+n+'\n'+r+'\n');item(a,'button','Forget').onclick=()=>{if(confirm('Remove this note?'))notes({action:'delete',key})}}
+}
+$('save').onclick=async()=>{await notes({action:'save',topic:$('topic').value,note:$('note').value,refs:$('refs').textContent});$('note').value=$('topic').value=$('refs').textContent='';msg('Saved locally.')};
+api('status').then(r=>$('status').textContent=r.ready?'Local model detected · '+r.model:'Qwen unavailable · Open Ollama and run ollama pull '+r.model+'. Manual lessons still work.');preview();notes()
+</script></html>

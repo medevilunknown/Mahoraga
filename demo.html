@@ -1,0 +1,51 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Mahoraga · Local recall</title>
+<style>*{box-sizing:border-box}body{background:#10100f;color:#f7f3ea;margin:6vh auto;padding:0 22px;max-width:610px;font:16px/1.5 system-ui}small,b,output{color:#edc370}small{letter-spacing:2px}h1{font:48px Georgia;margin:14px 0}p{color:#bcb8ae}section{border-top:1px solid #403a31;padding:16px 0}div{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:8px 0}select,button{font:inherit;background:#252420;color:white;border:1px solid #504736;border-radius:9px;padding:12px 6px;width:100%;min-width:0}button{background:#edc370;color:#171511;font-weight:bold;cursor:pointer;margin:10px 0}output{display:block;font:28px Georgia;margin:12px 0}svg{float:right;width:62px}</style>
+<svg viewBox="-42 -42 84 84" stroke="#edc370" fill="none" stroke-width="2"><circle r="26"/><g id="wheel"></g><circle r="7" fill="#edc370"/></svg>
+<small>PRIVATE / OFFLINE</small><h1>Mahoraga</h1>
+<p>Give two people different moves. Ask the model to recall a location before or after a move.</p>
+<section><div><b>Person</b><b>Before</b><b>Now</b></div><article id="rows"></article></section>
+<label>Question<select id="ask"></select></label>
+<label>Model width<select id="width"><option value="64">Compact · 64</option><option value="128">Expanded · 128</option></select></label>
+<button id="go">Run locally</button>
+<output id="answer" aria-live="polite">Ready</output><p id="info"></p>
+<section><small>STUDY 227 / TEXT RECALL</small><p>One frozen checkpoint, 49 tokens in the vocabulary. The model generates five tokens per answer. The app checks them against your selections. No chat, training, network requests or saved history.</p></section>
+<script>
+const [words,people,cities,weights]=DATA;
+const P=weights.map(([n,m,str,sc])=>{let a=atob(str),v=new Float32Array(a.length);for(let i=0;i<v.length;i++)v[i]=(a.charCodeAt(i)<<24>>24)*sc[Math.floor(i/m)];return {v,m}});
+const dot=(x,y)=>x.reduce((s,a,i)=>s+a*y[i],0),add=(x,y)=>x.map((a,i)=>a+y[i]);
+function norm(x){let r=Math.sqrt(dot(x,x)/48+1e-5);return x.map(a=>a/r)}
+function mul(x,{v,m},n=m){let y=new Float64Array(n);for(let i=0;i<x.length;i++)for(let j=0;j<n;j++)y[j]+=x[i]*v[i*m+j];return y}
+function generate(prompt,w){
+ let x=prompt.split(' ').map(t=>words.indexOf(t)),turn=x.length;
+ for(let step=0;step<5;step++){
+ let start=0,B=[],R=x.map((a,i)=>{B.push(start);if(i===turn-1||['.','?'].includes(words[a]))start=i+1;return add(P[0].v.slice(a*48,a*48+48),P[1].v.slice(i*48,i*48+48))});
+ for(let l=0;l<2;l++){
+ let k=2+4*l,A=R.map(r=>mul(norm(r),P[k]));
+ R=R.map((r,i)=>{
+ let z=new Float64Array(48);
+ for(let h=0;h<48;h+=16){
+ let q=A[i].subarray(h,h+16),src=A.slice(l?0:B[i],i+1),s=src.map(a=>dot(q,a.subarray(48+h,64+h))/4),mx=Math.max(...s),e=s.map(u=>Math.exp(u-mx)),sum=e.reduce((a,b)=>a+b);
+ src.forEach((a,t)=>{for(let j=h;j<h+16;j++)z[j]+=a[96+j]*e[t]/sum})
+ }
+ let u=add(r,mul(z,P[k+1]));return add(u,mul(mul(norm(u),P[k+2],Math.min(w,P[k+2].m)).map(a=>Math.max(0,a)),P[k+3]))
+ })
+ }
+ let y=mul(norm(R.at(-1)),P[10]);x.push(y.indexOf(Math.max(...y)))
+ }
+ return x.slice(turn).map(i=>words[i]).join(' ').replace(' .','.')
+}
+const el=id=>document.getElementById(id);
+for(let i=0;i<8;i++)el('wheel').innerHTML+='<g transform="rotate('+45*i+')"><path d="M0 0V33"/><circle cy="35" r="5"/></g>';
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+for(let i=0;i<2;i++){let row=document.createElement('div');el('rows').append(row);[people,cities,cities].forEach((list,j)=>{let a=document.createElement('select');a.setAttribute('aria-label',['Person','Before','Now'][j]+' '+(i+1));list.forEach(s=>a.add(new Option(cap(s),s)));a.selectedIndex=i+(j===2?2:0);row.append(a)})}
+const values=()=>Array.from(el('rows').querySelectorAll('select'),a=>a.value);
+function reset(){let a=el('ask'),prev=a.selectedIndex;a.length=0;for(let p of [values()[0],values()[3]])for(let q of ['Where was '+cap(p)+' before?','Where is '+cap(p)+' now?'])a.add(new Option(q));a.selectedIndex=Math.max(0,prev);el('answer').textContent='Ready';el('info').textContent=''}
+document.onchange=reset;reset();
+el('go').onclick=()=>{
+ let [a,b,c,d,e,f]=values(),i=el('ask').selectedIndex;
+ if(a===d||new Set([b,c,e,f]).size!==4){el('answer').textContent='Choose two people and four different cities.';return}
+ let p=i<2?a:d,q=i%2?'where is '+p+' now ?':'where was '+p+' before ?',s=a+' was in '+b+' . '+d+' was in '+e+' . '+a+' moved to '+c+' . '+d+' moved to '+f+' . '+q;
+ let t=performance.now(),out=generate(s,+el('width').value),ms=performance.now()-t,truth=p+(i%2?' is in ':' was in ')+[b,c,e,f][i]+'.';
+ el('answer').textContent=cap(out);el('info').textContent=(out===truth?'Correct':'Expected '+truth)+' · '+ms.toFixed(1)+' ms for five tokens'
+}
+</script></html>

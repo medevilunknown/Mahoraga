@@ -1,0 +1,7 @@
+seed,width,native_exact,native_output,mapped_exact,total
+18101,64,0,is in sofia. ben,96,96
+18101,128,0,is in sofia. ava,96,96
+18102,64,0,ben ben ben ben ben,93,96
+18102,128,0,ben ben ben ben ben,91,96
+18103,64,0,is paris. sam is,79,96
+18103,128,0,is paris. sam is,79,96
