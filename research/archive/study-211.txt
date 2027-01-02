@@ -1,0 +1,118 @@
+<PARSED TEXT FOR PAGE: 1 / 2>
+
+MAHORAGA        /   STUDY 211      +   PRIVATE
+
+
+
+What to compress
+Rohit Kumar Gond     /   02 January 2027
+
+
+
+
+We tested two places to save space. The first is the language model, where rounding a weight can
+change an answer. The second is the skill library, where every decision in a small table can be
+represented exactly with two bits.
+
+
+
+
+Weight payload and downstream behavior
+
+Storage choice                                  Bytes              Changed                 Correct
+
+FP32 reference                                  200,064            0                       8,359
+
+Extension INT8                                  164,736            0                       8,359
+
+Extension INT4                                  158,592            9                       8,356
+
+Whole INT8                                      56,268             11                      8,348
+
+Whole INT4                                      31,260             396                     8,287
+
+
+Across 13,824 supported reworded requests, changes include switches between answers and
+abstentions. Tests reused the Study 210 panels and twelve checkpoints. Packed weights were decoded
+to FP32. We measured stored bytes, not lower inference RAM.
+
+
+
+
+Database size at 100,000 synthetic entries
+
+Raw tables                                                                             17.74 MB
+
+
+Packed tables                                                                          6.12 MB
+
+
+
+On 576 actual candidate tables, all 82,944 cell values survived packing. The larger database used
+synthetic records with short IDs and source labels. It omits natural-language retrieval, full provenance
+and dependencies. Direct reads saved median time over unpacking a whole row, but the packed p95
+was slower than raw lookup.
+
+
+
+
+ELASTIC LANGUAGE MODELS     /   RESEARCH NOTE                                                      1/2
+
+<PARSED TEXT FOR PAGE: 2 / 2>
+
+MAHORAGA       /   STUDY 211      +   PRIVATE
+
+
+
+From public tests to a local skill
+Rohit Kumar Gond    /   02 January 2027
+
+
+
+
+A small experiment with decamelize
+
+We read literal test examples from Sindre Sorhus’s MIT-licensed GitHub project. A local learner
+selected one of 48 predefined configurations using 20 examples. We did not run any downloaded
+project code or change the model weights.
+
+
+
+
+The chosen rule passed 20 of 20 teaching examples and 23 of 29 remaining cases. It confused plural
+endings with short words inside acronyms. For example, userIDIsValid became user_idis_valid instead
+of user_id_is_valid. The rule should stay in review.
+
+
+
+
+Why this remains exploratory
+
+The assistant saw the examples before designing the options. This was a test of selecting a compact
+recipe from known operations. It did not show that Mahoraga can infer arbitrary programs from source
+code or that the rule works across languages.
+
+
+
+
+Design recommendation
+
+Keep a small set of shared operations. Store verified rules with their origin, version, license and test
+results. Fetch a rule by identifier only when needed. Retire or quarantine failures. Count the space
+occupied by the catalog as well as the skills.
+
+
+
+
+Next test whether the system can choose the correct skill from a natural-language request without an
+explicit ID. Include ambiguous requests and measure abstention, execution accuracy, latency and total
+storage.
+
+
+
+
+Source / github.com/sindresorhus/decamelize + Mahoraga-211.zip
+
+
+
+ELASTIC LANGUAGE MODELS    /   RESEARCH NOTE                                                         2/2
