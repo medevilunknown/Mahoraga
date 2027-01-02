@@ -1,0 +1,118 @@
+<PARSED TEXT FOR PAGE: 1 / 2>
+
+MAHORAGA         /   STUDY 220        +     PRIVATE
+
+
+
+When every source agrees
+Rohit Kumar Gond       /   02 January 2027
+
+
+
+
+Five simulated sources repeated one error across twelve reported situations. We let the controller run
+four local checks. Could it discover the mistake and predict the correct decision in all sixteen situations,
+including four it had never seen?
+
+
+
+
+Complete rules recovered out of 384 trials
+
+
+Random checks                                                                                131 / 384
+
+
+
+Targeted checks                                                                              350 / 384
+
+
+
+The controller picked cases where the remaining explanations disagreed most. It exposed the shared
+error in 363 trials. In 350 it recovered the entire rule. The other 34 remained incomplete. Both policies
+used 1,536 simulator calls.
+
+
+
+
+What was new about the rules?
+
+Imagine a record that becomes current only when two flags are both on. Study 219 could add two
+isolated exceptions to a simpler rule. It could not represent any of these 384 targets. This study supplied
+a way to combine flags and search their interactions.
+
+
+
+
+The controller assembled 704 candidate expressions from four flags and predefined operations. We
+supplied the operations and restricted the search to two pairwise terms. The experiment demonstrates
+bounded composition. It does not demonstrate invention of a new reasoning algorithm.
+
+
+
+
+Primary comparison / results.csv, shared error, built expressions, one or two interactions
+
+
+
+ELASTIC LANGUAGE MODELS        /   RESEARCH NOTE                                                     1/2
+
+<PARSED TEXT FOR PAGE: 2 / 2>
+
+MAHORAGA        /   STUDY 220        +   PRIVATE
+
+
+
+Who checks the checker?
+Rohit Kumar Gond      /   02 January 2027
+
+
+
+
+A second panel used fresh seeds. Each complete proposal was frozen before testing two new settings.
+The last two settings were reserved for evaluation. Each row covers 512 trials across the two supported
+interaction counts.
+
+
+
+
+What the extra checks allowed through
+
+Source and simulator                                    Right rules              Wrong rules   Withheld
+
+One shared error, clean simulator                       481                      0             31
+
+Simulator repeats source error                          0                        0             512
+
+Two shared errors, clean simulator                      0                        3             509
+
+
+
+When the simulator repeated the original error, 60 wrong rules initially qualified. The extra checks
+blocked all 60. Every trial in that condition ended without an accepted rule. With two shared errors, three
+wrong rules still passed.
+
+
+
+
+A correct decision can still produce a wrong sentence
+
+We connected the verified selector to three archived language checkpoints at both widths. On the two
+remaining questions per trial, 2,687 of 2,868 attempted answers were exact. Another 204 were withheld.
+These are repeated measurements of the same 512 requests.
+
+
+
+
+The experiment assumes known source families and a testable simulator. The next test should hide
+source relationships and introduce a simulator with persistent bias across multiple inputs. Compare
+false acceptance and deferral at equal cost.
+
+
+
+
+Methods and references / README.md, validation.csv, transfer.csv and audit.txt
+
+
+
+ELASTIC LANGUAGE MODELS       /   RESEARCH NOTE                                                      2/2
