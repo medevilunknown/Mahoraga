@@ -1,0 +1,994 @@
+<PARSED TEXT FOR PAGE: 168 / 198>
+
+MAHORAGA    /   VOLUME 03    /   174–208
+
+
+
+
+Elasticity and weight editing
+STUDIES         SELECT A CHAPTER                                                        PAGE
+
+
+174–176         Weight streaming and the 250 GB estimate                                   169
+
+
+177–198         Cache-compatible expansion in a compact LM                                 172
+
+
+199–200         The missing boundary                                                       182
+
+
+201             File-change review and corrupted approvals                                 184
+
+
+202             When two records agree                                                     186
+
+
+203             Who checks the reviewer?                                                   188
+
+
+204             Learning when to switch sources                                            190
+
+
+205             How far should a correction reach?                                         191
+
+
+206             Editing a shared language-model output                                     193
+
+
+207             Removing the fourth correction                                             195
+
+
+208             Keeping eight corrections together                                         197
+
+
+
+
+Reading the final results
+
+Studies 201–205 concern synthetic verification and external corrections. Studies 206–208
+update actual output weights and measure next-token behavior with a supplied prefix. The
+original experiment bundles contain the code, checkpoints and logs referenced in these
+chapters.
+
+
+
+
+ROHIT KUMAR GOND   /   PRIVATE RESEARCH                                      STUDIES 01–208
+
+<PARSED TEXT FOR PAGE: 169 / 198>
+
+MAHORAGA      /    STUDIES 174–176          /     PRIVATE DRAFT
+
+
+
+Reversible expansion under a memory budget
+
+
+Abstract
+Can a small language model temporarily use additional weights, recover its compact behavior
+and improve accuracy? We tested three existing Mahoraga checkpoints and streamed a separate
+1 GiB matrix. Releasing the expansion restored every compact output in 144 batch cycles.
+Expansion changed which errors the model made. A task-specific rule is a stronger baseline on
+this narrow benchmark.
+
+
+
+174     |    A compact prefix and a removable expansion
+Each two-layer model has 50,016 parameters. The compact path uses the first 64 feed-forward
+units per layer. The other 64 units form a separate file. For each layer, add the two feed-forward
+outputs before the residual update. Attention and embeddings are shared. The expansion
+requires no change to the base file.
+
+
+
+Compact                                                                   150,912 bytes
+
+
+Expanded                                                                  200,064 bytes
+
+
+Released                                                                  150,912 bytes
+
+Black denotes the live FP32 base arrays. Gold adds 49,152 bytes. The two stored payloads use
+75,456 bytes of FP16 and 13,824 bytes of INT8 with FP16 scales per 16 weights. Together they
+occupy 44.63% of the original FP32 weight bytes. This is lossy storage. Both paths compute in
+FP32.
+
+
+
+Rollback checks
+Every cycle decoded 32 prompts before, during and after expansion. A digest check rejected a
+deliberately corrupted copy for each checkpoint. Weak references confirmed release of the four
+expansion arrays. All 4,608 before-and-after sequences agreed, including calibration data. Array
+release does not guarantee an immediate drop in process memory or file cache.
+
+
+
+
+We restored the same compact computation with a fresh decode. We did not test switching
+widths halfway through a response, preserving a partially populated attention cache or
+recovering after a process crash.
+
+
+
+
+Rohit Kumar Gond   •   1 January 2027   /       Technical report                            1/3
+
+<PARSED TEXT FOR PAGE: 170 / 198>
+
+MAHORAGA         /   STUDIES 174–176           /     PRIVATE DRAFT
+
+
+
+When should the model expand?
+
+175       |   Paired routing experiment
+For each checkpoint we fitted a ridge regression to 768 calibration cases. It predicts the benefit of
+expansion from five compact token probability margins and their squares. We then evaluated 768
+fresh cases per checkpoint. Each set covers 64 synthetic worlds, two people, two times and three
+question conditions. An oracle first isolates the two facts about the requested person.
+
+
+
+
+Each policy can retry 96 of 768 questions per checkpoint. The verified policy prioritizes answers
+whose city conflicts with the dated fact, then ranks by learned score. The offline comparison uses
+both possible outputs per prompt. The fixed random draw is reproducible.
+
+
+
+
+ Policy                              Retries                Fixed     Spoiled   Correct / 2,304
+
+ Compact only                        0                      —         —         2,064 (89.58%)
+
+ Random                              288                    6         3         2,067 (89.71%)
+
+ Learned score                       288                    4         1         2,067 (89.71%)
+
+ Verifier + score                    288                    28        1         2,091 (90.76%)
+
+ Always expanded                     2,304                  32        26        2,070 (89.84%)
+
+ Grammar rule alone                  0                      —         —         2,304 (100%)
+
+
+
+What the controls reveal
+The verified policy gained 10, 10 and 7 answers over compact across the three checkpoints.
+Uniform random routing would gain 0.75 answers in expectation. But a parser can solve this
+closed grammar directly. We cannot attribute the improvement to learned reasoning. The 2,304
+observations reuse worlds and checkpoints and are correlated.
+
+
+
+A first verifier missed punctuation and flagged 143 correct answers. We repaired it after
+inspecting the results, so these are exploratory estimates. The expanded mixed-precision path
+reproduced 2,303 of 2,304 full FP32 responses. One changed output corrected a location error.
+Exact equivalence remains unproven.
+
+
+
+Live replay, median seconds per 768 queries over nine runs per mode including routing and retries:
+compact 0.93, random 1.14, verified 1.38. Equal retry counts do not ensure equal latency.
+
+
+
+
+Rohit Kumar Gond     •   1 January 2027    /       Technical report                               2/3
+
+<PARSED TEXT FOR PAGE: 171 / 198>
+
+MAHORAGA       /       STUDIES 174–176            /     PRIVATE DRAFT
+
+
+
+From one GiB to 250 GB
+
+176      |    Streaming a dense matrix
+We wrote 65,536 × 8,192 random FP16 weights to a temporary file and multiplied the matrix by
+one FP32 vector. Each tile was read, converted to FP32, used and released. The table excludes a
+4,096-row reference pass. Three rotated passes per size read every byte. Timing includes
+conversion, multiplication and memory sampling.
+
+
+
+
+ Tile rows             Buffers¹              Max sampled RSS                     Median time   Max error
+
+ 256                   12 MiB                47.7 MiB                            14.51 s       0
+
+ 1024                  48 MiB                79.7 MiB                            16.25 s       0
+
+ 4096                  192 MiB               239.7 MiB                           18.91 s       0
+
+
+¹ Input tile and conversion buffer only. RSS samples include interpreter overhead but exclude the OS file
+cache. Repeated reads may hit RAM. These are CPU measurements on synthetic weights, with no claim
+about cold SSD speed or full language-model throughput.
+
+
+
+A scale calculation, conditional on the starting format
+Suppose 250 decimal GB contains only dense FP16 weights. That is 125 billion parameters. With
+one two-byte scale per 16 weights, INT8 takes 140.625 GB and packed INT4 takes 78.125 GB.
+This excludes file headers, unquantized layers, runtime buffers and the attention cache. An
+already quantized checkpoint has different economics.
+
+
+
+At an assumed sustained 5 GB/s, reading all 78.125 GB costs at least 15.625 seconds per pass. At
+five tokens per second, only 1 GB of uncached reads fits each token before computation. The
+practical target is a small frequently reused working set. Smaller tiles alone do not reduce bytes
+read.
+
+
+
+Next falsifiable test
+On a licensed, larger checkpoint, predefine unfamiliar tasks and compare resident, streamed and
+selectively routed inference. Require a smaller measured memory peak, matched wall time and a
+prespecified quality tolerance. Record cold reads and failures.
+
+
+Related work       /       architecture and storage precedents
+
+MatFormer • Nested Transformer for Elastic Inference / arXiv 2310.07707
+LLM in a flash • Efficient Large Language Model Inference with Limited Memory / arXiv 2312.11514
+Sand AI • MAGI-2       /    Colibrì • JustVugg/colibri (project documentation)
+
+
+
+Rohit Kumar Gond       •    1 January 2027    /       Technical report                               3/3
+
+<PARSED TEXT FOR PAGE: 172 / 198>
+
+MAHORAGA       /   177–198      /   TECHNICAL REPORT
+
+
+
+Cache-compatible expansion in a compact LM
+
+
+Rohit Kumar Gond
+Experimental report • Paired-width training and offline inference
+
+
+
+Abstract
+Can a language model change its active weights while generating an answer and keep the
+attention state it already computed? We studied a two-block, 50,016-parameter Transformer.
+Moving all optional feed-forward units to the final block eliminated the need to repair earlier
+keys and values. Across 12 paired training seeds, naive switching changed 1,129 of 18,432
+continuations in the original layout and none in the revised layout, relative to replay at the
+target width.
+
+
+
+
+The change initially cost accuracy. A second experiment combined local attention within
+sentences and supervision of the supporting location during training. On a narrow synthetic
+benchmark, compact and expanded paths then produced 96.02% and 95.99% exact match. A
+separate perturbation test exposed strong dependence on sentence endings. Expansion alone
+did little to fix it.
+
+
+
+
+  6,637                                  6,635                             6,912
+  compact correct                        expanded correct                  paired cases
+
+
+
+
+For these 6,912 paired observations, expanding corrected one previously wrong answer and
+spoiled three. The mean difference was −0.029 percentage points. The 95% paired bootstrap
+interval across training seeds was −0.101 to +0.029 points. Repeated prompts limit inference
+beyond this generator.
+
+
+
+
+Scope. All language results come from an English template task with 49 vocabulary entries, 48 positions and
+five generated tokens. The work supports an implementation claim at this scale. A 250 GB checkpoint, an
+external chat model, mobile hardware and energy draw were outside the measurements.
+
+
+
+
+Rohit Kumar Gond   /   Private research draft   /   2 January 2027                                  1 / 10
+
+<PARSED TEXT FOR PAGE: 173 / 198>
+
+MAHORAGA       /   177–179        /   CACHE INVARIANT
+
+
+
+Where expansion can safely occur
+
+
+1   Why reusing the cache can change the answer
+During decoding, each layer keeps keys and values for earlier tokens. A change to the first
+feed-forward block alters the hidden state that supplied the second layer’s keys and values.
+Reusing those entries mixes two different computations. Our reference recomputes the same
+emitted prefix at the target width. It never rewrites words already released.
+
+
+
+
+Uniform                64 → 128         →             64 → 128              stale second cache
+
+
+
+
+Late                   64 → 64          →             64 → 192              same stored keys
+
+
+
+Figure 1. Each box gives the compact and expanded width of one feed-forward block. The second
+attention cache is constructed between the boxes. Moving the optional units after it leaves all cached
+projections independent of the switch for a fixed prefix.
+
+
+
+
+2   Three ways to handle a switch
+
+ Method after token three                         Changed / 18,432            Extra retained bytes per token
+
+ Reuse old cache                                  1,173*                      0
+
+ Repair with FP32 history                         0                           192
+
+ Repair with FP16 history                         1                           96
+
+ Repair with INT8 history                         75                          52
+
+
+*The follow-up used four fresh panels of 64 worlds with both switch directions and three earlier
+checkpoints. Only the repair methods store the first block’s pre-FFN residual. INT8 includes a four-byte
+scale. Recomputing only the affected FFN and second-layer projections yielded the same greedy tokens
+as full replay.
+
+
+
+
+A separate test replayed low-margin continuations before release. FP16 triggered 85 replays and INT8
+triggered 2,233 out of 18,432. Both removed all observed differences in that panel. A threshold cannot
+guarantee correctness on arbitrary inputs.
+
+
+
+
+Rohit Kumar Gond   /     Private research draft        /   2 January 2027                                 2 / 10
+
+<PARSED TEXT FOR PAGE: 174 / 198>
+
+MAHORAGA       /    178–183      /   METHODS AND ABLATIONS
+
+
+
+Training both widths fairly
+
+
+3   What was held fixed
+A two-block decoder uses 48 hidden features and three attention heads. Compact paths contain
+37,728 weights and expanded paths contain 50,016. Each paired run uses the same randomly
+initialized channels, examples, alternating widths and optimizer schedule. We matched dense
+matrix shapes or total feed-forward units. Masks, auxiliary loss and memory traffic add
+overhead.
+
+
+
+Training alternates compact and expanded updates on batches of 16. Four statements assign
+two people an earlier and a later city. One quarter of training rows contain only the queried
+person’s two statements. Evaluation includes familiar, reversed and reworded prompts. Every
+output token must match, including the final period.
+
+
+
+
+4   The first architectural test failed its quality target
+After 2,400 updates, compact accuracy fell from 45.00% to 42.68% and expanded accuracy fell
+from 44.61% to 42.13%. Both losses exceeded our one-point allowance. The seed intervals also
+allowed zero difference. We retained the cache result and investigated how the first block
+represents distinct facts.
+
+
+
+
+ Fresh training, 3,200 updates                                        Compact        Expanded
+
+ Late expansion, global attention                                     39.50%         39.55%
+
+ Uniform expansion, local first layer                                 65.78%         66.46%
+
+ Late expansion, local first layer                                    74.78%         74.70%
+
+ Late, local and supervised                                           96.02%         95.99%
+
+
+The first layer attends within punctuation-delimited groups. The second sees the entire prefix. During
+the first 2,400 updates, one second-layer head receives an extra loss of −0.25 log attention on the
+supporting city. The label is absent at inference. Resetting positions alone yielded 34.33% compact
+accuracy.
+
+
+
+
+The second panel used different seeds and a longer schedule. Compare within the table. The strongest arm
+combines two interventions. Its gain cannot be assigned to width placement alone.
+
+
+
+
+Rohit Kumar Gond    /   Private research draft   /   2 January 2027                               3 / 10
+
+<PARSED TEXT FOR PAGE: 175 / 198>
+
+MAHORAGA          /   184–185, 193–194        /    STRESS TESTS
+
+
+
+What survives a change in wording?
+
+
+5   Changing the facts and the way they are stated
+Across 12 seeds we evaluated the combined model on 48 fresh worlds, each with four
+questions. Each of the following rows shares the same underlying cases. A swap exchanges the
+requested city with the other person’s city and changes the correct answer. A duplicate repeats
+an irrelevant statement.
+
+
+
+
+ Compact model                                            Familiar question    Reworded question
+
+ Original facts                                           100.00%              86.50%
+
+ Swap target and distractor                               100.00%              86.63%
+
+ Distractor shares target city                            100.00%              86.46%
+
+ Earlier and later blocks reversed                        100.00%              86.76%
+
+ Repeat a distractor                                      96.96%               84.51%
+
+ Correct across all six versions                          96.96%               83.85%
+
+
+The sixth version gives both people identical earlier and later locations. The joint score requires every
+version to be correct. The sharpest limitation here is the question wording. High results on a
+three-person transfer set reflect its simpler, fixed sentence forms.
+
+
+
+
+6   A punctuation intervention missed its target
+For 1,600 further updates, we removed one internal period on half the treatment examples. The
+matched control retained all periods. Single-deletion accuracy rose from 87.21% to 91.67%
+compact and from 87.37% to 91.90% expanded. Both missed the five-point improvement
+target. Removing all four separators left compact accuracy at 37.08%.
+
+
+
+
+Overlap audit. Of 6,912 four-fact cases in the main panel, none reproduced a training prompt verbatim.
+Removing 192 cases whose assignments had already appeared gave 96.04% compact and 96.01%
+expanded. Among filtered two-fact cases, 378 prompts and 6,570 assignments repeated. We therefore use
+the unfiltered four-fact panel for the headline result.
+
+
+
+
+Rohit Kumar Gond      /   Private research draft   /   2 January 2027                              4 / 10
+
+<PARSED TEXT FOR PAGE: 176 / 198>
+
+MAHORAGA       /    186–190     /   OFFLINE RUNTIME
+
+
+
+Expanding for a single token
+
+
+7   A request can load and release one specialist
+The small path remains resident. A request may add 128 final-layer channels. We store the
+base in FP16 and each extra block in INT8 with one FP16 scale per 16 weights. Expansion
+computes the extra contribution after attention. The final block never needs to recalculate
+earlier feed-forward outputs.
+
+
+
+
+Full FP32 arrays                                                                         200,064 B
+
+
+Compact FP32 arrays                                                                      150,912 B
+
+
+Stored FP16 base                                                                         75,456 B
+
+
+Stored INT8 addition                                                                     13,824 B
+
+
+
+
+Figure 2. The two lower bars are serialized weights. The upper bars are decoded arrays. Neither
+includes cache, Python, transients or the operating system. The base and one addition together
+occupy 89,280 bytes on disk.
+
+
+
+
+8   Token-level test
+A one-token pulse activates the extra weights only for the city. We also tested a top-two
+confidence gap below 0.20, fixed compact and fixed expanded. All 18,432 outputs agreed with
+replay of the same packed policy. The runtime retains only the current group’s first-layer keys
+and values. On clean prompts, mean logical peak KV size was 56.16% of a full two-layer cache.
+
+
+
+
+Restoring the compact path succeeded after 3,456 specialist calls. We also tested rejected corrupt
+or swapped files and invalid mixed-length requests. These checks assume a trusted manifest. They
+do not establish security against a malicious host.
+
+
+
+
+The late-only layout keeps the cache valid for a fixed emitted prefix. Changing generated words can still
+change later answers. A rollback does not undo text already sent.
+
+
+
+
+Rohit Kumar Gond   /   Private research draft   /   2 January 2027                                    5 / 10
+
+<PARSED TEXT FOR PAGE: 177 / 198>
+
+MAHORAGA        /     187–192      /   SPECIALIZATION
+
+
+
+Can two separately learned skills compose?
+
+
+9    Missing end markers
+Removing the final token affected both questions ending in ? and instructions ending in a
+period. On the broader test including paraphrases, expanded accuracy fell to 9.66%. Updating
+only the extra channels raised this to 61.00% with compact behavior unchanged. Full
+adaptation reached 79.10%. Appending ? to every incomplete prompt reached 93.23% using
+the original expanded model.
+
+
+
+
+10    An alternate output vocabulary
+Each seed learned a different fixed permutation of 12 city names. This tests a request-specific
+output convention, with the original predictions still accessible afterward. A 12-entry lookup can
+solve the mapping directly. It remains an essential control for this task.
+
+
+
+
+ Stored update                                Bytes            Clean    One deletion      Reworded
+
+ Rank 8, first held-out set                   1,552            99.94%   89.06%            86.39%
+
+ Head reference, same set                     9,408            100%     89.39%            86.98%
+
+ Rank 12, fresh set                           2,328            99.94%   92.12%            85.29%
+
+ Head reference, fresh set                    9,408            99.94%   92.25%            85.42%
+
+
+
+We factorized the learned output-head difference by singular value decomposition after training.
+Rank 8 missed the 0.5-point margin on rewording by 0.086 points. Rank 12 stayed within the margin
+for all four fresh suites, including reversed order. The two test sets differ. The smaller update also
+passed on the fresh panel, so a universal minimum rank is unproven.
+
+
+
+
+Composition failure. Combining the missing-marker channels with the independently trained full output head
+reached 76.14% on familiar unmarked requests and 32.45% on unmarked paraphrases. Jointly refitting the
+head reached 83.40% and 34.70%. This narrow result does not show autonomous, general skill acquisition.
+
+
+
+
+Rohit Kumar Gond      /   Private research draft   /   2 January 2027                              6 / 10
+
+<PARSED TEXT FOR PAGE: 178 / 198>
+
+MAHORAGA       /    195–196        /   PERFORMANCE
+
+
+
+What a single request costs
+
+
+11    Batch-one CPU measurements
+All policies must return coded cities. The input mix balances familiar and reworded requests
+with and without terminal punctuation. Each policy saw the same 1,536 requests across 12
+seeds in randomized order. We timed five generated tokens including prompt processing,
+routing and applicable loads. The base was ready. OS caching was allowed.
+
+
+
+
+ Policy                                                      Median ms     p95 ms          Exact match
+
+ Resident expansion and head                                 2.07          5.20            50.00%
+
+ Reload both per request                                     2.46          6.19            50.00%
+
+ Choose suffix by ending                                     2.44          5.81            76.11%
+
+ Apply factors directly                                      2.47          5.94            76.11%
+
+ Restore marker + learned head                               2.47          6.08            93.82%
+
+ Restore marker + compact + table                            1.62          4.93            93.82%
+
+
+
+A small interface rule restores the punctuation convention of this generator. The table then recodes
+the output. That combination tied the best neural path and was faster. Direct factor application and
+reconstructed head multiplication agreed on every prediction. The timing difference is too small to
+claim a speed advantage.
+
+
+
+
+12    Repeated switching over 15 minutes
+One process cycled through seven policies on 128 prompts for 900.1 seconds. It completed
+305,792 requests and 218,422 suffix loads. Among 304,896 repeat checks, 0 predictions
+differed from their first result. All 4,778 deliberate payload faults were rejected. Each of 2,389
+blocks ended with a successful compact control.
+
+
+
+
+Sampled process RSS was 25.50 MiB after the first block and 27.07 MiB after the last. Peak sampled RSS
+was 27.07 MiB. This bounded test cannot rule out slower leaks. Repeated cases add reliability evidence only.
+No energy counter was exposed.
+
+
+
+
+Rohit Kumar Gond    /     Private research draft   /   2 January 2027                               7 / 10
+
+<PARSED TEXT FOR PAGE: 179 / 198>
+
+MAHORAGA       /    197–198      /     VERIFICATION
+
+
+
+When every example repeats one error
+
+
+13    A failed check can look perfect
+For each of 12 initializations we trained two small replacement output heads on 256 examples.
+One used a correct 12-city codebook. The other consistently substituted the wrong code for one
+city. Each seed targeted a different city. All other examples were unchanged. The trunk
+remained frozen. The checker accepted only candidates that passed every example it saw.
+
+
+
+
+ Verification panel                                       Clean accepted          Faulty accepted
+
+ One independent case per city                            12 / 12                 0 / 12
+
+ Two independent cases per city                           12 / 12                 0 / 12
+
+ Two per city, affected city omitted                      12 / 12                 12 / 12
+
+ Two per city, copied faulty labels¹                      12 / 12                 12 / 12
+
+
+
+¹ The copied checker uses the candidate’s own training convention. The omission is deliberate. These
+are stress tests of two failure mechanisms, not estimates of how often real sources are wrong.
+Independent labels are useful only if the affected behavior is tested.
+
+
+
+
+14    Why the average hid the problem
+Each candidate then faced 120 balanced queries with new prompt strings. Clean candidates
+answered all 1,440 correctly. Faulty candidates scored 1,320 of 1,440 overall (91.67%), yet
+failed every one of the 120 queries targeting the corrupted city. The parent compact predictions
+on eight control prompts per seed stayed unchanged.
+
+
+
+
+Deployment rule. Keep the known-good version available and decline a new mode when its independent
+checks fail. Report outcomes by skill and by affected subgroup. This experiment evaluates a simulated
+approval decision, not automated trust in unvetted internet sources.
+
+
+
+
+Rohit Kumar Gond    /   Private research draft   /   2 January 2027                               8 / 10
+
+<PARSED TEXT FOR PAGE: 180 / 198>
+
+MAHORAGA       /   197     /   REPRODUCIBILITY
+
+
+
+How to reproduce the main results
+
+
+15    Run a private checkpoint offline
+Open the companion HTML in a browser that allows local JavaScript. It contains the complete
+packed base and three optional modules for seed 18101. Try the example, switch between
+compact and expanded, then select the fourth-token pulse. The code specialist intentionally
+uses a substitute city symbol. All data is local to the page.
+
+
+
+
+  Example input
+
+  ava was in rome. ben was in lima. ava moved to delhi.
+  ben moved to tokyo. where is ava now?
+
+
+
+The compact response was “ava is in delhi.” The code specialist returned “ava is in cairo.”
+Decoding the learned symbol using this seed’s reference table recovered Delhi. The next
+compact response returned Delhi again. This is a controlled convention, not encryption.
+
+
+
+
+16    Independent execution checks
+A JavaScript implementation matched Python in 480 five-token comparisons, covering 96
+prompts and five modes. Node executed the same inference code embedded in the HTML.
+Browser rendering and physical phone performance were not measured. The HTML embeds all
+packed data, so its weight counter excludes the page itself and browser allocations.
+
+
+
+
+The Python package includes a runnable demo, scripts for replay, the intervention protocol and
+row-level evidence. The timing environment was a shared Xeon Platinum 8573C CPU with Python
+3.12, NumPy 2.3.5 and one requested BLAS thread. Training and some diagnostic runs overlapped.
+Wall times should be remeasured on target hardware.
+
+
+
+
+Audit path. Start with README.md. Verify SHA256SUMS, then run demo.py and audit.py. No network
+connection or remote inference service is required. Keep the HTML and archive private because they
+contain weights.
+
+
+
+Rohit Kumar Gond   /   Private research draft   /   2 January 2027                                   9 / 10
+
+<PARSED TEXT FOR PAGE: 181 / 198>
+
+MAHORAGA        /   RESEARCH NOTES          /    REFERENCES
+
+
+
+Limits, evidence and next experiment
+
+
+17    What this establishes
+For a decoder whose optional computation occurs after the final cached projection, the cache is
+invariant to earlier width choices when emitted tokens and all shared weights are fixed. This
+follows from the dependency order. It is not a claim that cached content survives arbitrary
+parameter updates. Token-level tests and retraining address different questions.
+
+
+
+
+Prior work explores nested widths [1], adaptive generation [2], flash-resident parameters [3]
+and low-rank updates [4]. This report evaluates one small implementation and its failure modes.
+The results do not establish priority, broad language competence or equivalence to a large
+model. The codebook and punctuation rules were designed for this grammar.
+
+
+
+
+18    Next falsifiable question
+
+Can the combined model retain accuracy under unseen sentence structures without
+hand-written punctuation repair? Freeze the grammar and routing policy, then use
+independently authored examples with distractors, negation and abstention. Compare a
+compact-only model and a verifier at the same end-to-end latency. Reject a scaling claim if
+either width loses more than one point or if the rule baseline explains the gain.
+
+
+
+
+Primary references
+
+[1] MatFormer: Nested Transformer for Elastic Inference                                     2310.07707
+
+
+[2] Confident Adaptive Language Modeling                                                    2207.07061
+
+
+[3] LLM in a flash: Efficient Large Language Model Inference with Limited Memory            2312.11514
+
+
+[4] LoRA: Low-Rank Adaptation of Large Language Models                                      2106.09685
+
+
+
+
+Reproducibility. The companion archive includes raw observations, per-seed training logs, packed
+demonstration models, analysis code, replay instructions and negative results. The tests were exploratory.
+The 5,000 paired bootstrap samples resample training seeds, with test prompts fixed. No external
+checkpoint or private data was uploaded for testing.
+
+
+
+
+Rohit Kumar Gond    /   Private research draft   /   2 January 2027                                 10 / 10
+
+<PARSED TEXT FOR PAGE: 182 / 198>
+
+ MAHORAGA    /   PRIVATE RESEARCH                ROHIT KUMAR GOND
+
+
+MAHORAGA 199–200Rohit Kumar Gond · 2 January 2027 · Private research
+
+The missing boundary
+
+What the decoder has to know
+A short request such as “where now does ava live” ends without a punctuation token. In this model,
+the ﬁrst layer uses punctuation to separate local attention groups. If the runtime knows where the
+user stopped typing, it can start a fresh group for the answer without inserting a token.
+
+We trained both widths of 12 existing checkpoints with identical examples, update counts and matrix
+shapes. On half the training examples we removed the last punctuation token. We varied whether
+the ﬁrst layer also recognized the end of the prompt. Each result below covers 1,536 observations
+on unmarked, rephrased questions.
+
+Study 199 / Compact exact match No boundary during training or use · 54.10% Boundary
+during use only · 55.01% Boundary during training only · 6.05% Boundary during training and use ·
+81.45%
+
+ Training / serving                 Compact   Expanded
+
+ Neither                            54.10%    53.32%
+
+ Serving only                       55.01%    54.36%
+
+ Training only                      6.05%     5.79%
+
+ Both                               81.45%    81.84%
+
+ Frozen parent + question mark      85.87%    85.74%
+
+
+The matched gain was 27.34 percentage points compact and 28.52 expanded. Paired seed
+bootstrap intervals were 21.22–33.85 and 22.07–34.96 points at 95%. Both trained arms retained
+100% on familiar marked questions. Adding a question mark to the frozen parent still scored higher,
+at the cost of an extra input token.
+
+ Implementation decision. Bundle the ﬁrst-layer attention rules with the checkpoint. The supplied
+runner derives the boundary from the prompt length. Test full responses before switching a
+deployed checkpoint. A ﬁrst-token test would miss this failure.
+
+Where the failure begins
+With weights ﬁxed, a boundary after the last prompt token cannot change the logits that predict the
+ﬁrst answer word. The ﬁrst word stayed identical in every paired toggle. With the trained boundary
+removed, the compact model still got 1,371 opening words right, yet only 93 complete answers
+survived. The failure occurred later in decoding.
+
+Does a dedicated symbol help?
+
+
+                                                                                       199   /   1 of 2
+
+<PARSED TEXT FOR PAGE: 183 / 198>
+
+ MAHORAGA   /   PRIVATE RESEARCH               ROHIT KUMAR GOND
+
+
+Study 200 trained two fresh arms on the same original parents. We either supplied a question mark
+or repurposed the unused padding embedding at missing endings. The latter is safe only in this
+implementation where trailing padding is causally invisible and token zero is never masked by ID.
+Both arms processed the same number of tokens. This is a separate prompt panel from Study 199.
+
+ Unmarked rephrasing       Compact   Expanded
+
+ Frozen + question mark    84.83%    85.16%
+
+ Trained + question mark   87.04%    86.72%
+
+ Learned marker            86.07%    86.00%
+
+
+The marker missed the one-point improvement target. Diﬀerences were −0.98 points compact and
+−0.72 expanded, with intervals spanning zero. Question order was a larger obstacle. Compact
+marker accuracy was 95.70% for forms such as “where now is ava” and 68.36% for “ava now lives
+where”.
+
+Limits and next test
+All examples use a synthetic 49-token vocabulary. Each panel contains 32 worlds and four
+questions per world, reused across seeds. We resampled 12 paired seeds 10,000 times with
+prompts ﬁxed. Timing excludes data generation and is not a latency comparison. The result does
+not support scaling or establish a general rule for natural language.
+
+Next question. Can training on varied question order recover at least ten points on held-out
+subject-ﬁrst phrasing at each width while losing at most one point on ordinary questions? Keep
+token and update budgets equal and freeze a new panel before training.
+
+Evidence • Prior archive 177–198, deletion-trained parents 18101–18112. Studies 199–200 include
+raw predictions, checkpoints, masks, audits and the exploratory toggle test. No external model or
+paid computation was used.
+
+
+
+
+                                                                                      199   /   2 of 2
+
+<PARSED TEXT FOR PAGE: 184 / 198>
+
+ MAHORAGA   /   PRIVATE RESEARCH                ROHIT KUMAR GOND
+
+
+
+Mahoraga · Study 201
+
+Rohit Kumar Gond · Private research · 2 January 2027
+
+Can a frozen language model learn ﬁle change review through a small classiﬁer?
+Using original synthetic tuples, ﬂag a version change when approval is absent. File IDs and versions
+use existing name and place tokens as arbitrary codes. The approval bit uses now/before. There is
+no natural language log parsing, HTB data, live system access or automated response.
+REQUEST.txt is an unsent draft. Policy reviewed at https://www.hackthebox.com/hubfs/Legal/
+AUP.pdf section 6.
+
+Reproduce locally
+From this directory with Python 3.12 and NumPy 2.3.5, run
+
+  sha256sum -c SHA256SUMS
+  python study201.py
+  python audit.py
+  python stress.py
+
+
+
+The study regenerates CSV ﬁles and ﬁrst-seed heads. Compare audit output with summary.txt.
+Source checksums in source.txt cover the inherited ﬁles from Mahoraga-199-200.zip. frozen.py
+adapts boundary.py for feature extraction. Only the loaded checkpoints are used. The ﬁrst
+feedforward layer stays at 64 and the second runs at 64 or 192. Widths share inputs and training
+examples but diﬀer in compute. No speed or energy claims.
+
+Evidence
+Each of 12 frozen checkpoints receives a separately ﬁtted ridge classiﬁer with 0.01 regularization,
+threshold zero and targets −1/+1. The 512 training tuples use ﬁles 0–3. Check and known each
+contain 128 tuples for ﬁles 4 and 5 respectively. New contains 64 combinations for ﬁles 6–7 and
+version IDs 8–11 unseen during classiﬁer ﬁtting. These IDs may be familiar to the underlying model.
+The same cases recur across seeds. Percentages are pooled over predictions, not independent
+incident counts.
+
+ Inputs                                  Compact          Expanded         Compact        Expanded
+                                           known             known            new              new
+
+ 48 hidden values                          84.57%            75.85%         81.64%            83.33%
+
+ 46 hidden values plus change and          93.49%            92.51%         87.37%            87.50%
+ approval
+
+ Change and approval alone                   100%              100%           100%                100%
+
+
+The two ﬁelds directly encode the ingredients of the label. Their linear classiﬁer needs no model
+inference. The full experiment still computes hidden states for comparison. Additional features hurt
+
+                                                                                        201   /   1 of 2
