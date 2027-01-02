@@ -1,0 +1,1020 @@
+<PARSED TEXT FOR PAGE: 148 / 198>
+
+ MAHORAGA    /   PRIVATE RESEARCH                 ROHIT KUMAR GOND
+
+
+four layouts at ﬁxed training count and constrains input grammar. Each training layout is repeated
+every fourth update. All three evaluations use diﬀerent seeded examples. Some tests repeat inputs.
+Test counts are decisions. Spaced, absent and duplicate cases require review by policy. Grammar
+validates the schema and also computes a direct baseline. The learned arm uses only the validity
+check and its own copy prediction for scoring. The CLI additionally checks agreement. The direct
+parser is suﬃcient and cheaper in principle. No claim of language understanding. 107 • prose.py.
+One output-layer pass over 27 historical project excerpts. Same selected target positions at both
+widths, pooled gradient. New held.txt includes two groups of 12 short author-written sentences.
+These are exploratory probes, not a public benchmark. Original backbone data provenance is
+incomplete. Older probes from fresh.txt use complete chunked passages here so their scores are
+not directly comparable to Study 104. The full projection update failed its gate. q and s in prose-
+*.npz are the full delta in per-row int8 and ﬂoat scales. 108 • conﬁrm.py and backcheck.py. After the
+failure use 35% of that delta plus a 2 natural-log-unit penalty if the next character would repeat a
+four-character string in context. This is an exploratory combined intervention. New conﬁrm.txt has
+24 sentences. Each block uses 31 next-character targets with one context character shared across
+boundaries. Report mean BPC across three checkpoints. The backcheck reuses earlier held
+material. Greedy continuation has 24 characters. Surplus overlapping four-character occurrences
+are counted within output alone. Inspect generation.csv for weak language quality. The mode is opt-
+in, unsuitable for literal content. The model window is still 32 characters. Protected installation tests
+are in integrated.py. No unveriﬁed change to original weights.
+
+Next: independently authored longer passages, novel task families, deliberately correlated label
+corruption and validation of unknown inputs. Preserve direct parsing as a control. Reject any
+activation that increases loss at either width or causes collateral regressions.
+
+
+
+
+                                                                                           103   /   2 of 2
+
+<PARSED TEXT FOR PAGE: 149 / 198>
+
+ MAHORAGA   /   PRIVATE RESEARCH                 ROHIT KUMAR GOND
+
+
+
+Mahoraga 109–115 • private research • Rohit Kumar
+Gond • 1 January 2027
+
+Open report.html locally. Python 3.12 with NumPy 2.3.5. Work inside an extracted directory. This is
+an oﬄine experimental build with no external services or deployed changes. Verify with sha256sum
+-c SHA256SUMS. Run these quick tests before full replay.
+
+  python audit.py
+  python gradient.py
+  python records.py
+  python runtime.py 'item amber=7. a long description goes here while the reader waits. item
+  amber='
+  python window.py 'item amber=7. a long description goes here while the reader waits. item amber='
+  --width 896
+  python runtime.py 'the little bird was sitting in the' --mode native --count 24
+
+
+
+runtime.py handles a 96-character input, window.py runs continuously using bounded history.
+Printable ASCII only. One session per request. Reset between users. Do not use raw language
+predictions as decisions. records.Ledger is a separate explicit data structure with externally supplied
+trusted revision numbers. Example in Python:
+
+  from records import Ledger,query
+  db=Ledger()
+  db.put('amber',7,1)
+  db.put('amber',3,2)
+  assert query(db,'value of amber?')==3
+
+
+
+Use sh replay.sh in a writable scratch copy to retrain three seeds and rerun the tests. Derived
+arrays and tables are replaced. Timings vary. The text logs capture the original run. original/
+contains an earlier benchmark using the slow suﬃx routine. Only the ﬁnal implementation is in
+replay.sh. The raw memory routine is still available in memory.py.
+
+Evidence log
+109 • longnet.py. Native checkpoint weights stay frozen. Both layers get learned relative-distance
+biases for query positions 33–96 only. Train the new positional tail and biases with manual
+backpropagation on 27 inherited project documents. Four chunks per update, same chunk pairs for
+both widths. Initialization is mean position and recency slope. gradient.py checks directional
+derivatives on one seed. quality.csv evaluates the 64 predictions made after 33 through 96 prompt
+characters on 24 new 97-character excerpts. All tests use the same targets and the ﬁrst 97
+characters per row. BPC is mean negative log probability in bits, lower is better. slide recomputes
+the previous 32 each time, ﬂat just extends positions, prior includes recency and learned uses both
+trainable additions. 110 • memory.py and fast.py. An auxiliary table of mixing strengths for repeats
+of 2–10 characters is ﬁtted on the same historical documents. It uses the longest earlier matching
+suﬃx and distribution of the characters that followed it. Long matches may copy a literal fragment,
+including an obsolete one. 32 versus 96 compares suﬃx history only, holding the 96-position neural
+computation ﬁxed. Fast search uses a byte substring operation. match.csv measures the mixing
+
+
+                                                                                         109   /   1 of 2
+
+<PARSED TEXT FOR PAGE: 150 / 198>
+
+ MAHORAGA   /   PRIVATE RESEARCH                ROHIT KUMAR GOND
+
+
+routine only. No held labels are used in training. Some historical text provenance is incomplete. 111
+• bench.py and decode.py. 18 prompt continuations per width per mode. Decode ﬁrst processes 64
+characters then greedily produces 32, with the ﬁrst output counted in preﬁll. Report median per-run
+elapsed time divided by 31 for subsequent characters. Processor load aﬀects timings. Cache bytes
+exclude checkpoint weights, scratch space, interpreter, temporary half-to-ﬂoat conversions and
+session history. Half-precision cache is experimental. No GPU, phone or energy readings.
+Repetition counts surplus occurrences of overlapping four-character strings. 112 • paired.py. 64
+random keys times two digit swaps times three seeds times two widths. Last 32 characters match
+exactly across each pair. Changed uses a diﬀerent suﬃx and revised contains two values with the
+last designated correct. Negative has no matching key and its target column is a decoy, not the
+truth. Do not count negatives as accuracy. The same prompts repeat across model conﬁgurations.
+The hybrid is not reading prose semantically. 113 • conﬁrm.py. Unchanged settings on 16 more 97-
+character excerpts. Native and sliding backbone arms are crossed with no suﬃx mixing, 32 and 96.
+The protocol's no-regression criterion failed on this second sample. Both sets were authored within
+the project. Small diﬀerences are descriptive only. 114 • records.py. Separate explicit versioned
+ledger. Accepts three ﬁxed templates for lowercase names and one digit. It does not parse prose or
+determine whether the caller is trustworthy. Equal revisions with conﬂicting content defer until a
+higher revision arrives. Deletion is in-memory removal, not secure erase. This is a functional test,
+not a neural result. 115 • window.py, rolling.py, distant.py. Periodic re-encoding of 32 minus stride
+tokens every stride updates bounds the neural KV cache at 32 slots. The suﬃx buﬀer holds up to 96
+bytes. The public API supports arbitrarily many streaming steps but the retained information is ﬁnite.
+Stride one recomputes exact 32-character windows. The second sample was reused to compare
+schedules, not a new independent test. Times in rolltime.csv include restarts and were collected
+while other CPU work was running. Distant test has 12 keys per lag, two values and two widths on
+one checkpoint. At lag 96 the digit can be present but its preceding key is gone. No generalization
+beyond explicit markers is assumed.
+
+
+
+
+                                                                                         109   /   2 of 2
+
+<PARSED TEXT FOR PAGE: 151 / 198>
+
+ MAHORAGA   /   PRIVATE RESEARCH                ROHIT KUMAR GOND
+
+
+
+Mahoraga 116–124 | Private • Rohit Kumar Gond • 1
+January 2027
+
+Open report.html oﬄine. Python 3.12 and NumPy 2.3.5. From the extracted folder run
+
+  sha256sum -c SHA256SUMS
+  python audit.py
+  python read_local.py "Ava was in Rome. Ben was in Pune. Ava moved to Paris then Ava moved to
+  Oslo. Give the latest location of Ava."
+  python read_local.py "Ava was in Rome. Ben was in Pune. Ava moved to Paris then Ava moved to
+  Oslo. Give the prior location of Ava." --width 128
+
+
+
+The default width is 64. These numbers are feed-forward sizes in a new experimental branch.
+Earlier 224/896 character models remain unchanged. Try --raw for diagnostics only. It disables the
+grammar answer veto. It retains input normalization and recognized vocabulary checks. The reader
+takes a supplied story with one question in the ﬁnal sentence. Earlier questions do not persist. The
+approved templates, eight people and twelve cities appear in corpus.py. The parser accepts only a
+controlled subset, returns review on unsupported cases and does not handle general natural
+language. The CLI loads a frozen 32-examples-per-word adapter, not one of the single-example
+experimental adapters. It uses the explicit synonym declarations only for the independent veto.
+Output tense reﬂects the type of question. Prior means original location, latest means last recorded
+move. A single person can move more than once. Use one move per sentence or use then and
+repeat the name.
+
+For full reproduction use sh replay.sh in a fresh writable copy. Runs are sequential, may take
+several minutes, overwrite checkpoints and tables, and require no network. Floating-point
+diﬀerences can aﬀect exact optimization results. The audit checks shipped predictions for sampled
+rows, model ﬁles, and the demo. Replaying the full experiment takes longer. No outside training
+data. No evidence about security, mobile energy cost or general chat quality is inferred here.
+
+Design and evidence
+116 • model.py and train.py. A new 49-token vocabulary including two special symbols and two
+punctuation marks. Fresh two-block causal transformer, 48 hidden units and three heads. Each
+seeded checkpoint sees 1,200 updates of 16 generated stories with alternating widths. Five
+supervised answer tokens per example. Only the ﬁve answer positions incur cross-entropy loss.
+Evaluations decode autoregressively with no supplied answer tokens. Each suite uses the same
+128 generated worlds x 4 questions x 3 seeds x 2 widths. Reusing a world is a paired comparison,
+not an independent test. Training asserts that the exact rendered contexts are absent from
+evaluation. It does not exclude every possible permutation. Questions about original versus current
+are tagged by wording. In the reverse suite, moving sentences predate initial-state sentences in the
+text. Explicit temporal language determines the answer. The newwords suite replaces a time term
+but still has was/is as a shortcut. 117 • variant.py. Mixed shuﬄes the two sentence blocks, local also
+adds relative attention preferences to layer one. No beneﬁt. evaluate.py compares cached and
+uncached decoding on a subset. metrics.txt columns are model, suite, width, trials, full exact, city,
+name, tense, entire four-question worlds, and per-seed exact. A last-mentioned-city baseline is
+
+                                                                                         116   /   1 of 2
+
+<PARSED TEXT FOR PAGE: 152 / 198>
+
+ MAHORAGA    /   PRIVATE RESEARCH                 ROHIT KUMAR GOND
+
+
+correct on 128/512 city answers per suite. The hard-coded grammar control solves these ﬁnite
+suites. No real-world model competition is implied. 118 • reader.py. A compact neural conditional
+language generator receives word counts per sentence with the ﬁnal sentence treated as the query.
+Its two learned projections score sentence relevance. The weighted fact representation and query
+feed a position-dependent decoder with previous-token embeddings. All ﬁve generated tokens are
+evaluated. No hardcoded name extraction, location extraction, grammar answer check or synonym
+substitution is used in these raw scores. The branch has 28,864 ﬂoat weights. It uses the same
+examples and budget as mixed but diﬀerent compute, fewer parameters and additional structural
+knowledge. Free-form generation beyond ﬁve tokens is untested. 119 • updates.py. Two updates for
+one person in randomized positions with the order reversed for the other sample. Other questions
+test initial facts and a distractor. Baseline sentence-level attention cannot distinguish a permutation.
+Fit a shared score scale and recency coeﬃcient from answer likelihood. updates.txt columns are
+suite, method, latest trials, latest correct, initial correct, distractor correct and both-orders-correct
+pairs. For original suites use the ﬁrst two counts only. 120 • bounded.py. Use a fresh calibration set
+with 96 stories. Select a score margin by minimizing total token errors across both widths. Among
+sentences within that margin of the best relevance score choose the last one. This explicitly
+assumes the last comparable statement wins. The gate is engineered, its threshold learned. On
+fresh update pairs, latest correct totals 7,674 of 7,680 across ﬁve conditions. Earlier and distractor
+questions remained correct. The generated histories are unambiguous by construction. Multiple
+people count distinct context entities, not number of reasoning operations. 121 • challenge.py.
+Reversing two moves within a sentence leaves the reader's bag of words unchanged. The raw
+network fails every combined pair. Splitting on the literal word then repairs this one construction, not
+general clause parsing. Controls include the deterministic template parser. Timings are warm
+single-query CPU latencies. Reported neural path on known templates excludes ﬁle loading and
+grammar checks. No speed advantage over grammar parsing. 122 • lexicon.py. Unknown prior and
+latest originally share an ID. Train only a replacement row for the query and decoder inputs, one
+32+128 element ﬂoat32 vector per word, using 80 gradient steps. No solution rows or cities are
+added. Word spelling selects the appropriate adapter and only one unknown query term at a time is
+supported. With one paired teaching story, the two words receive opposite labels on identical
+context. Tests reuse the same structure with held-out stories. This is a highly constrained form of
+vocabulary acquisition. The intended distinction is not inferred from spelling. 123 • counter.py.
+Twelve new support stories, each with 32 evaluation stories × 3 seeds × 2 widths. The same story
+pairs are replayed for correct and swapped labels. No independent grammar veto in these trials.
+The comparison changes only teaching labels. 124 • vetted.py. Test one separate, clean pair as a
+veto against inverted updates. The shared-error arm inverts both sets. The test is intentionally strict
+and simulates an ideal independent source. No automatic deployment or trust guarantee. The
+demonstration loads completed checkpoints, not a self-updating process. Next test: replace the
+one-bag-per-sentence assumption with an order-aware encoder. Freeze a challenge set with
+negation, implicit subjects and independently authored wording. Require correct answers in both
+directions of event order and separately report incorrect conﬁdent answers and refusals.
+
+
+
+
+                                                                                           116   /   2 of 2
+
+<PARSED TEXT FOR PAGE: 153 / 198>
+
+ MAHORAGA   /   PRIVATE RESEARCH                ROHIT KUMAR GOND
+
+
+
+Mahoraga • 125–132
+
+Rohit Kumar Gond | Private experimental record | 1 January 2027
+
+Open report.html locally. Python 3.12.16 and NumPy 2.3.5 used. No network, downloads or GPU
+required. From the extracted folder run
+
+  sha256sum -c SHA256SUMS
+  python audit.py
+  python demo.py "Ava moved from Paris to Oslo. Where is Ava now?"
+
+
+
+To regenerate outputs in a copy run sh replay.sh. The audit checks row counts, one stored
+prediction per mode/seed/width per main CSV and four demo assertions. Numerical diﬀerences
+across BLAS builds are possible. To disable rewriting feed the original string to stress.pred instead
+of route.route(s). The strict demo is intentionally separate and does not rewrite.
+
+Evidence log
+125–126. cases.py and pointer.py. Extract the ﬁnal narrated location of the named person, or
+unknown if evidence is insuﬃcient. Travel counts as presence for this toy task, even when phrased
+as residence. Simulated sentences with unique single-word identities, distinct places, simple query
+matching, no coreference. Training uses one or two people. Three seeds 1251–53, each 640
+alternating width 32/64 updates of 24 samples, shared tanh scoring weights, manual gradients.
+Each width accesses only its ﬁrst hidden channels. The full checkpoint stays resident. Both widths
+use the same examples during evaluation. These are matched update counts across arms. Larger
+feature arrays and larger widths cost extra arithmetic. No speed or RAM claim. Binary sentence
+features, token ID, question overlap and four local positions. Lexicon includes novel function words
+in advance. All other words share an ID and outputs copy original strings. Bag control suppresses
+positions, causing ties between anonymous words. It is a diagnostic, not an external LM
+benchmark. Baseline order solved familiar and new identities, each 5760/5760 predictions. New
+forms 2400/3360. Then-order group 0/480.
+
+127–128. follow.py tests extra preﬁx/suﬃx indicators, six additional training pairs or both.
+Respectively 2480, 3120, 3120 correct of 3360 novel. Extra pairs alone also got 4992/5376 on ﬁve-
+person blind. Some individual clauses recur, including positive controls. Blind became development
+data after inspection. Stress uses 26 hand-authored examples, no independent writers. See
+stress.txt for predictions, hits and high-conﬁdence errors after each model name.
+
+   1. repair.py adds ﬁve contrast pairs. Abandoned intention recovered, blind 5376/5376. Novel
+      temporal 240/480. Six further transfer pairs improved from 3000 to 3350 of 3600. The strict
+      demo requires a single training-grammar interpretation and agreement of both widths from
+      seed 1251. It returns review for unsupported or conﬂicting inputs and unknown for supported
+      insuﬃcient evidence. The grammar itself can solve accepted cases. Four correct of four
+      accepted, 22 reviews on 26 notes. This is a narrow interface and cannot certify truth.
+
+   2. normalize.py moves a fronted temporal clause behind the event. Recovered the tested
+      temporal cases but missed 240 of 480 when relocating replaced moving. The original broad
+
+                                                                                         125   /   1 of 2
+
+<PARSED TEXT FOR PAGE: 154 / 198>
+
+ MAHORAGA   /   PRIVATE RESEARCH                ROHIT KUMAR GOND
+
+
+     expression is exploratory only. On short notes it raised 102 to 108 correct of 156, still 36
+     conﬁdent errors. Group worked in outside means resided in.
+
+   3. vary.py adds ten pair entries including repetitions to change sampling. Verbs 1872 to 2160 of
+      2592 but blind regressed to 4992/5376. Raw note performance stayed 102/156. Do not
+      replace the prior checkpoint. Unfamiliar verbs share one anonymous code. This tests
+      structural variation and cannot demonstrate synonym learning.
+
+   4. route.py limits rewriting to six motion words and nine event forms. Constructs such as heading
+      to can imply intent in real use, so the substitution is only for completed travel under the
+      simulator convention. Five non-motion controls unchanged. All 28368 earlier evaluation rows
+      passed after targeted rule design. That number measures regression coverage. hold.py then
+      introduced six recombinations, 40 pairs each, 480 strings across three seeds and two widths.
+      Three constructions trigger the rule. The remaining three already passed. Gains came entirely
+      from returning + stayed and relocating + moved. Within the six constructions the paired both-
+      correct count rose from 960 to 1440 of 1440. Width 32 and 64 each improved from 1200 to
+      1440 of 1440. There are only six structural contrasts, with repeated name swaps, and no
+      population inference is justiﬁed. Raw failures in this test were all above .95 conﬁdence. The
+      conﬁdence is a softmax score, not calibrated probability of correctness.
+
+File key and decision
+trials, follow, repair, normalize, vary, route and boundary CSVs contain row evidence. totals.py
+emits mode, suite, group, total, hits, errors above .95, hits at 32, hits at 64, both-correct pairs.
+baseline.txt places pair count immediately after hits and uses >= .95. natural.csv uses the early
+rewrite and free.csv the varied model. humanstyle.tsv contains the source notes. guard.tsv lists
+group, label, decision and story. NPZ ﬁles hold W, b, V in order. Protocol applies to each
+construction. The neural system failed it. Keep the rule opt-in for synthetic travel tests only. A
+correct extraction on ﬁxed patterns cannot establish generative language ability, device readiness or
+safety. No external model comparison in this run.
+
+Next test. Freeze weights and rule before collecting independently authored stories. Include plans
+that never happened, non-motion uses, pronouns and conﬂicting accounts. At each width require at
+least 90% per construction with reviews counted as misses, and no increase in wrong conﬁdent
+answers relative to raw. Track coverage separately. Do not enlarge the network until this passes.
+
+
+
+
+                                                                                          125   /   2 of 2
+
+<PARSED TEXT FOR PAGE: 155 / 198>
+
+ MAHORAGA     /   PRIVATE RESEARCH                      ROHIT KUMAR GOND
+
+
+
+Mahoraga 133–138 | Rohit Kumar Gond | 1 January
+2027
+
+Private continuation from the three Study 129 repair checkpoints in the veriﬁed 125–132 archive. Open
+report.html. Use Python 3.12 and NumPy 2.3.5. From this directory run sha256sum -c SHA256SUMS and
+python collision.py. Run sh replay.sh in a copy for full regeneration. Original weights included. CPU only. Files
+with script names safe and structure are experimental, with no deployment assurance.
+
+    1. protocol.md records the target before testing. The neural location pointer uses a 158-feature vector for
+       each candidate, including unknown, a tanh layer and a scalar score. It copies a word. Three seeds,
+       shared nested widths 32/64. Four update arms each see 128 alternating steps of 24 examples padded to
+       32 positions, same dense gradients and Adam-style update schedule, reset moments. Replay substitutes
+       12 freshly generated prior examples per batch. Equal dense shapes do not imply equal wall time. Test
+       names and cities held out of training. Shared test grammar with prior experiments. Transfer comprises
+       ten combinations with two unseen training verbs. Rows repeat 12 pairs per form for each width and seed.
+       Anonymous identities and unknown verbs collapse to one ID. Predictions are correlated. Read metrics.txt
+       by seed and width. The asterisk aggregates all six views.
+
+    2. Plain adaptation lost 689 previously correct legacy answers and gained 132. Replay lost 12, gained 132.
+       notes includes just 26 previously authored examples. The plain aggregate on notes stayed ﬂat despite six
+       losses and six gains.
+
+    3. Restricting gradient updates to the before/after rows in six input blocks with and without replay passed
+       the original gate. Both retained every correct legacy answer and reached 1440/1440 transfer. Only 640 of
+       10240 ﬂoat parameters changed. This is a hand-chosen mask. Unchanged predictions outside active
+       feature rows follow directly from matrix multiplication. Training still uses dense gradients and full optimizer
+       buﬀers. No inference memory or latency improvement measured.
+
+    4. edge.py tests eight fact types with timing adjuncts unrelated to moving. Interpret each fact as the last
+       reported location. Of 4608 decisions, the restricted model without replay lost 384 and gained 272 versus
+       its base. Replay plus restriction lost 448. Results in edge.txt. The primary gate was too narrow.
+
+    5. safe.py writes three reversible sparse patches. Each 3684-byte ﬁle carries 2560 bytes of values, row
+       indices, hashes and container overhead. The code checks base and patched hashes then restores rows
+       in ﬁnally. Trusted artifacts only, single-threaded, assertions required. No concurrent or crash safety. Strict
+       gating uses observed vocabulary including transfer words, selected after errors. It routes none of the
+       edge cases, preserving 4024 correct and 584 wrong. The program checks all routed decisions against
+       stored results. check.txt columns are construction, total, base, unconditional patch, strict gate. On new
+       combinations the gate missed 96 possible corrections. The rule is separate from the learned weights.
+
+    6. structure.py replays predictions with a broader structural trigger. It recovered those 96 but lost 144 on 288
+       speech/writing cases in a subsequent challenge. In structure.txt Strict rows are reference accuracy only,
+       with other counters placeholders. challenge.csv includes both trigger ﬂags. The strict gate kept 288/288
+       speech answers but got 240/288 motion answers. collision.py demonstrates identical 9 by 158 inputs with
+       incompatible correct indices. No deterministic scorer using only those arrays can solve both. The wrapper
+       still has access to raw words. This ﬁnding concerns this feature map only.
+
+Decision. Keep the base and opt-in strict patch for controlled testing. Do not automatically enable the structural
+trigger. Test a learned motion-versus-communication feature on independent paraphrases, including ambiguous
+verbs, with abstentions counted as misses. Require at least 90% in each class per width and no previously
+correct losses. Independent prose, general text generation, memory, energy and device testing remain open.
+
+                                                                                                       133   /   1 of 1
+
+<PARSED TEXT FOR PAGE: 156 / 198>
+
+ MAHORAGA   /   PRIVATE RESEARCH                 ROHIT KUMAR GOND
+
+
+
+Mahoraga 139–143 | Rohit Kumar Gond | Private | 1
+January 2027
+
+Open report.html locally. Run sha256sum -c SHA256SUMS then python demo.py and python
+audit.py. In a copy run sh replay.sh with Python 3.12 and NumPy 2.3.5. No downloads or training
+service required. Inputs are archived private Study 133–138 repair and restricted checkpoints, four
+previous evidence tables and the original tokenizer. The prior archive passed checksum veriﬁcation.
+The original model selects a token or unknown, with 32 or 64 hidden units. It does not generate
+prose.
+
+Evidence record
+
+   1. A controlled test of resolving identical feature arrays. The earlier anonymous representation
+      cannot separate shifting to Jordan from talking to Jordan. We pass the raw verb plus separate
+      usage examples through a side channel. The verb's identity retrieves evidence. A learned
+      table of log-count ratios estimates movement versus communication from the last word of
+      each usage sentence. A hand-built parser identiﬁes the time cue, object and main location.
+      Eight trainable ﬂoat32 oﬀsets modify the latter two token scores. The correction is 32 bytes of
+      numeric weights plus a 12-entry evidence table, parser, support records and program
+      overhead. No hardware memory savings inferred.
+
+learn.py uses 48 generated support sentences with eight labeled verbs. There are 128 training rows
+for ﬁtting oﬀsets by cross-entropy on frozen seed 1251 at width 32. Generated tests hold out 12
+verbs from these two ﬁts, four main clause forms, query names and locations. Prior runs used some
+of these words. Each of 576 test sentences is evaluated with three checkpoints and two widths.
+Opposite classes use identical object names. Interpret the object as a city or namesake person and
+assume completed travel, with the last reported position used even when a prompt asks about
+residence. This deliberately artiﬁcial convention tests cue use. Clean evidence was generated from
+the correct class using familiar noun categories. The tests measure conditional use of informative
+examples, not discovery of word meaning from unlabeled prose.
+
+   1. new.csv and summary.txt. Without support 2592/3456 correct. The earlier structural patch
+      solved travel but scored 864/1728 on communication. Clean evidence with the learned feature
+      recovered 1728/1728 travel and 1440/1728 communication. New support nouns without
+      familiar anchors gave no beneﬁt. The majority-noise condition can systematically reverse
+      roles. Each condition uses the same questions.
+
+   2. After inspecting these errors, margin.py subtracts 12 from the correct logit during ﬁtting only,
+      with the same rows and steps. This encourages larger corrections. margin.csv gives
+      3456/3456 on the reused clean test. Wrong majorities give 1728/3456. compare.txt and
+      keep.csv replay 12972 archived decisions with known training verbs only, leaving other
+      predictions untouched. No previous hits lost in this replay. This does not certify later variants.
+      Old notes stay at 108/156. Columns in summary and compare are suite, method, width, total,
+      correct, lost, gained.
+
+
+
+                                                                                           139   /   1 of 2
+
+<PARSED TEXT FOR PAGE: 157 / 198>
+
+ MAHORAGA   /   PRIVATE RESEARCH                 ROHIT KUMAR GOND
+
+
+   3. verify.py introduces eight additional verbs and four forms with 256 strings, 1536 repeated
+      decisions per condition. Two agreeing origin IDs required, conﬂict or insuﬃcient evidence falls
+      back to the base. The source IDs are supplied by the simulator. This cannot establish real
+      independence. Copies from one ID and conﬂicted evidence produced zero activations.
+      Unanimous wrong examples activated every time, with 672/1536 correct and 336 previously
+      correct predictions lost. Clean compact 768/768, expanded 672/768. All 96 clean misses were
+      unknown on was living in. fresh.txt lists class (0 travel, 1 communication), condition, width,
+      total, hits, losses, gains, activations.
+
+   4. bounded.py quarters the original logits when applying a supported correction. Reusing Study
+      142 clean cases gives 768/768 at both widths. Exploratory tuning. Two additional aﬃrmative
+      forms gave 144/144 with scaling. The same mechanism got 0/144 when statements only
+      suggested a possible location. This is 24 unique uncertainty prompts, repeated with six model
+      settings. The base also failed every one. Explicitly allowing only reviewed forms drops extra
+      aﬃrmative accuracy to 108/144 under base fallback. bounded.txt lists suite, width, total then
+      pairs of hits and losses for base, margin, scaled and limited. demo.py additionally returns
+      review on unsupported forms, including all uncertainty prompts. It does not answer those
+      questions. The protocol target remains unmet for general use.
+
+Next experiment. Separate certainty from event type with matched aﬃrmative, hypothetical and
+canceled statements. Freeze the mapping before evaluating new writers. Count review as a miss,
+require at least 90% per class per width and preserve all earlier correct predictions. Track incorrect
+independent-looking evidence separately.
+
+
+
+
+                                                                                          139   /   2 of 2
+
+<PARSED TEXT FOR PAGE: 158 / 198>
+
+ MAHORAGA   /   PRIVATE RESEARCH                 ROHIT KUMAR GOND
+
+
+
+Mahoraga 144–150 | Rohit Kumar Gond | 1 January
+2027
+
+Private experimental continuation. Open report.html. From the extracted folder check sha256sum -c
+SHA256SUMS and run python audit.py. In a copy use sh replay.sh to regenerate tables and models
+from included inputs. Python 3.12 and NumPy 2.3.5. No Internet or GPU required. The input archive
+139–143 passed checksum veriﬁcation. Files keep.csv and bounded.csv carry prior recorded
+predictions. Replay uses their learned and scaled columns respectively. It tests the new decision
+layer on archived outputs, without retraining the earlier network. The prior tables contain diﬀerent
+historical conditions and repeated examples. No independent user writing was collected.
+
+144–145 | Status and location
+A four-class softmax classiﬁer learns word and adjacent word-pair weights by full batch gradient
+descent. A parser isolates the main clause for the named subject following a fronted time clause.
+The decision rule outputs unknown when a noncompleted class wins, else preserves the prior
+location. Unknown counts as a correct substantive answer when no location is established. This
+assumes no other reliable location for that subject. Never use it as a general memory deletion rule.
+Inputs use a toy convention for apparent, probable or reported information. All noncompleted ﬁne
+distinctions collapse to unknown at the answer level.
+
+Training has 24 phrases, 12 variations each, with a distractor from another class. Mix and novel
+each have 16 phrases, six variations per phrase, three seeds of the earlier scorer and two hidden
+widths. The new classiﬁer is shared. The main test uses calling as a communication verb with clean
+context. Earlier code sometimes bypasses its verb correction on unsupported syntax. The full-story
+and scoped classiﬁer comparison changes the vocabulary and parameter count. It is not compute
+matched. In metrics.txt the ﬁrst eight rows after parameter count show suite, class, decisions, full
+status hits, scoped status hits, prior and revised answer hits. Remaining counts give total, prior, new
+and losses. Class order 0 completed, 1 possible, 2 intended, 3 canceled. The initial classiﬁer ﬁxed
+144 repeated decisions over 24 earlier uncertainty stories and broke 744 answers involving went or
+returned.
+
+146–147 | Repair and failure analysis
+Full reﬁtting with two added aﬃrmative patterns recovered the 744 but dropped uncertainty to
+108/144. This arm also changes training sample counts. local.py instead freezes the original 300
+ﬂoat weights and learns eight more from two short phrases. Those eight consume 32 bytes in
+ﬂoat32, plus vocabulary and runtime overhead. local.npz contains 308 weights. No losses relative to
+14,796 archived decisions, including the 144 uncertainty decisions. Earlier failures on unrelated
+tasks remain. On mix, all 16 status patterns passed. Novel status was 8/16, including zero of four
+cancellations. Novel answer accuracy was 360/576 versus 144/576 previously, with 36 lost correct
+decisions. A further set freshbank scored 10/16 status patterns. These were exploratory tests after
+tuning.
+
+The update also turned possibly went to into a completion. exact.py limits the two new rows to exact
+phrase matches. That ﬁxes the three named examples involving possibly, perhaps and probably but
+
+                                                                                          144   /   1 of 2
+
+<PARSED TEXT FOR PAGE: 159 / 198>
+
+ MAHORAGA   /   PRIVATE RESEARCH                ROHIT KUMAR GOND
+
+
+misclassiﬁes just went to and deﬁnitely returned to. Neither strategy understands negation reliably.
+exact.txt includes probes followed by suite, rows, changes relative to local, hits and losses versus
+prior. No general promotion. Next test should train jointly on aﬃrmative, negated, conditional and
+canceled uses of identical predicates and test independently written accounts with prior locations.
+Freeze the evaluation set and require 90% in each status class and no new lost answers.
+
+148–150 | Simulated evidence reliability
+This is a separate binary simulation, not an evaluation of Mahoraga's factual accuracy. All
+observations and reliability parameters are invented for controlled comparisons. In sensors.py the
+ﬁrst report is correct with probability .70 and appears seven times. Two others are each correct with
+probability .75. Source identities are known. Root voting counts each origin once. Two simulated
+measurements each have independent accuracy .95 unless a shared failure forces both wrong.
+Agreement overrides root voting and disagreement falls back to it. Known duplicates and missing
+pairs cannot override. Of 20,000 cases, 13,993 were correct by raw vote, 16,426 by root vote and
+19,594 by independent measurement fusion. With .20 shared failure the last score fell to 15,691.
+Under these assumptions expected fusion accuracy is (1−f) × (.95² + 2 × .95 × .05 × .825). Root
+voting wins above roughly 15.9% shared failure. These probabilities are scenario parameters only.
+
+calibrate.py uses 1,000 trials with independent test blocks of 200 cases. Choose the better policy on
+known outcomes, ties favor root voting. More old examples do not predict a sudden regime change.
+rolling.py uses 500 streams per scenario with 256 veriﬁed historical outcomes followed by 512
+decisions. The static choice uses the full history. Rolling selection uses the last 16 or 64 veriﬁed
+diﬀerences in correctness, with fresh labels available only after deciding, starting at the ﬁrst new
+case and then every 1, 4 or 16 cases. No delayed, noisy or missing audit labels beyond that
+sampling. At .35 new shared failure after zero, checking every fourth case with a 16-label window
+got 80.53%, versus 63.51% static and 82.50% root voting. In the reverse change it got 96.01%
+versus 82.51% static. With stable .20 shared failure, the same method dropped to 81.22% versus
+82.14% static. Next test should price veriﬁcation, add label delays and estimate whether changes
+persist long enough to justify switching.
+
+
+
+
+                                                                                        144   /   2 of 2
+
+<PARSED TEXT FOR PAGE: 160 / 198>
+
+ MAHORAGA   /   PRIVATE RESEARCH                 ROHIT KUMAR GOND
+
+
+
+Mahoraga 151–155 | Private | Rohit Kumar Gond | 1
+January 2027
+
+Open report.html. Check sha256sum -c SHA256SUMS and run sh replay.sh in a copy. Local CPU,
+Python 3.12.16 and NumPy 2.3.5. No outside data downloads. All artifacts except Loop-Lab.ipynb
+belong to the private research workﬂow. The standalone notebook is a separate example containing
+only generated state transitions and code. It needs no Drive mount. Its code cells ran sequentially
+on the local CPU. No Google runtime was accessed.
+
+151. Recurrent depth
+Reused the checked 144–150 training and evaluation phrase banks. The new 24-unit tanh classiﬁer
+projects word and adjacent word-pair indicators once. Each step feeds the projection and previous
+state into a recurrent block. A shared output matrix predicts completed, possible, intended or
+canceled. Full batch Adam-style optimization, 160 steps, 24 training phrases, loss averaged over
+trained exits, ten seeds. The four-pass shared and untied networks match dense matrix shapes and
+step counts. Tying changes optimizer state and initial weights across layers. The single pass trains
+with less arithmetic. This is a recurrent classiﬁer, not a Transformer or generative model. Prior tests
+informed the design, so no new independent language validation is claimed.
+
+results.txt ﬁrst rows give method, depth and correct counts for training (240), mix, novel and fresh
+(160 each). Later rows show parameter count, raw weight bytes and median microseconds per call
+over ten per-seed medians of seven 100-call windows. Input features already prepared. The timing
+includes all output heads. No token-rate, peak RAM or energy inference is supported. The single
+model scored 339/480 vs 329 shared and 330 untied. Four passes changed nine wrong answers to
+right and eighteen right to wrong relative to exit one of the same network. Eight was extrapolation.
+Conﬁdence thresholds in results.txt are retrospective simulations of ﬁrst exit up to depth four,
+followed by average depth, hits and total. No default loop justiﬁed here.
+
+152. Packing
+One symmetric scale per matrix, signed levels −7 to 7 oﬀset by seven, low nibble ﬁrst. Each binary
+holds three ﬂoat32 scales and 1,236 packed bytes interleaved by matrix. Shapes are supplied by
+the program. The 1,248-byte payload excludes vocabulary, ﬁle format metadata and code. Re-
+expansion is ﬂoat32 before inference. 330/480 after packing versus 329/480 originally. A one-
+answer diﬀerence is insuﬃcient to claim improvement. This is a custom pack, incompatible with
+TinyASR runtime ﬁles.
+
+153. When repeated operations help
+Four symbols each apply a ﬁxed permutation of eight states. A starting state and sequence
+determine one ﬁnal target. Each step reads a fresh symbol and transforms the hidden distribution.
+Shared uses 256 weights, separate uses 1,024 and cycles four position-speciﬁc matrices after
+length four. Both start from identical per-block values, train for 320 updates with batches of 64 and
+lengths 1–4, and see only ﬁnal labels. Fixed data uses 256 examples repeatedly. Refreshed data
+draws 20,480 samples with replacement per model, same stream across arms. Short sequences
+
+
+                                                                                          151   /   1 of 2
+
+<PARSED TEXT FOR PAGE: 161 / 198>
+
+ MAHORAGA   /   PRIVATE RESEARCH                ROHIT KUMAR GOND
+
+
+can overlap. Exact length 12 is unseen in training. Counts per length pool 256 cases across each of
+ten independent rule seeds. At length 12, ﬁxed data produced 2,560/2,560 vs 634/2,560. With fresh
+data both reached 2,560. Sharing matches how the simulator was built. This illustrates a structural
+advantage under scarce data, not general intelligence. Next compare on position-dependent rules
+and actual multi-event stories at matched operations.
+
+154. Speech failure injection
+speech.py uses the Study 147 frozen local.npz and deletes one word in turn. Among recombined,
+originally nonconﬁrmed phrases that the classiﬁer also treated as nonconﬁrmed, ﬁve of 47 single-
+word omissions ﬂipped to completed. Examples include removing possibly from possibly moved to.
+No audio was processed. These counts do not estimate transcription error rates. Test streaming
+versus ﬁnalized transcripts on authorized Hindi, Odia and English samples before allowing speech
+to write persistent facts.
+
+155. Integration notes and primary sources
+
+ • Recurrent depth inspiration https://arxiv.org/abs/2502.05171 and empirical caution https://
+   arxiv.org/abs/2507.02199 . Distinguish hidden-state computation from repetition of generated
+   text.
+ • TinyASR https://huggingface.co/TelegramMessenger/TinyASR . The card describes separate
+   INT4 downloads, streaming and ﬁnal decoding, with Rust and C integration. Prototype a lazy
+   voice input module. Keep partial text provisional and seek conﬁrmation on changed intent. No
+   direct performance comparison with the language classiﬁer.
+ • Fliar Prism https://ﬂiarbi.com/market.ai/about . Its public product description suggests fast and
+   deep reports. For a private implementation, link each assertion to a source, event time, retrieval
+   time, common origin and opposing evidence. Count independent origins and surface unresolved
+   disagreement. These are design proposals. No service call, integration or validation of vendor
+   claims.
+ • Colab https://research.google.com/colaboratory/faq.html . Free resources vary. The synthetic
+   notebook needs CPU only. No credentials, private ﬁles or billing actions. Do not send the
+   research archive to a hosted service.
+
+
+
+
+                                                                                        151   /   2 of 2
+
+<PARSED TEXT FOR PAGE: 162 / 198>
+
+ MAHORAGA      /   PRIVATE RESEARCH                      ROHIT KUMAR GOND
+
+
+
+Mahoraga 156 | Rohit Kumar Gond | Private | 1
+January 2027
+
+What was trained
+Six new local CPU checkpoints, warm-started from the veriﬁed Study 116 causal language model weights word-1161
+through word-1163. The model produces ﬁve tokens autoregressively with a ﬁxed 49-token vocabulary. Every story
+has two people, each with an earlier and later place. Generated answers receive no grammar correction. Study 151's
+small classiﬁer is a diﬀerent branch. No external datasets, Google runtime or paid compute used.
+
+Each parent has two descendants. Plain uses two blocks throughout. Loop shares the second block when a third
+block is requested. The two gradient contributions are added before updating shared weights. Widths 64 and 128 are
+the feed-forward channel counts. Training alternates widths with a repeating depth schedule 2,3,3,2 in loop. No extra
+parameter arrays. This gives loop 25% more block applications in training than plain. Compare at depth two for
+matched inference depth. Going to three blocks adds 50% more block applications at inference. Optimizer moments
+are reset. Each arm gets the same 800 batches per seed, four generated stories and four questions per story, both
+normal and reversed fact order. The evaluation contexts are excluded by exact string. No guarantee against near
+duplicates, underlying world reuse, or overlap with earlier development work. Each checkpoint saw 12,800 question
+examples, not independent documents.
+
+
+Reproduction
+Python 3.12.16 with NumPy 2.3.5. Check sha256sum -c SHA256SUMS ﬁrst. Run python audit.py and python
+demo.py. For a full replay, run sh replay.sh in a copy. It overwrites generated weights and logs. Tests compare
+cached with direct generation for three rows in every evaluation cell. Columns include lost and gained answers
+relative to each seed's original weights. Each cell aggregates 128 worlds times four questions times three seeds.
+Reword, reverse and newwords reuse the known worlds. No open-domain capability claim. Study results are
+exploratory. Each checkpoint is under its mode and seed, with .npz extension. Use demo.answer with any checkpoint
+stem, width and depth. The notebook is a self-contained private copy with one parent checkpoint, training code and
+one continuation run. It writes ﬁles to temporary storage. It uses no Drive mount or network services.
+
+
+Google Colab MCP
+Google documents a bridge between a local client and browser at https://github.com/googlecolab/colab-mcp . No
+compatible local session was attached to this remote workspace. The supplied mcp.json is a conﬁguration example
+for a local client supporting tools/list_changed notiﬁcations. It is not an active connection. Google lists Gemini CLI,
+Claude Code and Windsurf. Install uv on the machine running the browser, merge the server entry into that client's
+MCP conﬁguration, reload it and request a Colab session. Verify the notebook identity and free runtime before any
+training. The Python notebook contains private code and weights. Opening it in hosted Colab transfers those
+materials to Google. Keep local if that transfer is unwanted. No credentials or authentication tokens are included. This
+small training job uses CPU even on a GPU host.
+
+
+Decision
+At depth two, loop training improved reversed-order full answers from 214 to 1302 of 3072, while losing 91 individual
+earlier hits and gaining 1179. Plain reached 1223. Running the extra block on the loop-trained checkpoints added only
+three net reversed answers, and cost 35 net new-term hits. New terms are mapped to the same unknown token. All
+models remained below 50% on every pooled suite. Training order diversity is a likely contributor to the gain. Do not
+assume a causal beneﬁt of recurrence. Next compare against an equal block-budget plain run and test whether the
+correct person is bound to the correct place in both orders.
+
+
+
+
+                                                                                                         156   /   1 of 1
+
+<PARSED TEXT FOR PAGE: 163 / 198>
+
+ MAHORAGA      /   PRIVATE RESEARCH                       ROHIT KUMAR GOND
+
+
+
+Mahoraga 157–164 | Rohit Kumar Gond | Private | 1
+January 2027
+
+Open report.html. Python 3.12 and NumPy 2.3.5. From the extracted directory use sha256sum -c SHA256SUMS then
+python audit.py and python demo.py. For a complete replay run sh replay.sh in a working copy. Training overwrites
+derived ﬁles. The original parent weights are included. Model tests stayed local. In a separate Google Colab CPU
+notebook we ran synthetic scheduling studies and a single public feed lookup. No private model, stored personal data,
+network daemon or paid runtime is required. No background job was scheduled.
+
+
+157–159 | Retrieval changes the training distribution
+Starting from the three checksum-veriﬁed Study 156 loop checkpoints, keep two blocks active. Each descendant
+trains for 320 steps, batches of 16, padded to 40 positions, alternating widths 64 and 128. Every arm sees four
+questions for each of four worlds per batch. Both arms use the same underlying records and ﬁxed tensor shapes. Full
+retains all sentences, mixed ﬁlters the ﬁrst two worlds in each batch to the target person's two sentences. Names
+match exactly. The ﬁlter sees neither the gold answer nor which time is requested. A ﬁltered pair can repeat across
+training and test despite disjoint full worlds. Correct subject metadata is given, not inferred from free prose. Study 156
+and this experiment use diﬀerent held-out examples.
+
+score.py tests 64 worlds, four questions each, three renderings (familiar, paraphrased questions and reversed
+chronological blocks), three seeds and two widths. Same worlds across renderings. Five greedy tokens must match.
+No rule correction in scores. Cached and direct outputs cross-checked at three indices per conﬁguration.
+summary.csv shows hits and how many four-answer worlds passed, plus paired losses and gains relative to parent
+full input. Counts repeat the same synthetic questions across seeds and widths. They do not measure general
+intelligence or an independent population.
+
+Parent all 2040/4608, parent ﬁltered 1712. Full continuation all 2068, ﬁltered 1675. Mixed continuation all 2068,
+ﬁltered 4034. The change from 28.55 to 17.42 input tokens is a prompt count, with no inference about ChatGPT
+billing, memory, speed or battery. On full prompts mixed lost 826 prior hits and gained 854. Reversed full prompts and
+some individual seeds remain problematic. Keep the old checkpoints. No universal replacement.
+
+
+160–161 | Persistent state and failure injection
+memory.py implements a single-user SQLite store, requiring trustworthy upstream source IDs, event times, status
+labels and names. It selects earliest and latest eligible observations by event time. Pending plans, possibilities and
+canceled events never count as conﬁrmation. Retraction is an explicit operation. A cancellation label does not revoke
+another row. Equal-time conﬂicts force review. Deleting a record or source conservatively hides all facts through that
+observation's time for that person, including good independent evidence. This costs recall. Forget physically requests
+SQL deletion through a cutoﬀ, without guaranteeing storage erasure, backup cleanup or unlearning weights. The
+prototype is plaintext and lacks multi-user access isolation. The cutoﬀ retains an identiﬁer and time. Use synthetic
+data only.
+
+events.py exercises 11 checks in each of 120 temporary databases. Restart, deduplication, conﬂict, revocation, stale
+replay and another subject's continued visibility are included. tests use synthetic sources only. stress.py stores 256
+events per world for eight people, selects two facts and tests correct, mismatched and reversed pairs. 120 worlds ×
+two questions × three seeds × two widths. Correct 1270/1440, reversed 873/1440. Wrong-person prompts gave zero
+correct and copied the distractor's requested city 1251 times. demo.py adds a strict schema, name check and
+independent deterministic veto. audit.py tests all mismatches and all correct-order prompts. The guard rejects rather
+than repairs errors. This toy grammar can also be solved by the checker alone. Identity is a name in these ﬁxtures.
+Same-name collisions and forged or mislabeled records are unresolved. Do not grant actions on this basis.
+
+
+162–164 | Curiosity, limited reads and discovery
+
+                                                                                                           157   /   1 of 2
+
+<PARSED TEXT FOR PAGE: 164 / 198>
+
+ MAHORAGA      /   PRIVATE RESEARCH                       ROHIT KUMAR GOND
+
+
+Colab notebook https://colab.research.google.com/drive/1s0waCfGeF6WA8DyorsIV4hTmiCF8O9X2 . CPU x86_64,
+NumPy 2.4.6. Three simulations with identical 4-of-32 read budgets per policy. Reads reveal exact binary state. The
+feed reader runs separately. Synthetic choices do not trigger web requests. First test used alerts correlated with
+volatility, not actual changes. After rates switched, alert priority spent 41.78% of reads on irrelevant items. A policy
+with an explicit relevance prior won here but had privileged information. Next test changed which topics were
+requested. After the shift the ﬁxed prior scored 77.31% in the ﬁnal 150 rounds, versus 82.63% for oldest ﬁrst. These
+are exploratory results.
+
+Final comparison used 100 fresh seeds (100–199), 400 rounds and one query drawn after reading per round.
+Requests move from topics 0–23 to 8–31 halfway through. Volatility remains ﬁxed in groups of eight at .24, .02, .002,
+.50 per round. The model of change is a heuristic estimate from diﬀerences divided by elapsed time. Multiple ﬂips can
+cancel. Hybrid takes the two oldest, then two by estimated staleness weighted by capped recent demand. No access
+to future query values. refresh.py reproduces the ﬁnal comparison locally. The adaptive rule changes multiple details
+together. This does not isolate the eﬀect of the two reserved reads. Percent correct before / ﬁrst 50 / ﬁnal 150 after
+change, then paired standard errors of diﬀerences from oldest in percentage points, are in refresh.txt. Hybrid versus
+oldest gained 1.25 points in the last period (paired SE .33), but only .70 in transition (SE .56). No implication about
+real web accuracy. Next isolate the quota with identical smoothing and noisy sources across budgets 0–4.
+
+The ﬁnal Colab cell fetched https://rss.arxiv.org/rss/cs.CL on Jan 1, 2027. It bounded payload size and parsed
+metadata. 210 distinct identiﬁers and 15 keyword matches. Only four were displayed. The feed is mutable. Titles are
+leads, not veriﬁed facts. This run checked the following three abstracts. No autonomous retuning, web commands or
+scheduling. Suggested pipeline: keep discovery separate from veriﬁed memory, record origin/version, freeze a
+counterexample, compare independently, then admit a reversible update only if it passes. The assistant conducted
+this review. The small model cannot perform it independently.
+
+
+Sources and what was tested
+ • https://github.com/Sentient-OS-Labs/sentient-os and https://github.com/Sentient-OS-Labs/sentient-os/blob/main/
+   Sentient%20OS%20macOS/Engine/Engine.swift — isolated per-item context suggested testing a ﬁltered view. No
+   upstream code imported, no product benchmark.
+ • https://arxiv.org/abs/2410.10813 — LongMemEval motivated checking updates and abstention separately.
+ • https://arxiv.org/abs/2310.03214 and https://arxiv.org/abs/2403.14403 — FreshLLMs and Adaptive-RAG raise
+   questions about time-sensitive retrieval and when extra work pays oﬀ.
+ • https://arxiv.org/abs/2205.00824 — noisy-TV exploration motivates the irrelevant changing topics.
+ • https://arxiv.org/abs/2612.50226 — When Memory Misleads distinguishes useful topical overlap from a fact that
+   applies to the user. Compare wrong-subject stress.
+ • https://arxiv.org/abs/2612.50504 — MM-MemAudit motivates separate tests of storage, retrieval and answer
+   changes.
+ • https://arxiv.org/abs/2612.50633 — EasyMem motivates a raw-record baseline and deterministic veriﬁcation. Our
+   simulation supplies better structured metadata than real chat does.
+ • https://developers.google.com/colab/api/reference/mcp — remote MCP initialization succeeded, account check
+   required OAuth. Colab browser used instead. No commercial service or GPU was requested.
+
+Audit detail. The ﬁrst wrapper standardized questions, yielding 1,223 accepted and 217 reviews instead of the
+expected 1,270 and 170. The corrected check preserves the original prompt when present and validates it against the
+question type. The simple demo's read method still selects the ﬁrst phrasing for its structured input. No recomputation
+of weights was needed.
+
+
+
+
+                                                                                                          157   /   2 of 2
+
+<PARSED TEXT FOR PAGE: 165 / 198>
+
+ MAHORAGA    /   PRIVATE RESEARCH                ROHIT KUMAR GOND
+
+
+
+Mahoraga 165–169 | Rohit Kumar Gond | Private | 1
+January 2027
+
+Open report.html. Use Python 3.12 in an isolated environment with the packages from
+requirements.txt. Run sha256sum -c SHA256SUMS, python audit.py and sh replay.sh in a working
+copy. No audio or paid GPU required. Scripts overwrite derived results. For one optional live public
+fetch run python discover.py --refresh twice. Delete the local review.sqlite test database if no longer
+needed. No scheduled activity. The research queue is separate from the language model. No
+autonomous weight edits.
+
+165 | Which facts deserve a read?
+quota.py extends Study 164. Use identical random numbers across ﬁve choices of 0–4 reserved
+oldest-ﬁrst reads, holding capped recent demand and estimated volatility ﬁxed. 300 paired worlds
+per source error level, 400 steps, four reads, one query after reads. At step 200 the 24 requested
+topics shift by eight out of 32. An observation can independently ﬂip with probability 0, .10 or .25.
+The simulation writes every observation, so measurement noise also corrupts the volatility
+estimator. No real web quality inferred. quota.txt reports percentage correct for before, ﬁrst 50, last
+150, all, then harm and repair per read and paired standard error of overall advantage over quota
+four. With exact observations, two reserved reads scored 85.119% vs 84.163% for four. With 25%
+noise these became 67.991% vs 67.241%. The highest point estimate moved to zero reserves at
+10% and 25% noise. Small diﬀerences between nearby choices should not drive deployment. At
+25% noise quota two turned correct memories into incorrect ones on 15.246% of reads.
+
+166 | Discovery and corrections
+The Google Colab notebook at https://colab.research.google.com/
+drive/1s0waCfGeF6WA8DyorsIV4hTmiCF8O9X2 contains the new parsing tests on public records,
+with no project weights. Scrapling 0.5.4 was installed in a temporary runtime directory. The 210
+arXiv title/URL pairs came from a 432,339-byte XML response. HTML and slim XML ﬁxtures were
+generated from those same pairs. Output agreement was checked before timing nine sets of ten
+parses. Median milliseconds per parse on CPU were 1.174 Scrapling and 0.812 lxml on the same
+31,073-byte HTML, 0.840 for minimal XML (32,547 bytes) and 5.893 for full XML via defusedxml.
+No networking time included. Do not rank products across diﬀerent payloads. The live publisher title
+for https://arxiv.org/abs/2612.50226 matched the feed. Both share an origin and neither validates
+the paper’s scientiﬁc conclusions.
+
+Changing article tags into list items caused a ﬁxed CSS selector to return zero. A fallback using
+anchor text plus known reference pairs recovered 210/210, suppressed 15 duplicates and rejected
+one unrelated link. This is custom matching with a reference list. It cannot discover an unknown
+legitimate change by itself. The local run matched the original count and snapshot hash. The next
+HTTP request returned 304. snapshot.json records IDs and digest only. Live contents will change.
+validate.py accepts an optional saved RSS ﬁle. The exact past feed is not bundled.
+
+discover.py supports one ﬁxed public feed. Redirects are disabled. It limits input, checks URL
+patterns, parses data without running instructions, and queues titles with IDs. The manual approve
+
+                                                                                           165   /   1 of 2
+
+<PARSED TEXT FOR PAGE: 166 / 198>
+
+ MAHORAGA    /   PRIVATE RESEARCH                ROHIT KUMAR GOND
+
+
+operation concerns metadata only. A later version or an equal-version conﬂicting title sends an
+approval back to review, withholding outdated material. Conﬂicting unversioned titles remain
+blocked until reconciliation outside this prototype. Forget keeps a blocked ID to prevent re-import.
+This is not secure erasure. No identity or origin authentication beyond the ﬁxed HTTPS source.
+Optional Scrapling fallback is tested as a separate library function, not an automatic website
+crawler. References https://scrapling.readthedocs.io/en/latest/ and https://
+feedparser.readthedocs.io/en/latest/http-etag/
+
+167–168 | Spoken memory
+NVIDIA PersonaPlex inspired the overlapping-event test. See https://github.com/NVIDIA/
+personaplex and https://huggingface.co/nvidia/personaplex-7b-v1 . It is a 7B English speech-to-
+speech model based on Moshi with simultaneous input/output and voice/text conditioning. A rough 7
+billion × two bytes is 14 GB decimal for weights alone at 16 bits. This is not a measured system
+requirement. The code and weights have separate licenses. No acceptance, model download, voice
+capture, inference or voice cloning took place.
+
+voice.py creates 100 variations of each of seven scripted event sequences. Locations vary, event
+structures repeat. These are stress cases with equal weights, not estimated frequency in
+conversation. The ﬁnal-only comparator trusts all ﬁnal events in arrival order. The guard trusts
+speaker labels, cancellation, monotonic revision IDs and a separate explicit conﬁrmation. It rejects
+assistant echo and incomplete revisions. A deliberately wrong conﬁrmation where a correction
+never arrived still corrupts storage. voice.txt lists correct writes, wrong writes and missing required
+writes. All 300 guard writes consist of 200 correct and 100 wrong. No production identity veriﬁcation
+or pending-buﬀer expiry was implemented.
+
+recall.py uses actual frozen mixed Study 157–164 checkpoints, 3 seeds and 2 widths. 700 events ×
+six conﬁgurations gives 4,200 opportunities per policy. Empty slots produce no model call. 3,600
+ﬁnal-only and 1,800 guarded calls. The answer checker compares ﬁve generated tokens to the
+stored fact, which may be false. Final-only yielded 994 correct and 1,992 incorrect accepted
+answers. Guarded yielded 993 and 496. Other answers were withheld or no fact existed. Repeated
+outputs are correlated. Improvements combine ﬁltering and lower coverage.
+
+169 | Shared errors
+corroborate.py simulates a second check of already accepted guarded outputs, available on 80% of
+turns. If independent, it accepts 95% of true and 5% of false answers. With shared error it copies
+the original decision. Each trial uses one draw per turn across all six model views. checks.txt gives
+the shared-error probability and mean counts correct, wrong and additionally withheld across 100
+trials. With independence, wrong acceptances fell to 18.26 while correct fell to 755. At full copying,
+397.56 wrong remained. These assumed rates are illustrative, not observed voice accuracy. Next
+test a trusted correction against a separately collected evidence stream with matched coverage.
+Require provenance separation and direct measurement of errors before adapting weights.
+
+
+
+
+                                                                                          165   /   2 of 2
+
+<PARSED TEXT FOR PAGE: 167 / 198>
+
+ MAHORAGA    /   PRIVATE RESEARCH                  ROHIT KUMAR GOND
+
+
+
+Mahoraga 170–173 • Private • Rohit Kumar Gond • 1
+January 2027
+
+Open report.html. Verify with sha256sum -c SHA256SUMS before running python audit.py. Replay in a
+copy with sh replay.sh using Python 3.12.16 and numpy 2.3.5. Replay overwrites generated ﬁles. No
+training or network needed. See the separate Colab cell for the GPU code and output at https://
+colab.research.google.com/drive/1s0waCfGeF6WA8DyorsIV4hTmiCF8O9X2#scrollTo=vj7SyYK6qSY-
+
+170 • Checkpoint ﬁdelity. From the 165–169 archive use mixed1161–1163 with original model, corpus
+and decode code. The same 48 synthetic worlds × two people × two times × three phrasing conditions
+per checkpoint yield 1,728 correlated observations per conﬁguration. An oracle ﬁlter supplies both facts
+about the queried person. Compare exact ﬁve-token greedy generation, batch up to 32. No general-
+language inference follows. In elastic.py the original group size 32 failed on the 2,352-element
+embedding. Group 16 divides every matrix. Quantize symmetrically with one FP16 scale per group for
+INT8 or packed INT4. FP16 and FP32 controls. Decode everything in FP32. results.txt ﬁrst block gives
+width, storage bits, correct, lost, gained, identical to original same-width predictions. Whole INT8 compact
+ties accuracy yet loses three previously correct cases.
+
+171 • Split loading. The 64-unit FFN preﬁx in both layers stays separate from another 64 units. split.py
+adds their contributions before the residual. All expanded modes perform the same FFN matrix multiply
+counts in scalar operations, with more calls for split. No learned expert router. bench.py selects width by
+weight capacity alone and refuses below 150,912 bytes. This limit excludes transient allocations and
+runtime state. Each trial loads from scratch. The separately loaded expansion can be discarded without
+changing the preﬁx. Second block gives mode, payload bytes, largest traced load peak, correct, lost,
+gained, changed vs same-width FP32, then median and p95 ms. The small and joined controls use FP16
+storage. Split modes use FP16 base and the indicated suﬃx precision. We measured tracemalloc
+increments over three loads per mode, excluding interpreter baseline and any untracked allocations. Full
+live array size remains 200,064 bytes. Warm single-prompt timing includes prompt processing and ﬁve
+generated tokens, 80 paired prompts per seed in randomized mode order, one BLAS thread. Shared
+CPU timing varies. These are exploratory observations.
+
+172 • Colab T4. gpu.csv transcribes synchronized 15-trial medians for one 8192-square random INT8
+matrix on GPU cast to FP16 by row blocks, multiplied by one ﬁxed vector. Extra peak PyTorch allocations
+exclude the 64 MiB source, allocator reserves and driver. Errors use the ﬁnal repeat vs full cast. Resident
+FP16 timing excludes conversion and was measured separately after the sweep. This synthetic probe
+measures neither language quality nor SSD speed, energy or extra physical VRAM.
+
+173 • Routing ceiling. Pair by seed, world, suite, person and time at FP32. Expanded rescues 11, spoils
+14. Even an oracle choosing either output gives 1,592/1,728. The other 136 failures need a diﬀerent
+intervention. Test an independent time-order veriﬁer on fresh worlds against a random expansion control
+with the same number of expanded calls, charging veriﬁcation time. Reject if it cannot improve accuracy
+at matched latency.
+
+Sources reviewed, no code imported https://sand.ai/blog/magi-2/ • Sand AI describes head-local expert
+routing and static head exchange across devices in a 480B video model with about 28B active. Single-
+device gains remain unknown. https://github.com/JustVugg/colibri • The project describes tiered expert
+placement across GPU, host RAM and disk. Our test separates a dense FFN suﬃx only. No NVMe
+latency or third-party throughput claims veriﬁed.
+
+                                                                                              170   /   1 of 1
