@@ -1,0 +1,127 @@
+<PARSED TEXT FOR PAGE: 1 / 2>
+
+MAHORAGA        /   STUDY 225        +         PRIVATE
+
+
+
+Choosing a reasoning strategy
+Rohit Kumar Gond      /   02 January 2027
+
+
+
+
+A group of reports can repeat the same error or make unrelated mistakes. We trained an 11-coefficient
+controller to estimate which pattern it sees. It combines a neural ranker with a specialist for independent
+errors, then updates their weights after each of three checks.
+
+
+
+
+Complete rules recovered out of 256
+Each bar shows correct rules, mistakes and deferrals. The two methods used identical check limits. The
+simulation supplied accurate reference answers for these panels.
+
+
+
+
+Independent / old
+                             41 correct    /       14 wrong   /   201 withheld
+
+
+Independent / new
+                             208 correct       /    1 wrong   /   47 withheld
+
+
+Shared / old
+                             21 correct    /       37 wrong   /   198 withheld
+
+
+Shared / new
+                             28 correct    /       64 wrong   /   164 withheld
+
+
+
+
+Did changing the weights help?
+
+We replayed exactly the same checks with fixed and changing strategy weights. With independent
+errors, updating recovered 219 rules instead of 184. Both methods made two mistakes. With
+synchronized errors, updating gained four correct rules and added seven mistakes.
+
+
+
+
+The router used 44 bytes of learned coefficients. This excludes the existing ranker and the arrays
+needed to track explanations. We did not measure an overall RAM saving.
+
+
+
+
+Evidence / confirm225.csv, ablation.csv and evidence.txt
+
+
+ELASTIC LANGUAGE MODELS       /   RESEARCH NOTE                                                    1/2
+
+<PARSED TEXT FOR PAGE: 2 / 2>
+
+MAHORAGA        /   STUDY 225      +    PRIVATE
+
+
+
+What reached the answers?
+Rohit Kumar Gond     /   02 January 2027
+
+
+
+
+Across three frozen checkpoints and two widths, each condition repeats 512 matched requests. The
+controller chooses which question to ask. The language model still has to generate the correct
+five-token sentence.
+
+
+
+Report errors                     Strategy              Correct           Wrong          Held
+
+Independent                       Old ranker            512               160            2,400
+
+                                  Specialist            2,632             200            240
+
+                                  Router                2,372             196            504
+
+One edit per copy                 Old ranker            2,036             148            888
+
+                                  Specialist            998               586            1,488
+
+                                  Router                2,058             150            864
+
+Synchronized                      Old ranker            444               228            2,400
+
+                                  Router                564               372            2,136
+
+
+
+
+The cost of caution
+
+Adding an explicit model for shared errors lowered wrong answers from 372 to 122 in the synchronized
+panel. Correct answers also fell from 564 to 94. The revised method withheld 2,856 of 3,072 requests.
+
+
+
+
+With one faulty verification response, the standard router accepted 87 wrong rules and no correct ones
+in 256 trials. The more cautious controller accepted four wrong rules and no correct ones. Neither
+solved the fault.
+
+
+
+
+Next test whether a separate observation can expose a shared error before it changes the strategy
+weights. Keep the same total cost and measure useful answers alongside mistakes.
+
+
+
+Evidence / paired.csv, findings.txt and README.md
+
+
+ELASTIC LANGUAGE MODELS     /   RESEARCH NOTE                                                    2/2
