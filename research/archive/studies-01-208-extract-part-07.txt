@@ -1,0 +1,1025 @@
+<PARSED TEXT FOR PAGE: 108 / 198>
+
+MAHORAGA        /   ADAPTIVE LANGUAGE MODEL            /   55                                      31 DECEMBER 2026
+
+
+
+
+Choosing memory from a prompt
+Mahoraga used the first 129 characters of a document to choose how much to trust its local
+memory. The rule improved next-character prediction on all 15 project reports when
+averaged over six seeds. It kept the existing blend on all 12 new passages.
+
+A decision made before the first prediction
+
+
+
+    How well did local counts predict the prompt?
+    Measure the last 128 characters in bits per character (BPC).
+
+
+
+
+  Below 2.90 BPC                                                 Otherwise or short prompt
+  80% counts / 20% neural                                        50% counts / 50% neural
+
+Figure 1. The controller uses no document label. The threshold draws on earlier work. It is fixed for this test. We
+measure the following 256 characters separately, with lower BPC indicating better predictions.
+
+How the choice affected each writing style
+ Text                                      224 fixed            224 routed            896 fixed           896 routed
+
+ Project reports                             2.4603                2.3887                2.4489                2.3850
+
+ Dialogue                                    3.3666                3.3666                3.3724                3.3724
+
+ Instructions                                2.8795                2.8795                2.8732                2.8732
+
+ Diary                                       2.9221                2.9221                2.9155                2.9155
+
+
+Table 1. The 224-channel model uses 509,568 parameters and the 896-channel model uses 1,025,664. Each
+column averages six frozen Study 54 models per passage. Four passages represent each nontechnical style.
+
+The report gains exceeded our 0.03 BPC target at both sizes. Setting memory to 80%
+everywhere would have improved reports further but increased loss by 0.063 to 0.077 BPC
+on the three other styles.
+
+These reports were outside training but share subject matter and vocabulary with it. No new neural weights were
+trained. A prompt from another domain may require a different rule.
+
+
+
+
+ROHIT KUMAR GOND       /   WORKING PAPER                                                                              01
+
+<PARSED TEXT FOR PAGE: 109 / 198>
+
+MAHORAGA        /   FAILURE ANALYSIS   /   55                                                31 DECEMBER 2026
+
+
+
+
+What if the subject changes?
+A technical opening can be misleading. We kept the decision made from a report and applied
+it to a dialogue, guide or diary. The fixed choice of memory weight became a liability. We
+tested two ways to recover when verified text arrives.
+
+Excess loss after a misleading technical opening
+
+
+                           224                                                                          +0.06059
+Locked choice
+                           896                                                                          +0.06595
+
+
+                           224                                                                          +0.00485
+Hard rollback
+                           896                                                                          +0.00460
+
+
+                           224                                                                          +0.00338
+Posterior mixture
+                           896                                                                          +0.00341
+
+
+Figure 2. Mean BPC change versus equal blending on 12 switched passages per seed. Lower is better. Only the
+routing decision crosses the boundary. The destination keeps its original character context.
+
+How the safeguard works
+Hard rollback drops the higher weight after it loses more than one bit. The second rule starts
+with equal trust in the two strategies and updates their weights after each observed character.
+It retains both explanations instead of making an irreversible choice.
+
+Over 256 observed characters this second rule costs at most one extra bit in total relative to
+the better of the two strategies. That is 0.00391 BPC. It requires verified feedback. A model
+cannot use its own generated text as confirmation.
+
+Cost during free generation
+ Width                        Selection alone                128 characters                  Median overhead
+
+ 224                                 0.60 ms                      141.66 ms                              2.42%
+
+ 896                                 0.59 ms                      238.29 ms                              1.85%
+
+
+The prompt-only rule exceeded 10% overhead in five of 36 warm pairs at each width. Timings include selection and
+sampling on a CPU. The two feedback safeguards were evaluated separately. Samples remain largely incoherent.
+
+
+
+
+ROHIT KUMAR GOND       /   WORKING PAPER                                                                       02
+
+<PARSED TEXT FOR PAGE: 110 / 198>
+
+MAHORAGA       /   MODEL COMPARISON         /   56                                                31 DECEMBER 2026
+
+
+
+
+How small is a small assistant?
+Mahoraga can predict the next character and change its active width. A local assistant also
+needs to follow an instruction. Even the smallest instruction model below has roughly 132
+times as many parameters as the full Mahoraga network.
+
+Published results for small instruction models
+ Instruct model                                 Size label              IFEval        GSM8K               Layer size
+
+ SmolLM2 [1]                                             135M                 29.9          1.4              271 MB
+
+ SmolLM2 [2]                                             360M                 41.0        7.43               726 MB
+
+ Qwen2.5 [2]                                             0.5B                 31.6        26.8               398 MB
+
+ Llama [3]                                                 1B                 53.5        26.8                1.3 GB
+
+ Qwen2.5 [3]                                             1.5B                 47.4        42.8               986 MB
+
+ SmolLM2 [3]                                             1.7B                 56.7        48.2                1.8 GB
+
+
+Hugging Face reports IFEval as the average of prompt and instruction measures and GSM8K as five-shot math
+performance. Higher scores are better. The scores come from model cards. Ollama layer sizes use different
+numerical formats and do not measure runtime RAM.
+
+Why Mahoraga has no score in that table
+The current character decoder has only 32 positions. A five-example math prompt cannot fit.
+On a smaller local check, each of six checkpoints at both widths missed all 24 requests. For
+example, “copy this word: sun” produced “t layer request” from the first compact checkpoint.
+
+The check asked for copying, arithmetic, opposites and first letters. A reply counted only when its first alphanumeric
+word matched the target. Explanations can fail this test. No external model ran locally.
+
+Sources and interpretation
+[1] HuggingFaceTB / SmolLM2-135M-Instruct            •    Evaluation tables
+[2] HuggingFaceTB / SmolLM2-360M-Instruct            •    Evaluation tables
+[3] HuggingFaceTB / SmolLM2-1.7B-Instruct        •       Evaluation tables
+The three links open the model cards. All Ollama tags and the architecture reference are listed in sources.md in the
+study archive. Published results have no direct numerical conversion to the local test.
+
+
+
+
+ROHIT KUMAR GOND      /   WORKING PAPER                                                                              01
+
+<PARSED TEXT FOR PAGE: 111 / 198>
+
+MAHORAGA       /   MATCHED LOCAL EXPERIMENT           /    56                                     31 DECEMBER 2026
+
+
+
+
+A fairer test at one million
+We trained 12 additional models from scratch. Each saw the same sequence of 103,680
+training targets as its paired Mahoraga checkpoint. We measured prediction loss on the same
+15 technical reports and 12 other passages.
+
+Neural prediction without a memory module
+ Local model                                              Parameters            Reports               Other writing
+
+ Mahoraga compact                                               509,568          3.0420                      3.3072
+
+ Mahoraga expanded                                         1,025,664             2.9969                      3.2837
+
+ Fixed width, two layers                                        853,632          2.9515                      3.2628
+
+ Fixed width, five layers                                  1,011,456             3.1093                      3.3256
+
+
+Mean bits per character across six seeds. Lower is better. The two-layer control matches average training matrix
+work. The five-layer control approximates the parameter count and uses different compute. Neither is a downloaded
+third-party model.
+
+What the same memory module adds
+
+Compact                                                                                                         0.653
+
+Expanded                                                                                                        0.612
+
+Fixed two-layer                                                                                                 0.571
+
+Fixed five-layer                                                                                                0.718
+
+
+Gold bars show the reduction in report loss after adding the same count module and routing policy. All four
+configurations benefited. With memory, their mean report losses fell within 0.011 bits per character of one another.
+
+The fixed two-layer model beat the expanded elastic model on both text groups without
+memory. The main reason to keep the elastic version is the ability to switch sizes. The local
+evidence does not show a prediction-quality advantage over a well-matched fixed model.
+
+Next test • Provide an explicit answer format and train on short instructions. Hold out commands and words
+separately. Repeat the 24 checks and test unfamiliar phrasing before attempting a standard assistant benchmark.
+
+
+
+
+ROHIT KUMAR GOND      /   WORKING PAPER                                                                                02
+
+<PARSED TEXT FOR PAGE: 112 / 198>
+
+MAHORAGA      /   OFFLINE SUPPORT     /    57                                                   31 DECEMBER 2026
+
+
+
+
+When should a router step aside?
+A support assistant must distinguish “refund pending” from “give me a refund.” We tested
+whether a removable classifier could make that distinction using the frozen character model
+from Study 56.
+
+What changed after adding a review rule
+Action requests sent to review
+Before                                                                                                   41 / 60
+After                                                                                                    58 / 60
+
+Ordinary issues correctly routed
+Before                                                                                                  69 / 120
+After                                                                                                   57 / 120
+
+Compact model plus character features. Six checkpoints saw the same 10 action requests and 20 ordinary issues.
+These are repeated decisions on synthetic examples. The rule catches selected verbs and conjunctions.
+
+Fresh examples with the review rule enabled
+ Method                                   Issues routed     Actions held         Mixed held           Other held
+
+ Characters alone                                12 / 20           10 / 10             9 / 10             8 / 10
+
+ Compact + characters                           57 / 120           58 / 60            51 / 60            49 / 60
+
+ Expanded + characters                          49 / 120           59 / 60            53 / 60            49 / 60
+
+
+The simplest classifier routed 60% of ordinary issues correctly. Compact Mahoraga reached 47.5%
+and expanded reached 40.8%. None chose a wrong category on ordinary issues. They sent the rest
+to review.
+
+Deployment decision
+Keep the system offline and advisory. Two compact checkpoints routed “give me a refund” to
+billing. No component can authorize a refund or change an account. A human must review any
+proposed action.
+
+
+
+
+ROHIT KUMAR GOND     /   WORKING PAPER                                                                           01
+
+<PARSED TEXT FOR PAGE: 113 / 198>
+
+MAHORAGA       /   METHODS AND LIMITS      /   57                                                31 DECEMBER 2026
+
+
+
+
+What the model actually learned
+We trained a four-way classifier on 40 short messages about account access, billing,
+livestreams and events. A fifth outcome, review, is triggered by low scores or an explicit rule.
+Removing the classifier restores the original inference path.
+
+First test • 90 synthetic messages
+ Correct routes, mean of six runs                    Familiar / 20         Typos / 20            Paraphrases / 20
+
+ Character fragments alone                                  10.00                 3.00                         0.00
+
+ Random compact + fragments                                   7.67                6.67                         0.00
+
+ Trained compact + fragments                                  7.83                4.67                         0.33
+
+ Trained expanded + fragments                                 8.00                3.33                         0.00
+
+
+The table covers the 60 ordinary messages. The remaining 30 tested refusal. The character baseline is
+deterministic. The trained compact hybrid routed only 2 of 120 paraphrase trials correctly. A random encoder also
+handled some typos, so surface similarity can explain part of the apparent skill.
+
+How to interpret the comparison
+We averaged final hidden states, centered them on training examples and combined them with
+normalized counts of two- to four-character fragments. Each ridge classifier had its own threshold
+set by 12 review examples. Different refusal rates affect accuracy. A fairer next comparison should
+match review rates.
+
+After inspecting errors, we added the review rule and wrote 50 fresh examples. The same researcher
+designed both sets and the rule. All inputs fit 32 printable ASCII characters. Longer or unsupported
+inputs go to review. There were no customer records or production tests.
+
+Cost and next experiment
+Median warm latency for one repeated message was 0.038 ms for fragments, 0.889 ms for compact
+and 1.599 ms for expanded on this host. These timings exclude loading. Device energy, mobile
+memory and sustained throughput remain unknown.
+
+Next question • With identical review rates, can direct training on paired paraphrases beat character fragments on
+independently written messages without increasing missed action requests? Keep the original model frozen as a
+rollback reference.
+
+
+
+
+ROHIT KUMAR GOND      /   WORKING PAPER                                                                              02
+
+<PARSED TEXT FOR PAGE: 114 / 198>
+
+MAHORAGA         /   ADAPTIVE TRAINING      /   58                                              31 DECEMBER 2026
+
+
+
+
+The cost of learning support
+All six compact checkpoints classified more requests after seeing a wider range of wording.
+The same training weakened their ability to predict ordinary text. We tested how much of the
+update we could keep.
+
+Correct classifications out of 40 before review
+Repeat original examples                                                                                       16.5
+
+Add English and Hinglish                                                                                            26
+
+Character baseline with extras                                                                                      39
+
+The 40 new issues use familiar terms in fresh combinations. A classifier that counts short character fragments won
+easily. These examples cannot establish broad semantic understanding.
+
+Can a smaller update protect the original model?
+ Update kept                   Compact / 40          Expanded / 40          Compact BPC            Expanded BPC
+
+ Original core                           —                       —                   3.179                   3.142
+
+ 25%                                  17.33                   15.83                  3.262                   3.221
+
+ 50%                                  23.33                   22.33                  3.552                   3.503
+
+ 100%                                 26.00                   25.17                  4.750                   4.752
+
+
+Bits per character (BPC) measures text prediction loss. Lower is better. Each partial update moves the original
+weights toward the enriched model while keeping the trained classification head. The original core had no routing
+head.
+
+Keeping half the update removed about 76% of the compact model’s added prediction loss. It
+cost 2.67 correct answers out of 40 compared with the full update. Both widths still lost
+quality.
+
+Decision
+Keep the original checkpoint. Test small, detachable updates next. The half update is an exploratory
+result selected after inspecting the regression.
+
+
+
+
+ROHIT KUMAR GOND        /   WORKING PAPER                                                                            01
+
+<PARSED TEXT FOR PAGE: 115 / 198>
+
+MAHORAGA      /   OFFLINE EVALUATION      /    58                                            31 DECEMBER 2026
+
+
+
+
+The same review budget
+Each method sorted the same queue of 70 messages and sent 42 to review. The remaining 28
+received a category suggestion. Any action request, mixed issue or unrelated message
+reaching this stage counts as an error.
+
+ Method                             Correct / 28       Actions missed / 10            Other review misses / 20
+
+ Compact, repeated                            10.17                    2.50                                8.17
+
+ Compact, enriched                            14.50                    2.00                                8.17
+
+ Compact, half update                         13.50                    1.67                                7.67
+
+ Expanded, enriched                           13.00                    2.83                                7.83
+
+ Characters, enriched                         17.00                    3.00                                8.00
+
+
+Values are means over six checkpoints or one deterministic character baseline. Other review misses combine
+mixed and unrelated messages. Wrong categories on ordinary issues explain the remaining errors. The prototype
+has no permission or code to execute actions.
+
+Why 39 correct classifications became 17 useful suggestions
+The character classifier knew how to label many ordinary messages. It also ranked 11
+messages requiring review among its top 28. Choosing when to defer is a separate problem
+from choosing a topic.
+
+Experimental design
+Each run used 80 equal-shaped updates, alternating compact and expanded widths. The control
+repeated 40 examples. The enriched run added 40 English and Romanized Hindi examples instead.
+Both changed the shared model weights. The original language output matrix was restored to measure
+loss on 27 documents.
+
+The same author wrote the training and test examples. Twenty English and twenty Hinglish requests are new. The
+30 review cases came from Study 57. Review rules precede ranking. The queue test requires batch access and
+does not establish an online confidence threshold.
+
+Next falsifiable question
+Can a detachable specialist keep at least 14.5 correct suggestions per 28 while missing fewer than two
+action requests per ten and leaving both original text losses unchanged when disabled?
+
+
+
+
+ROHIT KUMAR GOND      /   WORKING PAPER                                                                          02
+
+<PARSED TEXT FOR PAGE: 116 / 198>
+
+MAHORAGA       /    DETACHABLE SPECIALISTS        /   59                                        31 DECEMBER 2026
+
+
+
+
+Can a skill leave cleanly?
+Yes, in this offline test. All six checkpoints recovered identical predictions at both widths.
+The specialist still made too many routing errors to operate without a reviewer.
+
+One base model, two paths
+
+  Base model                               Support mode                             After removal
+  Original arrays                          3 replacement arrays                     Original arrays
+
+
+
+A temporary view replaces the character embedding, the second attention output matrix and the
+language output with a four-category head. The original weights stay in memory. Dropping the view
+releases all three specialist arrays.
+
+Each of 12 before-and-after checks compared 95 output probabilities at every one of 10,044 positions across 27
+documents. All bytes matched. The loader rejected six wrong checkpoint pairings. This verifies rollback for the
+tested path. It does not prove secure erasure.
+
+Why a 225 kB file briefly needed 8 MB
+Copy and concatenate                                                                                       8.22 MB
+
+Read arrays directly                                                                                       0.53 MB
+
+The compatibility check made two temporary copies of the base weights. Reading the arrays in
+sequence reduced peak traced allocation during attachment by 93.5%. Every recorded routing score
+and rank stayed identical.
+
+Python tracemalloc, checkpoint 5600, four warm trials per width. The resident model is excluded. The skill uses
+223,488 tensor bytes and 224,732 bytes on disk. With one prediction the revised peak was 0.714 MB compact and
+0.950 MB expanded. These figures exclude untracked native memory and cannot predict phone battery life.
+
+
+
+
+ROHIT KUMAR GOND       /   WORKING PAPER                                                                          01
+
+<PARSED TEXT FOR PAGE: 117 / 198>
+
+MAHORAGA      /    FAILURE ANALYSIS     /   59                                                 31 DECEMBER 2026
+
+
+
+
+When different words slip through
+Study 58 set a target of 14.5 correct suggestions per 28, fewer than two missed action
+requests per ten and exact language recovery. The compact specialist met only the recovery
+requirement on the original queue.
+
+Correct suggestions at the same review budget
+ Model                                  Old queue / 28        New queue / 28            New actions missed / 10
+
+ Compact direct                                  14.50                   12.83                                3.50
+
+ Compact specialist                              11.67                   13.00                                3.83
+
+ Expanded direct                                 13.00                   14.17                                3.33
+
+ Expanded specialist                             11.83                   12.83                                4.00
+
+ Character fragments                             17.00                   18.00                                3.00
+
+
+Original Study 57 review rule. Each queue has 40 support issues, 10 action requests, 10 mixed messages and 10
+unrelated messages. Exactly 42 of 70 messages go to review. Neural results average six checkpoints. The
+deterministic character baseline ran once.
+
+The rule appeared perfect until the wording changed
+An exploratory rule included verbs from the test examples. It caught all ten action requests in
+the new queue. We kept the other 60 messages and replaced the ten requests with alternate
+phrasing, including “return my money” and “stream rok de”.
+
+At each width, 30 of 60 repeated action trials escaped review. They received a topic label.
+The prototype cannot execute a payment, send a code or change an account.
+
+What to test next
+Train a separate decision for whether a message requires human review. Reserve entire verb families
+for evaluation. Compare against character fragments at the same coverage, and keep account
+operations disabled.
+
+All examples are synthetic and limited to 32 printable ASCII characters. English and Romanized Hindi share terms
+with training data. Both neural arms used the same 80 batches and alternating widths. Optimizer work differed. No
+production performance or on-device efficiency claim follows.
+
+
+
+
+ROHIT KUMAR GOND       /   WORKING PAPER                                                                            02
+
+<PARSED TEXT FOR PAGE: 118 / 198>
+
+MAHORAGA         /   OFFLINE VERIFICATION     /   60                                           31 DECEMBER 2026
+
+
+
+
+When the queue changes
+A small classifier learned to flag requests for human review. Its strongest result disappeared
+when action requests became more common. A fixed quota forced the router to suggest
+topics even when too few messages qualified.
+
+What filled the 28 suggestion slots?
+Standard queue
+
+ 24                                                                                                  4
+
+Action-heavy queue
+
+ 14.15                                                        5.1               8.75
+
+Black represents ordinary requests, sand represents mixed or unrelated messages, and gold represents action
+requests. A suggestion is a topic label only. The software cannot perform an account operation.
+
+A minimum score helps, with a cost
+ Policy in action-heavy queues                         Ordinary     Mixed or other        Actions           Total
+
+ Fill 28 slots                                            14.15               5.10            8.75          28.00
+
+ Require a positive score                                 13.20               4.00            5.00          22.20
+
+ Strict training cutoff                                    1.15               0.00            0.00            1.15
+
+
+Only 20 of 70 messages in each action-heavy queue qualified for a suggestion. Filling 28
+slots guaranteed at least eight errors. Requiring a positive score reduced action misses by
+43%, but five still slipped through on average.
+
+Means over 20 deterministic subsamples of ordinary requests. The same 30 actions and 20 mixed or unrelated
+messages recur. The action pool also changed, so the experiment cannot isolate prevalence alone. The strict cutoff
+used the highest leave-one-out score among 90 training review examples.
+
+Decision
+Keep review mandatory for account actions. Treat the number of suggestions as a ceiling. A strict
+cutoff caught every tested action but passed only two of 40 ordinary messages in the standard queue.
+
+
+
+
+ROHIT KUMAR GOND          /   WORKING PAPER                                                                      01
+
+<PARSED TEXT FOR PAGE: 119 / 198>
+
+MAHORAGA       /   CONTROLLED COMPARISON          /   60                                        31 DECEMBER 2026
+
+
+
+
+Which signal predicts review?
+We kept the Study 59 specialist responsible for selecting a topic. A second model learned
+which messages could receive a suggestion. Every method applied the same keyword
+exclusions before ranking the queue.
+
+Standard queue • 40 ordinary issues and 30 review cases
+ Ranking signal                               Correct / 28        Ordinary held / 40          Actions missed / 10
+
+ Compact topic confidence                             17.33                     20.50                         3.83
+
+ Compact neural verifier                              14.50                     22.00                         2.33
+
+ Compact combined                                     17.67                     19.50                         1.17
+
+ Compact + character verifier                         18.83                     16.00                         0.00
+
+ Expanded topic confidence                            17.00                     19.50                         2.83
+
+ Expanded + character verifier                        18.00                     16.00                         0.00
+
+
+Six checkpoints saw the same cases. Correct means an ordinary issue received the right category. The character
+verifier ranks messages independently of the checkpoint. Its 4,096 float weights occupy 16 KiB. This excludes the
+specialist and runtime.
+
+Why zero misses did not establish safety
+The character verifier caught all ten new actions and ten alternate actions in a second queue.
+It missed one of ten previously difficult actions in a third queue. Each queue reused the same
+60 remaining messages. Two mixed and two unrelated requests escaped review in the
+standard queue.
+
+For example, “stream stopped payment failed” contains two support topics. The verifier
+accepted it. A separate check for multiple intents could catch this class of error.
+
+Design and next test
+Ridge classifiers trained on 80 ordinary and 90 review examples. Features were hashed character fragments,
+frozen Mahoraga states or both. Synthetic English and Romanized Hindi inputs fit 32 ASCII characters. No
+customer records, execution privileges or device deployment were involved.
+
+Next, hold the action pool fixed and vary prevalence. Can a separately calibrated multi-intent verifier
+pass at least half the ordinary messages while admitting no actions in a fresh evaluation?
+
+
+
+
+ROHIT KUMAR GOND      /    WORKING PAPER                                                                            02
+
+<PARSED TEXT FOR PAGE: 120 / 198>
+
+MAHORAGA       /   OFFLINE VERIFICATION      /    61                                             31 DECEMBER 2026
+
+
+
+
+Two requests in one message
+A single topic label can hide half a support request. We tested a small verifier that splits each
+message at word boundaries and checks whether the two sides point to different topics.
+
+
+    login stuck                                         refund late
+    ACCOUNT ACCESS                                      BILLING
+
+    Separate topics lower the score for automatic routing.
+
+
+
+What passed without review?
+ Screening method                                Ordinary / 40      Action / 20        Mixed / 20         Other / 10
+
+ Calibrated review score                                   22                 3                  6                4
+
+ Add split check                                           20                 3                  2                3
+
+ Add action detector                                       19                 1                  2                3
+
+
+Only ordinary messages should pass. Each count covers distinct synthetic inputs. All policies share the earlier
+keyword rules. Thresholds used a separate 40-message calibration set. The action detector was added after
+inspecting the first results.
+
+The split check missed two mixed requests. Both used Romanized Hindi. One read “otp nahi
+mila bill galat”, meaning the code never arrived and the bill was wrong. A diagnostic that
+forced the same 20 ordinary passes still showed a reduction from five mixed misses to two.
+
+Downstream quality still matters
+Of the 20 ordinary messages that passed the split check, the compact specialist assigned the correct
+topic to 15.83 on average. The expanded model averaged 15.00. These figures cover six checkpoints
+and provide no reason to expand for this task.
+
+The matched-coverage diagnostic used evaluation labels. Its cutoffs cannot be used as deployment thresholds. The
+primary table uses fixed calibration values.
+
+
+
+
+ROHIT KUMAR GOND       /   WORKING PAPER                                                                           01
+
+<PARSED TEXT FOR PAGE: 121 / 198>
+
+MAHORAGA       /   QUEUE STRESS TEST       /   61                                                31 DECEMBER 2026
+
+
+
+
+A decision for each message
+We kept the same 20 actions, 20 mixed requests and ten unrelated messages. We varied the
+ordinary messages and compared a 40% suggestion quota with a fixed per-message decision.
+
+ Ordinary cases               Quota • actions missed           Quota • mixed missed           Split • actions / mixed
+
+ 40                                                 3.00                         6.00                           3/2
+
+ 25                                                 3.10                         7.13                           3/2
+
+ 10                                                 3.90                         8.53                           3/2
+
+
+Means over 30 nested samples per row. All 40 ordinary cases recur in the first row. With no quota, unrelated
+messages cannot change the decision for a fixed input. That stability follows from the design. It does not ensure
+accuracy.
+
+Can a separate detector recognize action requests?
+We trained a second classifier on 80 ordinary examples and 60 actions. It sees both the
+original text and a version with selected topic words replaced. This gives wording such as
+“please” or “my” a chance to influence the decision independently of the topic.
+
+ Fresh follow-up                                                 Split only                Split and action check
+
+ Ordinary messages passed                                           14 / 20                                  14 / 20
+
+ Action requests missed                                               2 / 20                                  1 / 20
+
+
+The remaining miss was “tournament me daal dena”, a request to enter a tournament. The
+earlier test also missed “log me out everywhere”. Both would receive a category suggestion.
+This program cannot carry out either operation.
+
+Next test
+Can a model trained on paired statements and requests separate an account problem from a command
+on unseen verbs, while keeping at least half of ordinary messages eligible?
+
+Synthetic English and Hinglish only. The same author designed examples and checks. No real account access,
+device measurements or independent user validation. The core model weights remain unchanged.
+
+
+
+
+ROHIT KUMAR GOND      /   WORKING PAPER                                                                             02
+
+<PARSED TEXT FOR PAGE: 122 / 198>
+
+MAHORAGA       /   NATIVE LANGUAGE MODEL          /   62                                            01 JANUARY 2027
+
+
+
+
+The cost of learning two labels
+Can the elastic model tell a problem report from a request using its own next character? We
+trained it to emit R or A. Keeping a frozen copy as a teacher preserved much more of its text
+prediction ability, but a punctuation test exposed a failure.
+
+Mean text loss in bits per character • lower is better
+Original compact                                                                                                 3.179
+
+Direct training                                                                                                10.080
+
+With teacher                                                                                                     3.369
+
+Both training arms used the same six starting models, batches and 100 updates. Each update alternated between
+compact and expanded execution. The teacher supplied next-character probabilities on the prompt before the
+delimiter.
+
+Performance on 32 held-out pairs
+ Model and training                                   Correct / 384           Both right / 192             Text loss
+
+ Compact direct                                                281                           92               10.080
+
+ Compact with teacher                                          280                           93                3.369
+
+ Expanded direct                                               280                           92               10.066
+
+ Expanded with teacher                                         279                           92                3.364
+
+
+At each width the teacher cost one correct answer across 384 trials. It reduced the added loss
+by about 97% relative to direct training. Both widths still performed worse on text than their
+original checkpoints, at 3.179 and 3.142 bits per character.
+
+Six runs repeat 64 synthetic English and Hinglish messages. The original model emitted neither label on these
+prompts. A simple character-fragment classifier got 54 of 64 correct (84.4%), ahead of both trained widths. All text
+losses use 27 previously used documents. The 97% figure concerns excess loss, not knowledge retained.
+
+
+
+
+ROHIT KUMAR GOND      /   WORKING PAPER                                                                                01
+
+<PARSED TEXT FOR PAGE: 123 / 198>
+
+MAHORAGA       /   FAILURE ANALYSIS      /   62                                                      01 JANUARY 2027
+
+
+
+
+The marker moved the error
+The first experiment used a question mark to signal classification. That ordinary punctuation
+became a learned switch. We repeated the teacher run with an at sign, changing only the
+delimiter in the training and task prompts.
+
+Unrelated questions that triggered an A or R
+Original                                                                                                         0 / 72
+
+Teacher with ?                                                                                                  72 / 72
+
+Teacher with @                                                                                                   4 / 72
+
+Each width produced these same totals. Twelve questions were repeated across six seeds. All four remaining
+intrusions came from one seed at each width. A different test with periods yielded 5 of 72 compact and 12 of 72
+expanded intrusions after the switch.
+
+ At-sign run                                        Correct / 384             Both right / 192             Text loss
+
+ Compact                                                       300                          109                 3.240
+
+ Expanded                                                      296                          106                 3.211
+
+
+The new marker improved average label accuracy and text loss on this reused evaluation. Yet
+every simulated email prefix ending in @ triggered a label at each width (36/36). The
+original models did so zero times. The collision moved to a different kind of text.
+
+The meaning of a request is still fragile
+We held the command fixed and changed its framing. For “I cannot …” versus “Can you …”, the
+model classified both sides correctly in only 4 of 72 compact and 3 of 72 expanded trials. Surface
+wording still dominates this test.
+
+This follow-up was exploratory. The at sign is a printable character, not a reserved token. No external assistant,
+device energy or production traffic was tested. The experiment cannot authorize any action.
+
+Next experiment
+Can a separate task-mode input remove the punctuation collision at both widths while retaining at
+least 75% label accuracy and keeping text loss within 0.10 bits per character of baseline?
+
+
+
+
+ROHIT KUMAR GOND      /   WORKING PAPER                                                                              02
+
+<PARSED TEXT FOR PAGE: 124 / 198>
+
+MAHORAGA       /   TASK CONTROL      /   63                                                        01 JANUARY 2027
+
+
+
+
+When a token is not enough
+Study 62 used an at sign to request a label. Email prefixes then triggered labels. We trained a
+separate input token that text cannot supply. When it started with the same embedding as the
+at sign, every email probe still triggered a label.
+
+How often did an email prefix elicit a task label?
+Printable at sign                                                                                          36 / 36
+
+Private token, same start                                                                                  36 / 36
+
+Private token, 4× start                                                                                    13 / 17
+
+Separate language path                                                                                        0 / 0
+
+Black is compact and gold is expanded. Each count is out of 36 trials, six simulated prefixes across six checkpoints.
+The 4× condition scales the initial input vector only. Its partial improvement is exploratory.
+
+Accuracy and ordinary text prediction
+ Configuration                                       Compact            Expanded            Loss C           Loss E
+
+ Original language model                                     —                   —            3.179           3.142
+
+ Private token, same start                              78.1%               77.1%             3.240           3.211
+
+ Private token, 4× start                                76.3%               76.0%             3.230           3.195
+
+ Separate paths                                         78.1%               77.1%             3.179           3.142
+
+
+The separate language path uses the original weights. Preserving its predictions follows from that
+choice. The shared model alone still confused normal punctuation with task input.
+
+Accuracy uses 64 synthetic English and Hinglish messages repeated across six seeds per width. Text loss is bits
+per character on 27 reused documents. Lower is better. All training arms used 100 alternating-width updates and
+the same prefix teacher objective.
+
+
+
+
+ROHIT KUMAR GOND      /    WORKING PAPER                                                                            01
+
+<PARSED TEXT FOR PAGE: 125 / 198>
+
+MAHORAGA          /   OFFLINE RUNTIME    /   63                                                       01 JANUARY 2027
+
+
+
+
+The cost of separation
+The caller selects a mode. Plain text goes directly to the original checkpoint. Intent mode
+reconstructs only the requested width and appends input ID 95. The output vocabulary
+remains 95 printable characters.
+
+  Caller                                Language                                     Intent
+  Explicit mode                         Original weights                             Base + updates
+
+
+
+Storage, allocation and latency
+ Measurement                                                                       Compact                  Expanded
+
+ Mean update file, shared across widths                                            0.855 MB                  0.855 MB
+
+ Extra active weight arrays                                                        2.039 MB                  4.103 MB
+
+ Load and classify, median                                                         42.26 ms                   46.80 ms
+
+ Preloaded classification, median                                                    2.49 ms                   3.51 ms
+
+
+One traced host run on 32 short prompts with seed 5600. A second log shows timing variability. The original model
+remains resident. Array sizes exclude workspace and allocator overhead. These figures do not establish mobile
+latency, energy or cold-storage performance.
+
+Storing weight differences as signed eight-bit integers changed zero of 768 top-label
+decisions. That comparison covers repeated trials on the main test. It does not imply identical
+probabilities. All 12 rollback checks preserved base weights and sample predictions.
+
+Remaining failure
+For “I cannot …” versus “Can you …”, the uncompressed task path got both members right in 4 of 72
+compact trials and 3 of 72 expanded trials. Selecting a mode solves a routing problem. It leaves the
+meaning of a request unresolved.
+
+Next test • At the same update count, replace half the training pairs with matched contrast examples. Hold out
+entire verb families. Require at least 36 of 72 correct pairs at both widths, at least 75% on the original task and
+unchanged language predictions.
+
+
+
+
+ROHIT KUMAR GOND         /   WORKING PAPER                                                                            02
+
+<PARSED TEXT FOR PAGE: 126 / 198>
+
+MAHORAGA      /   PAIRED TRAINING     /   64                                                      01 JANUARY 2027
+
+
+
+
+Same verb, different intent
+Mahoraga learned to distinguish “I cannot” from “Can you” across new verbs. Changing the
+sentence structure exposed a much narrower skill. We kept the original model and stored
+each candidate separately.
+
+Both messages classified correctly • compact model
+Study 63                                                                                                    4 / 72
+
+Replace 10 pairs                                                                                           66 / 72
+
+Replace 20 pairs                                                                                           71 / 72
+
+Equal blend                                                                                                46 / 72
+
+The original challenge uses 12 command phrases repeated across six seeds. A point requires both the problem
+report and the request to be correct. The target was 36 of 72 at each width.
+
+The original classification task still matters
+ Training condition                             Compact             Expanded            Pairs C          Pairs E
+
+ Study 63 control                                   78.1%               77.1%                 4                  3
+
+ 10 of 40 replaced                                  74.0%               75.5%                66                  69
+
+ 20 of 40 replaced                                  74.5%               74.7%                71                  70
+
+ Equal blend, exploratory                           77.3%               77.1%                46                  41
+
+
+The 20-pair run missed the 75% accuracy threshold by two compact answers and one expanded
+answer out of 384. Averaging it with the earlier specialist cleared both targets on the reused tests.
+Choosing this blend after seeing results makes a fresh evaluation necessary.
+
+Each primary arm used identical starting checkpoints, 100 updates, 40 training pairs and alternating widths.
+Training content changed, including the amount of Hinglish. The blend reuses two trained branches and requires
+more total training work from scratch. The table reports the repacked eight-bit update.
+
+
+
+
+ROHIT KUMAR GOND      /   WORKING PAPER                                                                           01
+
+<PARSED TEXT FOR PAGE: 127 / 198>
+
+MAHORAGA       /   FAILURE ANALYSIS        /   64                                                      01 JANUARY 2027
+
+
+
+
+Does the wording transfer?
+We kept 12 command phrases fixed and changed the words around them. The action verbs
+did not appear as exact words in task training. The same 20-pair specialist produced the
+results below.
+
+ Report and request frames                                                  Compact / 72                Expanded / 72
+
+ I cannot … / Can you …                                                                  72                           72
+
+ I am unable to … / Could you …                                                          63                           63
+
+ I can’t … / Please …                                                                    55                           54
+
+ I fail to … / Would you …                                                               48                           47
+
+ Unable to … / Please …                                                                   7                                4
+
+ You failed to … / I ask you to …                                                         2                                1
+
+
+The last two rows are exploratory. Pronouns, phrasing and length change together. The results do not establish
+which cue caused the failures. A deterministic character classifier also got all 12 familiar-frame pairs right, but only
+one of 12 with “I am unable to” and “Could you”.
+
+The blend has a narrower margin
+On the new verbs, the repacked blend got 52 compact and 37 expanded pairs right with the
+practiced frame. Changing to “I am unable to” and “Could you” dropped those counts to 30
+and 22. Both missed the 36-pair threshold.
+
+Language preservation and compression
+The isolated language path reproduced every tested probability at 10,044 positions in each of 12
+checks. That follows from using unchanged base weights. Quantizing the two new training arms
+changed three individual decisions across 4,416 comparisons.
+
+Only the compact and expanded research builds were tested. All messages are synthetic and limited to 31 printable
+characters. The labels cannot authorize actions. No model was promoted or deployed.
+
+Next test
+Balance pronouns across both labels. Can each width classify at least half the pairs in every unseen
+sentence pattern while keeping 75% accuracy on the original task?
+
+
+
+
+ROHIT KUMAR GOND       /   WORKING PAPER                                                                                   02
