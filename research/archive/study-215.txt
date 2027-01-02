@@ -1,0 +1,105 @@
+<PARSED TEXT FOR PAGE: 1 / 2>
+
+MAHORAGA        /   STUDY 215      +    PRIVATE
+
+
+
+Two pixels between lines
+Rohit Kumar Gond     /   02 January 2027
+
+
+
+
+PxPipe renders text into images for a vision-capable reader. A Spleen character cell is five pixels wide
+and eight pixels high. Adding two blank rows raises the line pitch to ten pixels. Each line takes 25%
+more height. A fixed page holds roughly 20% fewer lines.
+
+
+
+
+No added spacing                                         Two added rows
+
+
+
+
+Local OCR / exact five-word lines out of 144
+
+Gap                                0 px           1 px          2 px          3 px          4 px
+
+Original size                      0              1             3             9             11
+
+4x enlargement                     30             41            42            42            43
+
+
+
+
+The same six synthetic sheets per content type were used at every spacing. We counted exact strings
+anywhere on the page, ignoring row order. The 4x condition uses nearest-neighbor enlargement before
+Tesseract. It does not represent an API token-saving configuration.
+
+
+
+
+Source   /   teamchong/pxpipe and the Spleen 5x8 bitmap font by Frederic Cambus.
+
+
+
+
+ELASTIC LANGUAGE MODELS     /   RESEARCH NOTE                                                      1/2
+
+<PARSED TEXT FOR PAGE: 2 / 2>
+
+MAHORAGA         /   STUDY 215        +    PRIVATE
+
+
+
+Choose the reader first
+Rohit Kumar Gond       /   02 January 2027
+
+
+
+
+What the project reported
+The PxPipe project reports 9 of 15 exact dense hexadecimal associations with no added spacing and 15
+of 15 with two extra rows on claude-opus-5-6. This small remote benchmark uses a different reader,
+page geometry and scoring task. We did not run the remote service.
+
+
+
+
+What we measured offline
+
+At original size Tesseract recovered 0 of 144 exact hexadecimal lines at zero spacing and 0 with two
+extra rows. At 4x those counts were 2 and 3. A separate reader given the exact font and grid recovered
+all 288 lines at both spacings before any resizing.
+
+
+
+After resizing to 75% and restoring the original dimensions, that same grid reader recovered zero exact
+lines at every spacing tested. Knowing the geometry helped only when the pixels were preserved. This
+is a failure of this specific decoder.
+
+
+
+
+File size and model input are different budgets
+Across twelve sheets, plain text took 6,039 bytes and zlib-compressed text took 2,755 bytes. The
+one-bit PNGs used 23,902 bytes without extra spacing and 23,917 with two extra rows. File size cannot
+establish billed tokens or inference memory.
+
+
+
+
+Mahoraga currently takes text tokens. Preserve canonical text for code, IDs and evidence. Test visual
+rendering only with a compatible reader and exact-answer checks. If the reader cannot verify a value,
+retrieve the original text.
+
+
+
+
+Evidence / raw.csv, grid.csv, Spleen license and project references in the archive
+
+
+
+
+ELASTIC LANGUAGE MODELS        /   RESEARCH NOTE                                                2/2
