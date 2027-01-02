@@ -1,0 +1,1002 @@
+<PARSED TEXT FOR PAGE: 90 / 198>
+
+MAHORAGA       /   SOURCE TRACKING        /   STUDY 46                                            31 DECEMBER 2026
+
+
+
+
+When summaries hide the source
+Can Mahoraga tell whether two reports share a source when the author names disappear? In a
+controlled simulation, requiring a single matching description raised precision from 49.0% to
+96.8%. The rule also missed more than half the genuine links.
+
+How a short report can merge two independent accounts
+
+
+
+
+   ACCOUNT A                                                     ACCOUNT B
+
+   Red van at the east gate                                      Red van at the east gate
+   Fog at dawn                                                   Rain at noon
+
+
+
+
+                             SHORT REPORT
+
+                             Red van at the east gate
+
+Figure 1. Both accounts fit the short report. It gives no clue about which weather observation the writer saw. Linking
+it to both accounts would place them in the same group.
+
+Two ways to group reports
+The overlap rule links two reports when every detail in the shorter one appears in the longer
+one. It then combines all connected reports. In Figure 1, that puts both weather observations
+in one group.
+
+The stricter rule checks how many distinct six-detail descriptions fit a report. If exactly one
+fits, it assigns the report to that group. If several fit or none does, it leaves the report
+unresolved.
+
+Experiment design
+Each event had four simulated sources. One produced 20 reports. The other three produced
+three each and made the opposite claim. The algorithm saw texts grouped by event, with
+source labels hidden. We tested 40 events under five conditions, yielding 5,800 short reports.
+
+The conditions reuse the same event seeds. Wording and details came from a fixed vocabulary. The experiment
+measures shared origin, not which claim was true.
+
+
+
+
+ROHIT KUMAR GOND      /   WORKING PAPER                                                                              01
+
+<PARSED TEXT FOR PAGE: 91 / 198>
+
+MAHORAGA       /   RESULTS     /   STUDY 46                                                      31 DECEMBER 2026
+
+
+
+
+The cost of fewer false links
+When independent sources shared four details and copies omitted two, the stricter rule left
+338 of 1,160 reports unresolved. The links it kept were usually correct.
+
+
+
+                    Overlap                                                                                      49%
+Precision
+                    Stricter                                                                                   96.8%
+
+
+
+                    Overlap                                                                                     100%
+Recall
+                    Stricter                                                                                   45.7%
+
+
+Figure 2. Precision measures how many predicted links were correct. Recall measures how many genuine links the
+rule found. The stricter rule kept 3,635 correct links, made 121 false links and missed 4,325 genuine links.
+
+Results for the stricter rule across all five conditions
+ Condition                                                    Precision             Recall             Unresolved
+
+ Complete reports                                                  100%              100%                             0
+
+ Short copies, complete originals                                  100%              100%                             0
+
+ Shared details, complete reports                                 97.1%              100%                             0
+
+ Shared details, short copies                                     96.8%             45.7%                       338
+
+ Shared details, all reports short                            Undefined                 0%                    1,160
+
+
+Each row covers 1,160 reports. With no complete description, the stricter rule made no predictions, so precision is
+undefined. The rule requires a complete example by design.
+
+Why the remaining errors matter
+In the fourth condition, the stricter rule falsely joined zero of 1,080 independent pairs that
+agreed. All 121 false links joined reports with opposing claims. The grouping algorithm
+ignored the claim itself. Earlier development runs also produced 33 false links among
+agreeing independent pairs.
+
+A practical next test would check the claim separately and use publication times or citations
+to investigate ambiguous links. Until then, a shared description alone cannot establish who
+copied whom.
+
+Reproduction • Study 46, study.py and scores.csv. Evaluation seeds 200–239. The 288 bytes allocated for detail
+masks and group pointers exclude text, Python objects and results. Total device memory was not measured.
+
+
+
+ROHIT KUMAR GOND      /   WORKING PAPER                                                                               02
+
+<PARSED TEXT FOR PAGE: 92 / 198>
+
+MAHORAGA       /   SOURCE TRACKING        /    STUDY 47                                             31 DECEMBER 2026
+
+
+
+
+When the original is missing
+Study 46 left every report unresolved when all originals disappeared. This study asks whether
+two details that survive in a summary can still help trace a shared source. On 200 new
+simulated events, matching weather, time and route status recovered 44.94% of genuine links
+with 99.73% precision.
+
+Which details survived?
+
+  REPORT A                                    REPORT B                                 REPORT C
+
+  Red van                                     East gate                                East gate
+  Fog at dawn                                 Fog at dawn                              Fog at dawn
+  Open                                        Open                                     Closed
+
+
+Figure 1. All three summaries share a weather and time pair. Checking the route status keeps A and B together and
+separates C. If C is a later update from the same source, that separation is a mistake.
+
+Results with no complete descriptions
+ Rule                                             Correct links         False links         Precision           Recall
+
+ Complete description required                                 0                   0                —                 0%
+
+ Detail overlap                                           13,136              4,848             73.04%         33.01%
+
+ Weather and time                                         17,887                299             98.36%         44.94%
+
+ Weather, time and status                                 17,887                  48            99.73%         44.94%
+
+
+Table 1. Each link is a pair of reports assigned to the same source. Precision is the share of predicted links that
+were correct. Recall is the share of all 39,800 genuine links recovered. A dash means no links were predicted.
+
+Why recall stayed below half
+Each short report omitted one of three detail pairs at random. A genuine link could survive
+only if both reports retained weather and time. Under independent omissions, that probability
+is (2/3) × (2/3), or 44.44%. The measured recall closely follows the generator’s design.
+
+Study 46 replay • The original 1,160 reports matched exactly. The new status rule found 3,383 genuine links and no
+false links on that set. The fresh run above exposed 48 errors.
+
+
+
+
+ROHIT KUMAR GOND      /   WORKING PAPER                                                                                01
+
+<PARSED TEXT FOR PAGE: 93 / 198>
+
+MAHORAGA       /   SOURCE TRACKING        /   STUDY 47                                            31 DECEMBER 2026
+
+
+
+
+When agreement misleads
+A shared source can publish a correction. Independent sources can also describe the same
+weather. We changed these assumptions separately to see when the status rule would fail.
+
+What happens when a report changes its claim?
+
+
+
+Weather and time                                                                                               17,887
+
+Plus status check                                                                                              12,009
+
+Figure 2. Genuine links retained when each report independently had a 20% chance of reversing its claim. The
+status check removed 178 false links at the cost of 5,878 true links. This simulates disagreement without a real
+publication timeline.
+
+Stress tests for the weather, time and status rule
+ Scenario                                                         False links           Precision             Recall
+
+ Two source families on each side                                         101             99.44%             44.94%
+
+ Claims randomly reversed                                                 121             99.00%             30.17%
+
+ Three families share fog at dawn                                         801             95.71%             44.94%
+
+ All families share fog at dawn                                         2,344             88.41%             44.94%
+
+
+We also tried withholding all links unless at least two weather and time combinations
+appeared. This prevented every false link in the last row by declining all 5,800 reports. In the
+three-family case it still made 720 false links.
+
+Implication for Mahoraga
+Store suspected common origin separately from agreement. When two related reports
+disagree, keep both versions and look for dated corrections or citations before deciding
+whether either claim is current.
+
+Methods • Each scenario reused 200 event seeds with 29 reports per event, split into families of 20, 3, 3 and 3. The
+large family accounts for 190 of 199 genuine pairs per event. On fresh data, recall for the three smaller families was
+42.89%.
+
+Scope • Rules used a fixed synthetic vocabulary and pre-grouped events. No real publication history, factual truth,
+model training or device memory was evaluated. Reproduction files include experiment.py and scores.csv.
+
+
+
+
+ROHIT KUMAR GOND      /   WORKING PAPER                                                                               02
+
+<PARSED TEXT FOR PAGE: 94 / 198>
+
+MAHORAGA       /   TEMPORAL MEMORY          /   STUDY 48                                            31 DECEMBER 2026
+
+
+
+
+Forgetting a dispute
+Can a compact offline memory safely answer questions about earlier revisions? We found a
+failure that current-state tests missed. A late report could appear conclusive because the
+system had already discarded the evidence against it.
+
+One record, four updates in arrival order
+
+
+
+  01 / REV 1                     02 / REV 17                   03 / REV 9                     04 / REV 1
+
+  Open                           Open                          Closed                         Closed
+  Store first claim              Drop revision 1               Gap now fits                   Dispute hidden
+
+
+Figure 1. A four-bit gap holds at most 15. The jump from 1 to 17 forces revision 1 out. After revision 9 arrives, the
+two gaps of eight fit. The late “closed” claim can now enter without its earlier rival.
+
+Testing every order of the same four updates
+ Memory layout                                           Disputed             Unknown                 Wrong answer
+
+ Gap encoding alone                                              14                    6                                4
+
+ Gap encoding with cutoff                                        14                   10                                0
+
+
+Both layouts returned the correct current revision in all 24 orders. The difference appeared
+only when we asked about revision 1. Its two conflicting claims should produce a dispute. If
+that evidence is gone, the safer answer is “unknown.”
+
+The fix costs two bytes per record
+Store the highest revision discarded for each record. Once the system drops evidence, it
+declines later writes at or below that cutoff. This prevents an incomplete fragment from
+reappearing as a settled historical answer. It also blocks legitimate late evidence in that range.
+
+This experiment assumes trusted, increasing revision numbers per record. The cutoff applies to this local cache.
+Rebuilding history would require a separate complete source. The system does not infer a trustworthy revision from
+prose.
+
+
+
+
+ROHIT KUMAR GOND       /   WORKING PAPER                                                                                01
+
+<PARSED TEXT FOR PAGE: 95 / 198>
+
+MAHORAGA       /   TEMPORAL MEMORY          /   STUDY 48                                         31 DECEMBER 2026
+
+
+
+
+How much history fits?
+We simulated 32 records with 16 revisions each. We replayed the same 40 seeded streams
+under three numbering schemes. Every scheme included 28,459 arrivals and 20,480 final
+questions about specific revisions.
+
+Correct historical answers by revision spacing
+ Layout                                             Bytes            Step 1             Step 4            Step 16
+
+ Latest revision only                                  96            6.25%               6.25%              6.25%
+
+ 16-position window                                   256             100%                 25%              6.25%
+
+ Four-bit gaps with cutoff                            576             100%             80.48%               6.25%
+
+ 16 explicit entries                                1,536             100%               100%               100%
+
+
+Table 1. Step 4 gives IDs 4, 8, 12 and so on. Unknown answers count as unrecovered. The four layouts above
+gave zero wrong historical answers in these trials. Bytes cover the fixed record buffers only.
+
+Where the cutoff helped at step 4
+ Layout                                                       Correct             Unknown                  Wrong
+
+ Gaps alone, 512 bytes                                          16,558                 3,888                    34
+
+ Gaps with cutoff, 576 bytes                                    16,482                 3,998                      0
+
+
+The cutoff traded 76 correct answers for the removal of 34 errors. At step 16, even adjacent
+revisions exceeded the gap limit. A full list then preserved sixteen times as many answers as
+the guarded layout.
+
+Current state and historical recall need separate tests
+Keeping only the last arrival gave the right revision and state on 13,057 of 28,459 checks.
+Keeping the highest revision and merging conflicting claims passed all 28,459 checks in the
+same 96 bytes. Neither policy preserves a useful history by itself.
+
+Methods • Three state bits encode open, closed and withdrawn. Multiple bits indicate a dispute. Each revision has a
+25% chance of a duplicate and a separate 15% chance of a conflicting update. Arrival delays span seven revision
+intervals. The reference retains all observed evidence.
+
+Limits • Synthetic cache experiment, no neural model. Buffer counts exclude Python overhead, temporary objects,
+text and record indexing. No device RAM, inference speed or energy measurements were taken.
+
+
+
+
+ROHIT KUMAR GOND        /   WORKING PAPER                                                                         02
+
+<PARSED TEXT FOR PAGE: 96 / 198>
+
+MAHORAGA       /   ADAPTIVE MEMORY             /   STUDY 49                                               31 DECEMBER 2026
+
+
+
+
+Keeping disputes intact
+Study 48 prevented some wrong answers by refusing late evidence. Here the database keeps
+the combined state of every observed revision. A small cache changes how it indexes recent
+history. When an answer falls outside that cache, the system can still retrieve it.
+
+How the same 16 slots can cover a longer history
+
+
+Fixed              241       242   243   244       245   246   247   248     249     250   251   252   253   254   255     256
+
+
+
+Adaptive            16        32    48    64        80    96   112   128     144     160   176   192   208   224   240     256
+
+
+
+Figure 1. Gold cells contain observed revisions. With IDs spaced by 16, consecutive slots keep only the last
+observation. Changing the spacing keeps all 16. Both implementations reserve nine bytes per record.
+
+Historical queries answered without a database lookup
+ Revision pattern                                                          Queries                Fixed            Adaptive
+
+ Consecutive                                                                20,480               20,480              20,480
+
+ Step of 4                                                                  20,480                5,120              20,480
+
+ Step of 16                                                                 20,480                1,280              20,480
+
+ Different regular step per record                                          10,240                3,840              10,240
+
+ Step changes from 4 to 7                                                   10,240                1,920                  5,477
+
+ One irregular gap                                                          10,240                2,560                  3,936
+
+
+Every historical query matched the reference after database fallback, including those repeated
+after a clean restart. The old four-update dispute also returned “disputed” in all 24 arrival
+orders, even when the cache resized before each update.
+
+The store merges three state flags per record and revision. It cannot reconstruct individual reports or their authors.
+The 288-byte figure covers the hot payload for 32 records. Each test database occupied 16,384 bytes after commit.
+SQLite caches, temporary objects and Python memory are additional.
+
+
+
+
+ROHIT KUMAR GOND         /   WORKING PAPER                                                                                   01
+
+<PARSED TEXT FOR PAGE: 97 / 198>
+
+MAHORAGA       /   ADAPTIVE MEMORY       /   STUDY 49                                            31 DECEMBER 2026
+
+
+
+
+When extra memory pays off
+After a change in revision spacing, old records can fall outside the active window. We added
+eight slots for recent database answers and tested whether those 32 extra payload bytes
+reduced repeated lookups.
+
+Database lookups per 20,000 historical requests
+
+
+                           Base                                                                               19,289
+Six popular revisions
+                           Extra slots                                                                         3,208
+
+
+
+                           Base                                                                               13,027
+Uniform requests
+                           Extra slots                                                                        12,707
+
+
+Figure 2. The extra slots cut lookups by 83.4% when 90% of requests targeted six early revisions. Uniform traffic
+saw a 2.5% reduction. Counts measure SQL requests. Physical disk reads, latency and battery use were not
+measured.
+
+What happens when the cache shrinks?
+ Slots per record                                   Payload                 Cache hits               SQL lookups
+
+ 5                                                 160 bytes                      2,909                       7,331
+
+ 10                                                224 bytes                      6,400                       3,840
+
+ 16                                                288 bytes                     10,240                             0
+
+
+On mixed regular streams, all three settings gave the same answers. With five slots, the
+spacing heuristic sometimes favored older observations over recent ones. A better policy
+would use measured demand to choose which observations to keep.
+
+Test design and limits
+Each run used 32 records and 16 revisions per record. The first three patterns replayed Study 48 seeds 48–87.
+Other patterns used seeds 100–119. The reuse experiment used seeds 200–219 and a 16 → 5 → 16 slot schedule
+during ingestion. Budget changes were scripted. The spacing choice was automatic.
+
+Each arrival issued one database upsert. The tests used a single writer and committed at clean shutdown. Crash
+recovery, concurrent access, unbounded histories and real mobile workloads remain untested. The benchmark
+concerns structured memory only. No neural weights were compressed.
+
+
+
+
+ROHIT KUMAR GOND      /   WORKING PAPER                                                                             02
+
+<PARSED TEXT FOR PAGE: 98 / 198>
+
+MAHORAGA      /   ADAPTIVE MEMORY       /   STUDY 50                                        31 DECEMBER 2026
+
+
+
+
+Memory follows demand
+Mahoraga now chooses how much space to give each record. When requests concentrated on
+eight of 32 records, the cache shrank to 360 bytes of packed data. On histories with one
+irregular gap, it answered 97.3% of those requests without a database lookup.
+
+When the working set moves
+
+First eight records
+
+
+
+Last eight records
+
+
+Figure 1. End of each focused phase. Gold records use 18 bytes each. The remaining 24 use nine bytes each.
+Every 128 reads, two misses with known answers trigger expansion. Two accesses keep an expanded record
+active.
+
+Cache hits when a single revision gap breaks the pattern
+ Request phase                                         Fixed small          Automatic             Fixed large
+
+ First scan                                                 43.8%                43.8%                   100%
+
+ Same scan again                                            43.8%                70.4%                   100%
+
+ Focus on first eight                                       43.8%                97.3%                   100%
+
+ Move to last eight                                         43.8%                77.5%                   100%
+
+
+The large cache held all 16 revisions from the start. The automatic cache needed time to learn
+which records mattered. It averaged 555.3 bytes after the first scan, close to the 576-byte
+fixed maximum. The savings appeared when demand narrowed.
+
+Where the method still struggles
+With randomly spaced IDs, the automatic cache served only 42.7% of focused requests
+directly. Even the large cache reached just 43.8%. The database supplied the rest. More slots
+alone cannot make large, unpredictable gaps cheap to encode.
+
+Twenty synthetic streams per pattern, seeds 500–519. Each scan queried 512 revisions. Each focused phase made
+640 requests. All three policies used the same hybrid encoding. Payload excludes counters, temporary objects,
+Python and SQLite.
+
+
+
+
+ROHIT KUMAR GOND        /   WORKING PAPER                                                                    01
+
+<PARSED TEXT FOR PAGE: 99 / 198>
+
+MAHORAGA       /   ADAPTIVE MEMORY       /   STUDY 50                                             31 DECEMBER 2026
+
+
+
+
+Fewer writes, slower reads
+The prototype combines up to 32 incoming updates in one transaction. It merges duplicate
+claims and skips flags already present in the cache. A batch becomes visible after commit.
+Callers must retain unacknowledged updates for retry.
+
+Comparison with Study 49 on fresh streams
+ Revision pattern                                     Earlier hits              New hits               New upserts
+
+ Consecutive                                               10,240                 10,240                     11,595
+
+ Step changes from 4 to 7                                   5,512                  5,518                     11,648
+
+ One irregular gap                                          3,982                  4,480                     11,595
+
+ Random spacing                                               672                  1,920                     12,010
+
+
+Each row covers 10,240 first-pass queries and 14,387 arrivals across 20 seeds. Study 49 issued one upsert per
+arrival. The new cache begins with nine bytes per record and can expand during reads. Upserts count SQL
+operations, not physical flash writes.
+
+Crash recovery and disputes
+We terminated a writer ten times just before commit and ten times just after it. Reopening
+recovered the previous state in the first group and the complete update in the second.
+Retrying produced the expected dispute and withdrawal in all 20 runs. The earlier
+four-update dispute also passed all 24 arrival orders.
+
+Measured cost on the test host
+ Median elapsed time                                                        Study 49                       Study 50
+
+ Ingest one stream                                                          19.25 ms                        9.77 ms
+
+ Read 2,048 answers                                                           6.04 ms                      16.48 ms
+
+
+The new reader spends more time handling compressed records and cache misses. Keep the
+simpler reader for latency-sensitive workloads until a device benchmark shows the adaptive
+path improves end-to-end time.
+
+Timing • 20 paired runs, seeds 600–619, alternating execution order, one irregular gap, x86-64 CPU and in-memory
+SQLite. The earlier code commits once per stream. The new code commits per batch. These measurements do not
+estimate phone latency, battery life or total RAM.
+
+Scope • Single writer and trusted integer revisions. Exit tests used file-backed SQLite. Power loss, concurrent
+writers and neural model compression remain untested.
+
+
+
+
+ROHIT KUMAR GOND      /   WORKING PAPER                                                                           02
+
+<PARSED TEXT FOR PAGE: 100 / 198>
+
+MAHORAGA       /   ADAPTIVE MEMORY      /   STUDY 51                                            31 DECEMBER 2026
+
+
+
+
+When to read ahead
+Study 50 rebuilt a compact history after a database miss. That made repeated reads
+expensive. In the new reader, a miss can return a single answer immediately. If the first
+missed revision is requested again, the reader fetches up to 16 related revisions together.
+
+Median time for 2,048 reads with one irregular gap
+
+Study 49                                                                                                   6.64 ms
+
+Study 50                                                                                                  20.03 ms
+
+Single lookup                                                                                              6.38 ms
+
+Wait for repeat                                                                                            5.14 ms
+
+Fetch early                                                                                                4.10 ms
+
+
+Figure 1. Each reader ran on the same 20 shuffled streams. The repeat rule beat Study 50 in all 20 pairs and Study
+49 in 14. Early fetching starts at the second miss on a record, even if the request is new.
+
+Where the improvement came from
+Skipping the rebuild alone reduced the median from 20.03 to 6.38 ms. Waiting for a repeat
+brought it to 5.14 ms. Fetching early gave the fastest median here, but it also read extra data
+during a single scan.
+
+ One scan of 512 keys                           SQL requests                Rows returned                    Time
+
+ Single lookup                                             288                          288               1.84 ms
+
+ Wait for repeat                                           288                          288               1.21 ms
+
+ Fetch early                                                65                        552.5               2.02 ms
+
+
+The fractional count is a median across 20 trials. The first two rules performed the same database work on one
+scan. Their timing difference should be interpreted cautiously. SQL requests are logical operations on an in-memory
+database.
+
+Benchmark • x86-64, Python 3.12.16, SQLite 3.55.0. Reader order rotated across seeds 800–819. All timing
+queries were checked against a separate reference after measurement.
+
+
+
+
+ROHIT KUMAR GOND      /   WORKING PAPER                                                                          01
+
+<PARSED TEXT FOR PAGE: 101 / 198>
+
+MAHORAGA       /   ADAPTIVE MEMORY      /   STUDY 51                                             31 DECEMBER 2026
+
+
+
+
+The price of a wrong prediction
+An early version kept fetching groups that it could not pack. The revised reader remembers a
+failed attempt until the record changes. On random IDs, it tried once for each of 32 records
+and fell back to individual lookups.
+
+Median milliseconds for 2,048 reads
+ Revision pattern                             Study 49           Study 50             Repeat                   Early
+
+ Consecutive                                        3.03               2.55               2.56                  2.44
+
+ One irregular gap                                  6.64              20.03               5.14                  4.10
+
+ Step changes from 4 to 7                           6.72              20.88               5.08                  4.70
+
+ Random IDs                                         8.34              31.96             10.53              10.99
+
+
+With random IDs, Study 49 still won 16 of 20 paired comparisons against the repeat rule. The
+extra reads returned 480 more rows than single lookups. A useful next test is to predict
+whether a group will fit before requesting it.
+
+How much memory did it use?
+ Repeated irregular scan                                   Study 49              Study 50                Repeat
+
+ Retained Python allocations                               16,769 B              15,680 B               16,171 B
+
+ Peak Python allocations                                   77,277 B              34,248 B               34,796 B
+
+
+Medians from ten separate tracemalloc runs. The repeat reader can hold 288 base bytes plus 448 extra packed
+bytes. The table includes Python overhead but excludes native SQLite memory, prepared inputs and the output list.
+These are not total device RAM measurements.
+
+Correctness after updates
+New writes invalidate prefetched records. All 24 orders of the dispute example passed for
+each new policy. We also checked 20,000 mixed operations per policy and 20 process exits
+around commit for the repeat reader. No answer differed from the reference.
+
+Limits • Synthetic structured records, one writer, no model weights. The timing study does not measure phone
+performance, physical storage traffic, GPU use or energy.
+
+
+
+
+ROHIT KUMAR GOND      /   WORKING PAPER                                                                            02
+
+<PARSED TEXT FOR PAGE: 102 / 198>
+
+MAHORAGA       /   ELASTIC LANGUAGE MODEL          /   52                                         31 DECEMBER 2026
+
+
+
+
+Where should training time go?
+A small device may run a narrow model most of the day and expand it for harder work. Can
+one set of weights serve both sizes without extra training compute? We changed how often
+each width was trained and measured the cost at four sizes.
+
+Three schedules with the same average width
+
+
+Original cycle
+
+
+
+Endpoints only
+
+
+
+Middle emphasis
+
+
+Figure 1. Each bar represents one update. Gold is 224 channels, grey is 448 and black is 896. Every 15 updates
+use the same 10,080 channels in total. We also evaluated 672 channels, a size never selected for training.
+
+Continuing from the same checkpoint
+ Training schedule                                       224               448                672                896
+
+ Original cycle                                        3.0661           3.0302             3.0186            3.0128
+
+ Endpoints only                                        3.0620           3.0344             3.0206            3.0134
+
+ Middle emphasis                                       3.0713           3.0267             3.0169            3.0126
+
+
+Table 1. Mean bits per character on 6,848 test targets. Lower is better. Each row continues Study 35 for 150
+updates with six paired sampling seeds. Each run sees 19,200 character targets and uses approximately 49.18
+billion matrix multiply-accumulates.
+
+Removing the middle width improved the compact endpoint in all six comparisons. It also
+hurt both intermediate widths in all six. The average change at full width was just +0.0006
+bits per character. The best schedule depends on which sizes the device actually uses.
+
+Study 28 found that extra ordinary updates beat self-distillation on a smaller model. All schedules here use ordinary
+next-character training. No teacher predictions or additional data were used.
+
+
+
+
+ROHIT KUMAR GOND      /   WORKING PAPER                                                                             01
+
+<PARSED TEXT FOR PAGE: 103 / 198>
+
+MAHORAGA       /   ELASTIC LANGUAGE MODEL           /   52                                          31 DECEMBER 2026
+
+
+
+
+A gain at an untrained width
+When training started from random weights, giving more updates to 448 channels improved
+the 448, 672 and 896 configurations in all six paired runs on the main test. At 224 channels,
+five of six runs got worse.
+
+From scratch, with 103,680 character targets per run
+ Training schedule                                        224                448                672                  896
+
+ Original cycle                                         3.1363            3.1091             3.0980               3.0913
+
+ Endpoints only                                         3.1300            3.1090             3.1003               3.0898
+
+ Middle emphasis                                        3.1528            3.0901             3.0822               3.0790
+
+
+Table 2. Mean test bits per character across six independent initializations. Each policy used 810 updates and
+approximately 265.57 billion matrix multiply-accumulates per run. The two pages use different budgets and starting
+weights.
+
+What changed when the middle width got more training?
+224 channels                                                                                                      +0.0165
+
+448 channels                                                                                                      -0.0190
+
+672 channels                                                                                                      -0.0159
+
+896 channels                                                                                                      -0.0123
+
+Figure 2. Change from the original cycle, in bits per character. Gold bars to the left indicate lower loss. The
+672-channel configuration shares weights with its neighbours. No training pass used exactly that width.
+
+The same three larger widths improved in all six comparisons on a second set of project
+reports. On the compact model, the mean penalty there shrank to 0.0019. A short original
+story also reversed one compact gain from the continuation study. Text choice matters.
+
+Test a two-stage schedule before scaling
+Use more middle-width updates early, then emphasize the endpoints late. Keep the total
+number of updates at each width identical to a shuffled control. Can this recover compact
+quality while retaining the expanded gain?
+
+Limits • The model is a 1,025,664-parameter character decoder. Its sampled text remains largely incoherent. The
+reused reports are narrow tests. Matched matrix work does not establish equal energy use, mobile speed or useful
+conversation.
+
+
+
+
+ROHIT KUMAR GOND       /   WORKING PAPER                                                                               02
+
+<PARSED TEXT FOR PAGE: 104 / 198>
+
+MAHORAGA           /   ELASTIC LANGUAGE MODEL     /   53                                           31 DECEMBER 2026
+
+
+
+
+Preserving both widths
+Study 52 proposed training the middle width early and emphasizing the endpoints later. That
+helped compact predictions but missed one expanded target. Keeping the original width cycle
+and delaying the learning-rate drop gave larger gains in the first six paired trials.
+
+Same training budget, different learning rates
+                                  Delayed decay
+
+
+
+
+                                 Original decay
+
+
+
+0                                                          405                                                    810
+
+Figure 1. Nominal learning rate versus update number, before Adam bias correction. The gold curve reaches
+0.0012 at update 60 and stays there through 405. Both curves finish at 0.00012. They differ in cumulative learning
+rate as well as timing.
+
+Mean loss on two sets of project reports
+    Training rule                                 A · 224            A · 896             B · 224            B · 896
+
+    Original cycle                                3.1261              3.0864             3.2191              3.1759
+
+    Shuffled blocks                               3.1329              3.0862             3.2171              3.1779
+
+    Middle first                                  3.1126              3.0785             3.2061              3.1749
+
+    Delayed decay                                 3.1039              3.0648             3.1926              3.1543
+
+
+Table 1. Bits per character, lower is better. A and B contain 6,848 and 4,704 targets. Each candidate must keep
+mean compact loss within +0.005 of the original and lower mean expanded loss by at least 0.005 on both sets.
+
+Middle-first training reduced expanded loss on B by only 0.00097. Delayed decay, an
+exploratory alternative, reduced it by 0.02157. It improved both report sets at all four widths
+in every initial seed, including 672 channels, a width never selected during training.
+
+Six initializations per rule. Each run used 810 updates, 103,680 character targets and an estimated 265.57 billion
+matrix multiply-accumulates. Energy, mobile performance and full-system memory were not measured.
+
+
+
+
+ROHIT KUMAR GOND          /   WORKING PAPER                                                                          01
+
+<PARSED TEXT FOR PAGE: 105 / 198>
+
+MAHORAGA        /   ELASTIC LANGUAGE MODEL          /   53                                           31 DECEMBER 2026
+
+
+
+
+The gain held on four new seeds
+We repeated only the original and delayed learning-rate schedules, with new initial weights
+and new draws from the training text. Delayed decay passed all four thresholds again. Every
+paired run improved at both endpoints on both report sets.
+
+Replication with no further tuning
+ Evaluation                                     Original             Delayed               Change                   Wins
+
+ A · compact                                      3.1452                3.1237             −0.0214                  4/4
+
+ A · expanded                                     3.1045                3.0800             −0.0246                  4/4
+
+ B · compact                                      3.2288                3.2041             −0.0247                  4/4
+
+ B · expanded                                     3.1907                3.1640             −0.0267                  4/4
+
+
+Table 2. Differences use unrounded mean scores. The replication changed the seeds and kept the report sets fixed.
+These reports have informed earlier studies. This tests reproducibility across training runs on familiar material.
+
+On a new 1,088-character prediction task, compact loss improved in six of ten pairs and
+expanded loss in seven. The short story gives weaker evidence for transfer. Samples still
+contain invented words and broken sentences.
+
+A small offline model exposed a second opportunity
+ Compact model · seed 5400                                     Neural                 Counts                50/50 mix
+
+ Report set A                                                  3.1130                  2.5491                   2.4516
+
+ Report set B                                                  3.2218                  2.7166                   2.6015
+
+ New story                                                     3.2620                  3.4057                   2.9465
+
+ Validation                                                    3.0183                  2.2793                   2.3211
+
+
+Table 3. A separate 209,791-byte file holds counts for contexts up to four characters. The mixture averages
+next-character probabilities. It cost extra work and lost to counts alone on validation. It was excluded from the
+matched training comparison.
+
+Decision for the next build
+Keep delayed decay as the baseline at this size. Test whether the small count file still helps
+on unseen writing when its storage and lookup time are included. Keep the neural model
+usable without it.
+
+Architecture • Two causal layers, 32-character context. Compact and expanded configurations use 509,568 and
+1,025,664 parameters respectively. The study trained 24 initial models and eight replication models.
+
+
+
+
+ROHIT KUMAR GOND       /   WORKING PAPER                                                                               02
+
+<PARSED TEXT FOR PAGE: 106 / 198>
+
+MAHORAGA        /   ELASTIC LANGUAGE MODEL        /   54                                         31 DECEMBER 2026
+
+
+
+
+What a small memory adds
+A small file of character counts improved predictions on three new passages. With a native
+lookup routine, the extra work added a median 2.05% to compact generation time and 0.92%
+to expanded generation time on the test CPU.
+
+How the two predictors work together
+
+
+
+  Neural model                                                     Local counts
+  Up to 32 characters                                              Up to four characters
+
+
+
+
+                           Average the two next-character distributions
+
+
+The count file occupies 208,418 to 211,825 bytes across six training seeds. Each pair learned from the same
+103,680 targets. No evaluation text entered the file.
+
+Prediction loss on new writing
+ Passage                              Width            Neural              Counts           Blend             Gain
+
+ Dialogue                                224               3.796             4.416          3.625             0.171
+
+ Dialogue                                896               3.793             4.416          3.633             0.160
+
+ Instructions                            224               3.142             3.201          2.788             0.355
+
+ Instructions                            896               3.119             3.201          2.783             0.336
+
+ Diary                                   224               3.221             3.529          2.959             0.261
+
+ Diary                                   896               3.193             3.529          2.956             0.238
+
+
+Table 1. Average bits per character across six seeds. Lower is better. Gain is the reduction versus the stronger
+standalone mean before rounding. Width 224 activates 509,568 parameters and width 896 activates 1,025,664.
+
+The fixed blend cleared the 0.03 threshold in all 36 seed, width and passage comparisons.
+The passages contain 2,720 scored characters in total. Repeating training on six seeds gives
+no additional independent writing samples.
+
+Scope • These results concern next-character probabilities on observed prefixes. Generated samples remain
+largely incoherent. The study does not measure conversational ability.
+
+
+
+
+ROHIT KUMAR GOND       /   WORKING PAPER                                                                           01
+
+<PARSED TEXT FOR PAGE: 107 / 198>
+
+MAHORAGA        /   SPEED AND FAILURE ANALYSIS          /   54                                      31 DECEMBER 2026
+
+
+
+
+When adaptation hurts
+On earlier technical reports, counts alone outperformed the fixed blend. We tried adjusting
+the mixture after each observed character. It recovered the validation loss, but the same rule
+was slightly worse than the fixed blend on every new passage on average.
+
+Compact model, six-seed means
+ Text                                             Counts                 Fixed blend                  Adaptive blend
+
+ Validation reports                                2.3005                      2.3249                           2.2316
+
+ Dialogue                                          4.4159                      3.6249                           3.6392
+
+ Instructions                                      3.2014                      2.7879                           2.7931
+
+ Diary                                             3.5288                      2.9593                           2.9769
+
+
+Table 2. Exploratory scoring only. Eleven possible mixture weights start equally likely. Each observed character
+updates their probabilities for the next prediction. The history resets after 32 positions. The timing test below used
+fixed blending.
+
+Median overhead for 128 generated characters
+
+Python · compact                                                                                                 11.46%
+
+Native · compact                                                                                                  2.05%
+
+Python · expanded                                                                                                 9.82%
+
+Native · expanded                                                                                                 0.92%
+
+
+Figure 1. Vertical line at the 10% target. Paired warm generation, 36 trials per width. Native mixing exceeded 10%
+on eight compact and six expanded trials. Both implementations generated identical blended strings in all 72 trials.
+
+Median peak process memory rose from 27,962 to 28,270 KiB at compact width and from
+30,380 to 30,684 KiB at full width. These fresh processes loaded the full checkpoint before
+trimming. The peaks include interpreter overhead.
+
+Test host • x86-64 CPU, Python 3.12.16, NumPy 2.3.5 and GCC 14.2. No mobile or energy measurements. Next
+test a rule that chooses a mixture from observed prompt text, then holds it fixed while generating.
+
+
+
+
+ROHIT KUMAR GOND       /   WORKING PAPER                                                                                 02
