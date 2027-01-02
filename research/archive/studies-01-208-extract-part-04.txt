@@ -1,0 +1,1021 @@
+<PARSED TEXT FOR PAGE: 55 / 198>
+
+                                                                                                              48
+
+
+
+MAHORAGA / SYSTEMS RESEARCH                      17                                30 DECEMBER 2026
+
+
+
+
+When does a reply actually start?
+The three longer raw prompts produced a stop ID at the first position. Generating 12 positions anyway
+measures computation after a real chat client would stop. We therefore ran 18 additional processes using
+the original Mend Connector system, user and assistant formatting.
+
+
+
+3    Chat controls with the original template
+
+Triangle / 34 input tokens
+
+Demand                                                                                    1.502 s
+
+Group                                                                                     0.901 s
+
+Group + 8 layers                                                                          0.878 s
+
+
+
+
+Clouds / 44 input tokens
+
+Demand                                                                                    1.989 s
+
+Group                                                                                     1.103 s
+
+Group + 8 layers                                                                          0.960 s
+
+
+
+
+Bars show median inference time to 12 positions, including any stop tokens. The triangle reply ended after
+six content tokens. The clouds reply did not stop in the first 12. Both inputs exceeded the selector
+threshold. These two follow-up cases cannot establish that the cutoff is correct.
+
+
+
+
+4    Output checks and recommendation
+
+All eight inputs matched the WebAssembly reference at all 12 positions. Native score arrays agreed
+across all strategies and repeats. The native engine used double intermediates for four functions as in the
+diagnostic build of Study XVI. We checked execution fidelity, not factual accuracy.
+
+
+
+Use grouping as the low-memory default for further tests. Measure retention on natural chat sessions with
+stop handling enabled before adopting a threshold. Timings exclude startup, tokenization and initial
+embedding loads. This CPU pilot measured neither device energy nor physical SSD traffic.
+
+
+Hugging Face TB / SmolLM2-135M-Instruct Q8 / Apache 2.0
+
+AI assistance supported implementation, analysis and writing.
+
+Rohit Kumar Gond / Private working paper                                                        2 / 2
+
+<PARSED TEXT FOR PAGE: 56 / 198>
+
+                                                                                                                   49
+
+
+
+MAHORAGA / SYSTEMS RESEARCH                      18                                          30 DECEMBER 2026
+
+
+
+
+Learning from live response times
+Can a controller learn when to retain eight layers using only its own timing history? We compared it with
+two fixed rules across 12 independent chat prompts. Each policy ran once per prompt. The cost of
+collecting timing samples is included in the live result.
+
+
+
+1       Model inference across 12 requests
+
+Strategy                          Total (s)             First (ms)             Reads         Peak MiB
+
+Group only                        13.93                 456                    7,290         35.62
+
+Retain when allowed               13.99                 479                    6,066         62.75
+
+Live controller                   13.77                 474                    6,514         62.75
+
+
+Total sums inference times. First is the median time to the first output position. Peak is the maximum
+native process RSS. The 40 MiB budget applied to four requests and 72 MiB to eight. Budgets guided
+decisions without an OS limit. Reads count layer requests to the file system.
+
+
+
+2       Which requests kept eight layers?
+
+
+    1        2        3          4        5           6          7         8           9     10      11       12
+
+
+Light gray = constrained   /   Slate = chose grouping     /   Teal = retained eight layers
+
+
+
+The controller retained layers on five of eight eligible requests. It used three eligible requests for
+exploration and five for timing-based choices. Forced grouping at the lower budget contributed timing
+samples too. No observed child process exceeded its assigned budget.
+
+
+
+3       Interpretation
+
+The live controller saved 166 ms over grouping across the full set and was faster on eight of 12 requests.
+It reduced logical reads by 10.6% but raised peak RSS by 27.1 MiB. The 1.2% time difference is too small
+to recommend the extra memory on speed grounds alone.
+
+
+
+This is a CPU pilot with warm file caches. It does not measure mobile performance, battery savings or
+physical storage traffic. First-token time excludes application startup and tokenization.
+
+
+
+
+Rohit Kumar Gond / Private working paper                                                                  1 / 2
+
+<PARSED TEXT FOR PAGE: 57 / 198>
+
+                                                                                                              50
+
+
+
+MAHORAGA / SYSTEMS RESEARCH                      18                                30 DECEMBER 2026
+
+
+
+
+What did the controller learn?
+4    Online decisions
+
+All modes group known prompt tokens. Retention adds eight persistent layer slots for the duration of one
+request. A parent process records the live policy’s own timings across requests. After collecting two
+samples per mode, it uses up to four recent examples per mode to estimate the current prompt cost and
+11 more decoding steps. Retention requires a predicted saving above 5%.
+
+
+
+The fixed forecast was short for many requests. Seven of 12 reached the 24-position cap. The other five
+terminated on a stop token. Each request used the original chat template. The benchmark measures
+bounded generation, not successful task completion.
+
+
+
+5    How much did repeated timings vary?
+
+For every live decision we also ran a fixed policy taking exactly the same action on the same prompt. Their
+median absolute difference was 5.0% of the fixed time. Substituting those independent timings while
+preserving the decisions gave 13.87 seconds versus 13.77 seconds observed.
+
+
+
+Actions were chosen before any current timing was available. The three policies ran in rotating order, each
+in a fresh process. There was one run per policy per prompt. The same-action comparison is a noise
+check, not a confidence interval. More independent repetitions are needed.
+
+
+
+6    Reproduction and fidelity
+
+All 36 native runs agreed with their matched policies on full output score arrays. All 12 greedy token
+sequences matched WebAssembly through the stop or cap. This preserved errors too. When asked to
+translate good morning into French, the model instead introduced itself as Pierre.
+
+
+
+The study used SmolLM2-135M-Instruct Q8 in the private Mend Connector runtime. The archive includes
+the controller, native harness, prompts, reference answers and timing records. No model weights are
+redistributed.
+
+
+
+
+Hugging Face TB / SmolLM2-135M-Instruct / Apache 2.0
+
+AI assistance supported implementation, analysis and writing.
+
+
+Rohit Kumar Gond / Private working paper                                                       2 / 2
+
+<PARSED TEXT FOR PAGE: 58 / 198>
+
+                                                                                                              51
+
+
+
+MAHORAGA / SYSTEMS RESEARCH                 19                                      30 DECEMBER 2026
+
+
+
+
+When should a small model ask for help?
+We gave a local model 48 arithmetic questions with two answer choices and allowed a calculator to check
+12. Could the gap between the model’s scores for A and B identify the mistakes? We then swapped the
+options to separate numerical reasoning from a preference for a letter.
+
+
+
+1      Correct answers out of 48
+
+Rule                                             Checks            Original             Reversed
+
+Model, forced choice                             0                 24                   24
+
+Uniform random, expectation                      12                30                   30
+
+Longest operands first                           12                30                   30
+
+Smallest score gap first                         12                31                   28
+
+Disagreement after swap first                    12                31                   28
+
+Average both orders                              0                 22                   22
+
+
+The last two rules require two model passes per question. Random selection is an exact expectation. The
+other values are observed counts. Each checked item receives an exact integer calculation. The ordering
+rules use only the prompt or model scores to select checks.
+
+
+
+2      What did the model actually output?
+
+The unrestricted top token was A or B in 62 of 96 passes. Of those, 31 matched the key. The table instead
+compares just the scores of the two allowed letters. Under this constraint A won every time. All 48
+questions therefore switched numerical answer when the choices were reversed.
+
+
+
+
+Every question triggered disagreement. The conflict rule had to break all ties by score gap, giving exactly
+the same result as the single-pass rule. Combining the two scores after correcting for order gave 22
+correct answers. An extra inference pass did not help on these examples.
+
+
+
+
+The model was SmolLM2-135M-Instruct Q8 in the Mend Connector chat wrapper. We examined the first
+output position only. These findings apply to this template, checkpoint and task.
+
+
+
+
+Rohit Kumar Gond / Private working paper                                                         1 / 2
+
+<PARSED TEXT FOR PAGE: 59 / 198>
+
+                                                                                                               52
+
+
+
+MAHORAGA / SYSTEMS RESEARCH                      19                                 30 DECEMBER 2026
+
+
+
+
+Does the result survive a reshuffle?
+We constructed 1,000 balanced answer keys by reusing one measured orientation per question. Each key
+placed the correct answer in A exactly 24 times. The score-gap rule averaged 30.24 out of 48. It exceeded
+the random expectation of 30 on 443 keys. These are rearrangements of the same 48 problems, not 1,000
+independent evaluations.
+
+
+
+
+3    The value of the next check
+
+Checks                         Random mean                      Gap, original       Gap, reversed
+
+6                              27                               28                  26
+
+12                             30                               31                  28
+
+24                             36                               34                  35
+
+48                             48                               48                  48
+
+
+The gains came from having an accurate calculator available. The score gap did not consistently locate
+errors better than random selection. For a costly specialist, these rankings need further tests before they
+can guide resource allocation.
+
+
+
+
+4    What if the specialist runs first?
+
+A separate parser accepted the exact arithmetic template and solved all 48 questions in both orders. It
+declined 11 hand-written ambiguous or unsupported controls. Its median time for 48 in-memory strings
+was 51.8 microseconds over 1,001 repetitions. This prototype was written for this format and has no
+general language understanding.
+
+
+For a request that matches this grammar, use the calculator directly. If the expression or options cannot be
+parsed unambiguously, return control to the general system. The unrestricted specialist result uses 48
+calls. It is separate from the 12-check comparison.
+
+
+
+Each operator had four examples at each operand length from one to four digits. We used decimal
+arithmetic for scoring and integer operations for checking. No network, phone or energy tests were
+involved. The next test should measure incorrect routing on unseen wording.
+
+
+Hugging Face TB / SmolLM2-135M-Instruct / Apache 2.0
+
+AI assistance supported implementation, analysis and writing.
+
+Rohit Kumar Gond / Private working paper                                                         2 / 2
+
+<PARSED TEXT FOR PAGE: 60 / 198>
+
+                                                                                                               53
+
+
+
+MAHORAGA / SYSTEMS RESEARCH                 20                                      30 DECEMBER 2026
+
+
+
+
+Which specialist can we trust?
+A small runtime must make two decisions. Which available function can perform the task? Does the user
+actually want that function? We tested both decisions using four arithmetic tasks, nine local candidate
+functions and an initially empty cache of validated choices.
+
+
+
+1     Recognizing a task from examples
+
+The controller tried trusted input-output examples in a fixed order and cached the first matching candidate.
+We permuted the catalog 100 times. On 48 requests with familiar wording, one probe produced 16.44
+wrong answers on average. A second reduced this to 5.40. Three removed all observed errors in the
+original catalog.
+
+
+
+
+2     The right function can still answer the wrong request
+
+After three probes, the controller identified addition, ordered subtraction, multiplication and maximum. The
+next test compared ways to recognize requests. Each row uses the same 168 strings. The last column
+counts errors on requests outside the four supported tasks.
+
+
+
+Routing rule                   Familiar correct          New wording correct          False activations
+
+Exact template                 48 / 48                   0 / 72                       0 / 48
+
+Text similarity                48 / 48                   72 / 72                      48 / 48
+
+Similarity with filters        48 / 48                   54 / 72                      28 / 48
+
+
+For example, the request “Is the maximum of 8 and 12 even?” resembles a maximum query. Returning 12
+would answer the embedded calculation while missing the yes-or-no question. The similarity router reused
+a cached function 164 times, including inappropriate uses.
+
+
+
+
+3     What changed in the system?
+
+The local registry gained four active entries during each session. No weights changed. The candidate
+functions, trusted answers and routing templates were supplied in advance. New wording was absent from
+the templates but designed alongside the test. These results concern a symbolic controller, not
+autonomous internet discovery or open-ended language understanding.
+
+
+
+
+Rohit Kumar Gond / Private working paper                                                         1 / 2
+
+<PARSED TEXT FOR PAGE: 61 / 198>
+
+                                                                                                                54
+
+
+
+MAHORAGA / SYSTEMS RESEARCH                      20                                   30 DECEMBER 2026
+
+
+
+
+A failure hidden by easy examples
+We added a review step for unfamiliar phrasing. An ideal simulated reviewer checked the first request for
+each of 24 new patterns, including 12 out-of-scope patterns. We excluded those requests from scoring. On
+later requests, the controller reused the decision with new numbers.
+
+
+
+4    What happens when two functions pass?
+
+A tenth candidate returned only the last three digits of a product. It passed all three original checks. When
+the first passing candidate won, this faulty function was selected in 52 of 100 catalog orders. Reviewing
+the wording could not reliably catch a failure that depended on the numbers.
+
+
+
+
+Policy after review                                             Correct       Wrong            Declined
+
+Original catalog                                                108           0                0
+
+Fault added, first match                                        102.28        3.12             2.60
+
+Fault added, require unique match                               81            0                27
+
+Fault added, extra challenge                                    108           0                0
+
+
+Values are means over 100 catalog orders on the same 108 supported requests. The other 36 requests
+were correctly declined in every condition. Requiring a unique match withheld all 27 multiplication
+answers. An extra test, 97 times 89, separated 8,633 from 633 and restored them.
+
+
+
+
+5    What the pilot supports
+
+Keep competing candidates when several pass. Ask for evidence on an input where they disagree, or
+leave the task unresolved. The extra challenge was designed after observing the fault. Its success does
+not establish a general method for finding such inputs.
+
+
+
+The reviewer was simulated from correct labels. Repeated templates make reuse easier than in natural
+conversation. Future evaluation should vary the wording independently, allow incorrect feedback and
+account for the cost of checking every plausible specialist.
+
+
+
+
+AI assistance supported implementation, analysis and writing.
+
+
+Rohit Kumar Gond / Private working paper                                                           2 / 2
+
+<PARSED TEXT FOR PAGE: 62 / 198>
+
+                                                                                                                    55
+
+
+
+MAHORAGA / SYSTEMS RESEARCH                      21                                          30 DECEMBER 2026
+
+
+
+
+Finding a test that separates specialists
+Can a controller select a useful experiment without being told which input reveals a fault? In a synthetic
+arithmetic pilot it found one correct function among five identical faulty copies in 376 of 400 trials. A
+random check succeeded in 16. Both methods could ask for one trusted answer.
+
+
+
+1    When one candidate is right
+
+The controller sampled 64 input pairs, then searched for a pair on which the candidates disagreed. The
+trusted answer decided which candidates to keep. The controller never had to favor the majority or the
+minority. All 24 unresolved pools lacked a distinguishing input.
+
+
+
+Random check                                                                                           16 / 400
+
+First disagreement                                                                                     376 / 400
+
+Largest split                                                                                          376 / 400
+
+
+The first-disagreement search averaged 116 local function calls per trial. Scoring every input required 384.
+The random baseline required six. The reference-check cap was equal. The local computation was not.
+
+
+
+
+2    When five candidates fail in different ways
+
+Selection rule                           One check                Up to three                Local calls*
+
+Random input                             16 / 400                 65 / 400                   14.6
+
+First disagreement                       49 / 400                 276 / 400                  48.9
+
+Largest split                            11 / 400                 376 / 400                  384.0
+
+* Mean local candidate evaluations under the three-check cap. Counts show correct unique selections.
+
+
+
+The largest split maximizes the number of pairs of candidates giving different answers. With one check it
+rarely isolated a single survivor. With three checks it worked best here. The choice of experiment depends
+on the remaining budget and on whether a partial reduction is useful.
+
+
+
+
+All remaining cases in these two comparisons were unresolved. Exact feedback never eliminated the
+correct function. This guarantee disappears when the reference can be wrong.
+
+
+Rohit Kumar Gond / Private working paper                                                                    1 / 2
+
+<PARSED TEXT FOR PAGE: 63 / 198>
+
+                                                                                                                  56
+
+
+
+MAHORAGA / SYSTEMS RESEARCH                      21                                   30 DECEMBER 2026
+
+
+
+
+When the evidence is misleading
+
+3    Unanimity can hide a shared fault
+
+When every candidate returned the same wrong value in part of the domain, disagreement never triggered
+a check. The controller withheld selection but did not detect the shared error. The same behaviour
+occurred with six correct copies. We then tested three independent reference queries on fresh cases,
+including regions away from the edges.
+
+
+
+Inputs checked                             High corner          Interior patch          Low patch
+
+Three random                               86 / 400             30 / 400                19 / 400
+
+Three corners                              400 / 400            0 / 400                 0 / 400
+
+High corner + two random                   400 / 400            20 / 400                12 / 400
+
+Spread across thirds                       111 / 400            30 / 400                29 / 400
+
+
+Counts show detections. The high corner was chosen after seeing the initial fault. Its advantage did not
+transfer to hidden interior errors. All methods left most localized faults undetected.
+
+
+
+4    Can the reference itself be wrong?
+
+In 400 fresh mixed trials, each check had a 10% chance of reporting one too many. Under the largest-split
+policy, 85 wrong specialists were selected. Voting across three independent reports per check reduced
+that to 27. Triplicating one report left all 85 errors intact. Independent voting averaged 7.37 calls per trial
+versus 2.41 for a single report.
+
+
+
+5    Scope and reproducibility
+
+Four arithmetic tasks used inputs from 0 through 99. Each six-function catalog passed three common
+examples. The main experiment paired 400 seeds across four catalog families, four policies and two check
+budgets. We verified every mixed catalog on all 10,000 input pairs.
+
+
+
+This is a symbolic controller with supplied functions and simulated feedback. It selects tests within a
+predefined space. It does not establish accuracy on arbitrary claims or identify truth without external
+evidence. Repeated seeds are not independent real-world sources.
+
+
+AI assistance supported implementation, analysis and writing.
+
+Rohit Kumar Gond / Private working paper                                                            2 / 2
+
+<PARSED TEXT FOR PAGE: 64 / 198>
+
+                                                                                                              57
+
+
+
+MAHORAGA / SYSTEMS RESEARCH                       22                                30 DECEMBER 2026
+
+
+
+
+The Pelican Test
+We ran Simon Willison’s prompt on the local SmolLM2-135M-Instruct Q8 checkpoint through the native
+Mahoraga research runtime. Neither memory policy produced a complete SVG. A separate attempt with
+stricter formatting instructions also failed.
+
+
+“Generate an SVG of a pelican riding a bicycle”
+Simon Willison, Pelicans on a bicycle, 25 October 2024
+https://simonwillison.net/2024/Oct/25/pelicans-on-a-bicycle/
+
+
+
+
+1    What the model generated
+
+The original answer opened an SVG, nested two definitions blocks and repeated path coordinates. It
+stopped inside a quoted path at the context limit. The 80-token prefix and full 344-token output were
+incomplete. Neither produced a drawing to judge. Both loading policies produced identical token IDs.
+
+
+
+
+Original prompt                       Tokens             Layer reads   Peak RSS         Result
+
+Grouped                               344                10,320        49.1 MiB         Incomplete
+
+Grouped + 8 layers                    344                7,576         76.5 MiB         Incomplete
+
+Grouped + loop guard                  114                3,420         39.5 MiB         Aborted
+
+
+
+
+2    Detecting a loop did not repair the drawing
+
+After observing the failure, we added a check for a repeating 48-token suffix with a period of at most 24
+tokens. The live rerun detected a period of ten at token 114. It preserved the original prefix and avoided
+6,900 logical layer reads. This was one post-hoc test, not a general speed estimate.
+
+
+
+The stricter prompt opened six SVG elements and closed five. The first was empty. The full output failed
+XML parsing, and the short-period detector missed this longer repetition. Retain the raw failure and report
+it before attempting repair or activating a specialist.
+
+
+
+Greedy decoding, original chat wrapper, 384 input positions. Single CPU run per condition. No external
+drawing tools. Raw output and code are in the study archive.
+
+
+Rohit Kumar Gond / Private working paper                                                          1 / 2
+
+<PARSED TEXT FOR PAGE: 65 / 198>
+
+                                                                                                              58
+
+
+
+MAHORAGA / SYSTEMS RESEARCH                      22                                  30 DECEMBER 2026
+
+
+
+
+When a trusted source changes
+In a separate simulation, three origins reported binary facts across three domains. One origin was 97%
+accurate per domain and the others were 58% accurate. Five extra reports copied the first origin. The
+controller knew the origin labels and received a correct answer after every fifth prediction.
+
+
+
+
+3    Accuracy across 400 paired sessions per condition
+
+Policy                                Stable             Changed    First 50 after         Final 100
+
+Count every copy                      70.92%             70.91%     70.31%                 71.29%
+
+One vote per origin                   80.79%             80.80%     80.73%                 80.92%
+
+Global history                        78.11%             78.12%     78.95%                 79.96%
+
+Full domain history                   93.87%             79.61%     61.31%                 71.67%
+
+Last five domain checks               91.50%             87.45%     71.47%                 91.50%
+
+
+Stable and Changed cover all 300 predictions. In the changed condition the best source for each domain
+rotated after step 150. The last two columns split the 150 predictions after that change. Policies received
+no change notification.
+
+
+
+
+4    Keeping history has a cost
+
+The short history gained 7.84 percentage points overall when reliability changed. It lost 2.37 points in
+stable sessions. In this setup each domain had only one audit per 15 predictions. A short window
+discarded outdated observations faster but also discarded useful evidence when sources stayed reliable.
+
+
+
+
+This was a controlled simulation. Source independence, identity and feedback quality were supplied. The
+results do not show that Mahoraga can determine which websites copy one another. The next test should
+vary feedback quality and let the controller decide when to shorten its history.
+
+
+
+
+Hugging Face TB / SmolLM2-135M-Instruct / Apache 2.0
+
+AI assistance supported implementation, analysis and writing.
+
+
+Rohit Kumar Gond / Private working paper                                                         2 / 2
+
+<PARSED TEXT FOR PAGE: 66 / 198>
+
+                                                                                                                59
+
+
+
+MAHORAGA / SYSTEMS RESEARCH                     23                                         30 DECEMBER 2026
+
+
+
+
+Who drew the pelican?
+The drawing below came from a task-specific renderer. Our 135M-parameter model failed the original
+SVG test in Study XXII. In this follow-up we asked whether it could at least place the parts. Removing the
+model still produced a recognizable drawing.
+
+
+
+
+Figure 1     Constrained layout with an authored vector renderer
+
+The model scored 14 coordinates for seven supplied parts. The renderer supplied all contours, colors and
+connections. A search over 32 allowed layouts changed 12 coordinates. The controller chose the same
+layout after every one of 1,000 random shuffles of the coordinate score vectors.
+
+
+
+
+Interpretation: this illustration demonstrates a working specialist fallback. It does not show that the model
+generated the drawing, learned the spatial relationships or passed the original benchmark.
+
+
+Original prompt by Simon Willison / simonwillison.net/2024/Oct/25/pelicans-on-a-bicycle/
+
+
+Rohit Kumar Gond / Private working paper                                                             1 / 2
+
+<PARSED TEXT FOR PAGE: 67 / 198>
+
+                                                                                                              60
+
+
+
+MAHORAGA / SYSTEMS RESEARCH                        23                                  30 DECEMBER 2026
+
+
+
+
+What happens without the model?
+
+
+
+
+A   Direct digit choices                                        B    No model scores
+
+
+A. The top unrestricted token was never a digit. Among digits, 1 won every time. Both wheel hubs, the
+saddle, crank, handlebar, body and head occupied the same point. The geometry checks failed even
+though the SVG file was valid.
+
+
+
+B. The control chose a central layout from the same 32 allowed candidates by minimizing total distance to
+the others. Compared with Figure 1, only the horizontal positions of the front wheel and handlebar
+changed. Both layouts meet all six rules by construction.
+
+
+
+Scope and limits
+
+We used SmolLM2-135M-Instruct Q8 and the native Mend Connector chat wrapper. We supplied the
+parts, facing direction and grid in 14 independent prompts. Scoring the first token of each took a total of
+19.36 seconds on this CPU, excluding setup. One scene and one prompt design cannot establish a
+general inability to reason about space.
+
+
+
+The next test should hold the renderer fixed while varying the requested relationships. Score whether the
+output follows those changes, including left versus right, before rewarding visual polish. A model-free
+control should remain in every comparison.
+
+
+
+Model and tokenizer / Hugging Face TB, SmolLM2-135M-Instruct, Apache 2.0
+
+AI assistance supported implementation, analysis, illustration code and writing.
+
+Rohit Kumar Gond / Private working paper                                                          2 / 2
+
+<PARSED TEXT FOR PAGE: 68 / 198>
+
+                                                                                                         61
+
+
+
+MAHORAGA / SYSTEMS RESEARCH                24                                    30 DECEMBER 2026
+
+
+
+
+Change one thing
+Can a small language model change one scene attribute while keeping the others fixed? We gave
+SmolLM2-135M-Instruct Q8 five binary choices and handed the results to the same vector renderer. On
+ten held-out descriptions, the model matched two scenes and a keyword rule matched six.
+
+
+1    “Show a pelican pedaling a bike westward.”
+
+
+
+
+Requested scene                                       Model-selected scene
+
+
+Both images use hand-coded artwork. The model selected the right direction here but added a second
+rider and an umbrella. Replacing westward with eastward produced exactly the same five choices. A
+match on one attribute can hide a failure to respond to the instruction.
+
+
+
+
+2    Held-out results
+
+Method                           Exact scenes            Attributes               Isolated changes
+
+Always default                   1 / 10                  32 / 50                  0/5
+
+Five keywords                    6 / 10                  46 / 50                  1/5
+
+Model, Yes or No                 2 / 10                  29 / 50                  1/5
+
+Model, calibrated                0 / 10                  28 / 50                  0/5
+
+
+An isolated change requires exactly the requested bit to switch from zero to one. Unchanged fields may
+still be wrong. The only clean switch for both model and parser was pelican to fox.
+
+
+
+Rohit Kumar Gond / Private working paper                                                     1 / 2
+
+<PARSED TEXT FOR PAGE: 69 / 198>
+
+                                                                                                             62
+
+
+
+MAHORAGA / SYSTEMS RESEARCH                       24                                  30 DECEMBER 2026
+
+
+
+
+Two successes, one caution
+These two model-selected scenes matched all five target attributes. Both requested a pair of riders
+heading left under an umbrella. The model selected that arrangement on nine of ten held-out requests,
+including scenes that asked for a single rider.
+
+
+
+
+Foxes on a tandem                                              Pelicans on a tandem
+
+
+
+3    What the model contributed
+
+We ran 80 independent first-token probes across 16 descriptions. Each question asked about direction,
+vehicle, rider count, umbrella or animal. The unrestricted top token was Yes or No in 71 probes. For
+scoring we compared those two token scores in all 80. The model never drew a path or saw an image.
+
+
+
+
+Six explicit descriptions supplied one positive and five negative examples per field. Calibration selected
+the closer class mean using the Yes-minus-No score. It changed no model weights. Ten held-out
+descriptions included six paraphrases and four new combinations. The sample is too small to judge other
+prompts or calibration methods.
+
+
+
+The keyword rule missed westward, single-wheeled, pair and parasol. The next test should teach these
+phrases through feedback and test them in fresh contexts with negations and distractors. Correct attribute
+extraction is a prerequisite for this renderer, not proof of general drawing ability.
+
+
+
+Model and tokenizer / Hugging Face TB, SmolLM2-135M-Instruct, Apache 2.0
+
+AI assistance supported implementation, analysis, vector artwork and writing.
+
+Rohit Kumar Gond / Private working paper                                                        2 / 2
+
+<PARSED TEXT FOR PAGE: 70 / 198>
+
+MAHORAGA       /   MODEL RESEARCH       /   25                                                  30 DECEMBER 2026
+
+
+
+
+When should a model expand?
+We trained a small network from random weights to retrieve a value by key and transform it.
+One checkpoint can use 8, 32 or 96 hidden units. Training across these widths preserved
+accuracy at 32 units. Simply cutting down a network trained at 96 units lost accuracy.
+
+One set of weights, three operating sizes
+
+
+Each block represents four units. Gold covers the first 8. Gold and black together cover 32. The complete row
+covers 96. The retrieval weights remain active at every width.
+
+ Training and test width                                              Four rules                Modular addition
+
+ Fixed 96, cut to 32                                                     79.06%                            51.37%
+
+ Fixed 32                                                                  100%                                 100%
+
+ Elastic 8                                                               96.61%                            60.78%
+
+ Elastic 32                                                                100%                                 100%
+
+ Elastic 96                                                                100%                                 100%
+
+
+Mean exact accuracy over five seeds on 4,096 fresh six-pair examples per task. Each task used its own models. A
+fixed 32-unit network matched the best result. No general accuracy advantage was demonstrated.
+
+The cost of trying the smallest size first
+On a second sample, the model started at 8 units and retried at 32 when the highest predicted
+probability fell below 0.90. Retrying pays for both passes. Once more than 75% of requests
+need a retry, the two dense layers do more arithmetic than starting at 32.
+
+ Follow-up, six pairs                            Retry rate             Accuracy               Work vs direct 32
+
+ Four rules                                        15.02%                   100%                           40.02%
+
+ Modular addition                                  87.61%                 99.94%                         112.61%
+
+
+8,192 new cases per task and five seeds. Work counts multiply-accumulates in the two dense matrices only.
+Retrieval, routing overhead, latency, RAM and energy are excluded. Direct 32 scored 100% on both.
+
+What this establishes
+The exported smaller weights reproduced the corresponding predictions exactly. The next test is a
+shared model on mixed workloads with measured latency. This prototype operates on synthetic
+symbols and has no natural-language generation capability.
+
+Prior work Yu et al., Slimmable Neural Networks (arXiv 1812.08928) and Hou et al., DynaBERT (arXiv 2004.04037).
+Methods, trained weights and evaluation scripts accompany this report.
+
+
+ROHIT KUMAR GOND       /   WORKING PAPER                                                                           01
+
+<PARSED TEXT FOR PAGE: 71 / 198>
+
+MAHORAGA        /   LANGUAGE MODEL       /   26                                                  30 DECEMBER 2026
+
+
+
+
+Can one model serve three sizes?
+We trained a character-level Transformer on text from the Mahoraga studies. Its feed-forward
+layer can use 32, 64 or 128 units from the same checkpoint. At all three sizes it predicted the
+next character better than a simple two-character frequency model. A separate Transformer
+trained at each size did better still.
+
+What changes when the model shrinks?
+128 units                                                                                                     19,392
+
+64 units                                                                                                      15,296
+
+32 units                                                                                                      13,248
+
+Black represents 11,200 shared parameters. Gold represents the two adjustable weight matrices. Counts are for
+exported models. A running process that keeps the full model loaded still holds all 19,392 parameters.
+
+Prediction quality on held-out studies
+ Active units                   Fixed             Elastic          Cut from 128                  Elastic accuracy
+
+ 32                             3.019              3.049                    4.769                          37.32%
+
+ 64                             2.910              2.982                    3.884                          38.68%
+
+ 128                            2.789              2.941                    2.789                          39.53%
+
+
+Mean over three seeds, 6,848 test characters. Lower bits per character is better. The last column counts exact
+next-character hits. The 128-unit control is unchanged in the last row. The bigram baseline scored 3.589 bits and
+25.47% accuracy.
+
+Where flexibility helped
+At 32 units, cutting the first quarter out of a fixed 128-unit network cost 1.720 more bits per
+character than using the trained elastic prefix. That comparison tests a naive cut. A dedicated
+32-unit model still led by 0.031 bits.
+
+The strongest fixed model reached 43.51% accuracy. The largest elastic version reached
+39.53%. These networks learned local spelling patterns, but the generated sample does not
+form a coherent answer.
+
+Sample from the 128-unit elastic model, seed 0, after the prompt “the model”
+
+mablors nands a noly tivome ogin prot, keack. the requewinali byashe b a sder pros ins.
+
+
+
+
+ROHIT KUMAR GOND      /   WORKING PAPER                                                                             01
