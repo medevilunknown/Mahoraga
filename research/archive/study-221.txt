@@ -1,0 +1,124 @@
+<PARSED TEXT FOR PAGE: 1 / 2>
+
+MAHORAGA         /   STUDY 221          +       PRIVATE
+
+
+
+When the verifier is biased
+Rohit Kumar Gond      /   02 January 2027
+
+
+
+
+Seven anonymous sources reported on twelve situations. Five copied the same report. The controller
+could ask up to six questions and had to predict four unseen answers. We counted success only when
+all sixteen decisions were correct.
+
+
+
+What happens when copies are edited?
+
+We changed one answer in each copy. Grouping identical reports now failed. A controller that
+considered every possible group of three recovered 123 complete rules without a wrong acceptance
+under the one-fault assumption.
+
+
+
+
+History classifier
+                                  121 correct           /     42 wrong       /    93 withheld
+
+
+
+Exact duplicates
+                                  0 correct     /           129 wrong    /       127 withheld
+
+
+
+Possible groups
+                                  123 correct           /     0 wrong    /       133 withheld
+
+
+
+
+The weakness in the voting rule
+If two checkers disagree and at most one is faulty, a third can resolve the dispute. When two checkers
+share the same error, that assumption fails. In a fresh panel, voting accepted 159 wrong rules in 256
+trials.
+
+
+
+
+We tested a second controller that considers whether a recurring error could explain the observations. It
+kept a rule only if the alternatives had been ruled out. That improved reliability at a substantial cost in
+unanswered requests.
+
+
+
+
+Source grouping panel / final.csv, edited           +        Checker panel / bias.csv, shared
+
+
+ELASTIC LANGUAGE MODELS       /    RESEARCH NOTE                                                   1/2
+
+<PARSED TEXT FOR PAGE: 2 / 2>
+
+MAHORAGA         /   STUDY 221        +     PRIVATE
+
+
+
+The price of withholding
+Rohit Kumar Gond       /   02 January 2027
+
+
+
+
+Each method had at most six checks. The diagnostic controller considered 24 possible patterns of
+recurring errors plus a clean checker. The simulator used this same family except in the final stress test.
+
+
+
+
+Fault scenario                            Method                  Correct    Wrong             Held
+
+One faulty checker                        Voting                  201        0                 55
+
+                                          Diagnosis               65         0                 191
+
+Two share a fault                         Voting                  34         159               63
+
+                                          Diagnosis               74         0                 182
+
+Outside the family                        Voting                  1          214               41
+
+                                          Diagnosis               1          68                187
+
+
+
+
+A higher percentage can mean fewer useful answers
+
+On new visual pages with two biased checkers, the diagnostic controller produced 828 correct
+sentences, 36 wrong and 2,208 withheld. Voting produced 1,401 correct, 1,143 wrong and 528 withheld.
+Both totals cover 512 requests repeated across six decoder configurations.
+
+
+
+
+Accuracy among attempts rose from 55.07% to 95.83%. The fraction of all requests answered correctly
+fell from 45.61% to 26.95%. Different accepted subsets and wording limit this comparison. No language
+weights changed.
+
+
+
+
+Can an independently sourced measurement resolve withheld cases at the same total cost? Compare
+correct, wrong and withheld outcomes with a fixed question list and bias patterns absent from
+development.
+
+
+
+Evidence / bias.csv, transfer.csv, diagnostic.csv and audit.txt
+
+
+ELASTIC LANGUAGE MODELS        /   RESEARCH NOTE                                                     2/2
