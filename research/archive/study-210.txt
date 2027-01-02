@@ -1,0 +1,118 @@
+<PARSED TEXT FOR PAGE: 1 / 2>
+
+MAHORAGA        /    STUDY 210      +   PRIVATE
+
+
+
+Learning a rule from examples
+Rohit Kumar Gond      /   02 January 2027
+
+
+
+
+Can Mahoraga learn what to do with a pair of places it has never seen together? We gave an offline
+learner 24 labeled pairs, six checks and a choice of two rule families. The language model read short
+stories and generated the two place names. A separate skill table made the decision.
+
+
+
+
+Correct answers out of 6,912 requests
+
+Group change                                                                                       6,885
+
+
+Group change, reworded                                                                             5,501
+
+
+Priority                                                                                           3,504
+
+
+Priority, reworded                                                                                 2,718
+
+
+Compact model, targeted checks, all six required. Remaining requests were withheld. No wrong
+decisions occurred in these two supported families on this panel. Counts reuse inputs across rules and
+opposite directions. They are not independent observations.
+
+
+
+
+What the new skill knows
+For group change, the learner infers whether the two places belong to different hidden groups. For
+priority, it infers whether the first place ranks above the second. The learner receives no rule identifier. It
+withholds an answer if the examples leave competing interpretations.
+
+
+
+The same unseen move from Rome to Delhi returned 1 under the first demonstration skill and 0 under
+the second. Both widths agreed. The demo saved both skills, reopened the file and removed one. The
+first table and model weights remained identical.
+
+
+
+The learner uses supplied relation algorithms. It cannot invent an arbitrary procedure or interpret an
+unrestricted task description. The user selects which stored skill to use.
+
+
+
+
+ELASTIC LANGUAGE MODELS      /   RESEARCH NOTE                                                         1/2
+
+<PARSED TEXT FOR PAGE: 2 / 2>
+
+MAHORAGA       /   STUDY 210      +   PRIVATE
+
+
+
+Choosing the checks
+Rohit Kumar Gond    /   02 January 2027
+
+
+
+
+A stricter gate can hide a useful skill
+On the final 192-task panel per family, a random check that required four answerable cases admitted 70
+priority rules. Choosing checks where the proposed skill could answer admitted 191, with the same six
+labels. Asking for six correct answers also admitted 191. These results use the compact model and
+familiar wording.
+
+
+
+A false acceptance survived
+One of 192 random-label tasks passed all six targeted checks. On its 36 held-out requests it produced
+17 correct answers, 15 wrong answers and four abstentions. Both widths saw the same failure. The
+control is evidence against automatic deployment. Keep this prototype for review only.
+
+
+
+
+What the experiment isolates
+Each task used a 42-pair teaching pool, six reserved validation pairs and 18 unseen unordered pairs
+tested both ways. Targeted validation may also inspect unlabelled pairs left in the teaching pool. It uses
+predictions to choose six checks before seeing those labels. Its search costs more than a random
+sample.
+
+
+
+Across the final panel, the expanded model answered 5,584 reworded group requests and 2,775
+reworded priority requests correctly. Compact counts were 5,501 and 2,718. Both paths reused verified
+teaching pairs and the same external reasoning method. The two widths differ in computation.
+
+
+
+
+Next test
+Use new stories and new sentence templates. At the same label budget, compare targeted checks with
+checks designed to contradict the inferred rule. Include unsupported rules that agree on easy examples
+and diverge on rarer cases. Report false admissions, misses and abstentions together.
+
+
+
+
+Source / Mahoraga-210.zip • Private experiment on 12 saved checkpoints
+
+
+
+
+ELASTIC LANGUAGE MODELS    /   RESEARCH NOTE                                                       2/2
