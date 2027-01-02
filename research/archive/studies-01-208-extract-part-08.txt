@@ -1,0 +1,1020 @@
+<PARSED TEXT FOR PAGE: 128 / 198>
+
+ MAHORAGA    /   PRIVATE RESEARCH                 ROHIT KUMAR GOND
+
+
+
+Mahoraga 44 | When updates disagree
+
+Rohit Kumar Gond · Private research · 31 December 2026
+
+Run python3 study.py with Python 3.10+ and SQLite. The script rebuilds results.csv. memory.py
+and oﬄine.py are unchanged from Study 43.
+
+The original store accepts only strictly higher revisions. When two diﬀerent updates share the
+highest revision, whichever arrives ﬁrst wins. We enumerated every distinct ordering per case, using
+one ID, sequential writes and a database reopen before reading. Each case starts with revision 1 in
+the event set. The test reads only after all writes.
+
+ Revision 2 events                     Orders   Original          Guard
+
+ b and c                                   6    3 b, 3 c          6 withheld
+
+ b and withdrawal                          6    3 b, 3 withheld   6 withheld
+
+ b twice                                   3    3b                3b
+
+ b and withdrawal, plus revision 3 d      24    24 d              24 d
+
+
+These counts describe exhaustive small examples, not estimated real-world rates. The proposed
+policy withholds disputed answers until a newer revision arrives. No source authority is inferred.
+Guard uses a reserved integer and maps disputes to the existing no_current_record status. A
+production interface should distinguish missing, withdrawn and disputed facts, validate writers and
+handle concurrent transactions. Do not open a Guard database with the old reader.
+
+Separately, the original grammar answered 7 of 12 valid requests correctly and declined the rest. It
+declined all 12 unsupported inputs. These are hand-selected wording probes with some familiar
+phrasing. They do not measure general language understanding. No neural training, hardware
+proﬁling or network calls were used.
+
+
+
+
+                                                                                        44   /   1 of 1
+
+<PARSED TEXT FOR PAGE: 129 / 198>
+
+ MAHORAGA    /   PRIVATE RESEARCH                 ROHIT KUMAR GOND
+
+
+
+Mahoraga 45 | Which fact is disputed?
+
+Rohit Kumar Gond · Private research · 31 December 2026
+
+Run python3 check.py and python3 scope.py in this folder. Python 3.10+ with SQLite suﬃces.
+results.csv is Study 44 input. wording.csv and conﬂicts.csv are regenerated. memory.py and
+oﬄine.py are the old baseline.
+
+Findings
+Study 44 valid requests improved from 7/12 to 12/12 after targeted wording normalization. On 12
+additional project-authored phrasings selected to stress the extension, coverage rose from 0 to 7.
+Both versions declined both sets of 12 unsupported prompts. The remaining ﬁve require
+clariﬁcation. No independent human test, model training or performance proﬁling occurred.
+
+42 small revision histories and 63 source scenarios passed expected-state assertions after
+reopening SQLite. The latter vary report count (1, 100, 1000), origin metadata (known shared,
+missing, distinct) and combination (alone or before/after an assignment, contradictory report or
+withdrawal). Only ﬁnal states are tested. These are policy checks, not accuracy estimates.
+Repeated identical claims with one root use one row. Unknown roots share a placeholder and lose
+individual attribution. Distinct origins grow storage linearly. No vote is taken. Even unanimous
+reports stay provisional. A registry wins by deﬁnition only within its assigned ﬁeld. If corrupt or stale
+it can be wrong. This prototype assumes a trusted importer, no authentication, no automatic lineage
+inference or conﬂict adjudication. Do not expose registry writes to scraped text.
+
+scope.py separately compares two manually labeled facts about HTTP 418. Keying by code alone
+merges diﬀerent questions. Including the ﬁeld separates the registry description and the joke
+nickname. URLs in script. A real implementation should also track entity namespace, eﬀective time
+and jurisdiction. This demo does not infer ﬁelds from free text.
+
+Design references
+
+ • https://docs.couchdb.org/en/stable/replication/conﬂicts.html — retains alternative revisions. Here
+   we withhold unresolved ties.
+ • https://research.google/pubs/data-fusion-resolving-conﬂicts-from-multiple-sources/ — copying
+   and dependence. Here origins are supplied.
+ • https://docs.cloud.google.com/dialogﬂow/cx/docs/concept/agent-design — negative examples.
+   Our routing remains hand written.
+
+
+
+
+                                                                                            45   /   1 of 1
+
+<PARSED TEXT FOR PAGE: 130 / 198>
+
+MAHORAGA    /   VOLUME 02    /   65–173
+
+
+
+
+Skills, memory and language
+STUDIES         SELECT A CHAPTER                                             PAGE
+
+
+65–72           Wording, offline memory and selective agreement               131
+
+73–74           Less work per request                                         138
+
+75–76           Character generation and guarded routing                      139
+
+77–79           Skill persistence, format and composition                     140
+
+80–84           When to ask for another example                               141
+
+85–90           When agreement fails                                          142
+
+91–94           Questions that separate plausible rules                       143
+
+95–98           Keeping a newly learned skill                                 144
+
+99–102          Missing evidence                                              145
+
+103–108         Learning what to ask next                                     147
+
+109–115         Context length and decoding                                   149
+
+116–124         Tracking people and places                                    151
+
+125–132         Event order and time                                          153
+
+133–138         What a new skill can erase                                    155
+
+139–143         Distinguishing movement from conversation                     156
+
+144–150         Uncertainty and confirmed events                              158
+
+151–155         When another pass is worth the cost                           160
+
+156             Training a repeated block                                     162
+
+157–164         Retrieval, state and knowledge discovery                      163
+
+165–169         Which updates deserve trust?                                  165
+
+170–173         When expansion helps                                          167
+
+
+
+
+ROHIT KUMAR GOND   /   PRIVATE RESEARCH                           STUDIES 01–208
+
+<PARSED TEXT FOR PAGE: 131 / 198>
+
+MAHORAGA       /   INTENT TRAINING     /   65–66                                                   01 JANUARY 2027
+
+
+
+
+Learning when wording changes
+A support assistant must distinguish a problem report from a request. We kept each command
+fixed and changed who was speaking. The strongest result on a practiced sentence pattern did
+not carry over to every alternative.
+
+Both sentences correct when the pronouns change
+One fixed pattern                                                                                             2 / 1
+
+Balanced pronouns                                                                                          28 / 22
+
+Six patterns                                                                                               24 / 29
+
+Rotate 10 pairs                                                                                            43 / 32
+
+Rotate 20 pairs                                                                                            57 / 53
+
+Black is compact and gold is expanded. Each width saw “You failed to …” versus “I ask you to …” on 12 command
+phrases across six seeds. Wording and pronouns changed together. A perfect score is 72.
+
+The cost on the original task
+ Training mix                                      Compact            Expanded                     New pairs C / E
+
+ Fixed six patterns                                  73.7%                 73.2%                          108 / 109
+
+ Rotate 10 of 40 pairs                               80.2%                 78.1%                          143 / 140
+
+ Rotate 20 of 40 pairs                               72.9%                 72.9%                          152 / 160
+
+
+Replaying more original examples retained task accuracy. Rotating more contrasts helped with new
+phrasing, but both widths fell below the 75% target on the original task.
+
+Original accuracy uses 64 synthetic English and Hinglish messages per seed. New pairs total 288 trials per width
+across four frames. A character-fragment baseline trained on the 10-pair rotation got 54/64 original items and 37/48
+new pairs. This simple baseline remains competitive.
+
+
+
+
+ROHIT KUMAR GOND      /   WORKING PAPER                                                                            01
+
+<PARSED TEXT FOR PAGE: 132 / 198>
+
+MAHORAGA       /   ACTION REVIEW       /   67                                                   01 JANUARY 2027
+
+
+
+
+When confidence misleads
+A two-label task forces a decision even when the message is a quotation, a refusal or an
+uncertain request. We taught a third label for review and compared it with an otherwise
+matched two-label control.
+
+Compact mode • 432 clear and 360 review trials
+ Method                                               Correct clear          Clear passed       Review missed
+
+ Two labels                                                       332                432                     360
+
+ Add review label                                                 363                429                     347
+
+ Review label + confidence                                        286                320                     210
+
+ Review label + prefix rules                                      363                363                       0
+
+
+Each row uses six seeds. A miss means a message that should have gone to review received a label. The prefix
+rule was written after inspecting this audit, making the last row an optimistic development result.
+
+A short phrase changed the decision
+
+   “Please mute my mic”
+   “Please consider muting my mic”
+   Illustrative contrast / A tentative statement can begin like a command.
+
+
+The stricter rule passed only 95 of 240 clear reserved trials in compact mode and 91 in
+expanded mode. On a further challenge with qualifying words, 99 of 108 review cases
+slipped through compact mode and 102 slipped through expanded mode.
+
+What can be used safely for a demonstration?
+The restricted demo requires the caller to select one of eight topics. It checks exact phrasing and label
+agreement. Every action goes to review. Unknown wording prompts clarification. The demo can
+suggest a topic but cannot perform an operation.
+
+In the closed menu, 138/144 compact and 134/144 expanded report trials received a topic. No action trial bypassed
+review. These are software checks on a defined vocabulary. Open-ended use remains unsupported.
+
+
+
+
+ROHIT KUMAR GOND      /   WORKING PAPER                                                                         02
+
+<PARSED TEXT FOR PAGE: 133 / 198>
+
+MAHORAGA      /    OFFLINE MEMORY     /   68                                                    01 JANUARY 2027
+
+
+
+
+Reconstruct one block at a time
+Loading a specialist previously required a second set of active weights in memory. The new
+runtime reads an eight-bit update from a mapped file, reconstructs a slice of each matrix and
+reuses the temporary space for the next slice.
+
+Median increase in resident memory • KiB
+Full reconstruction                                                                                2368 / 4560
+
+64-column tiles                                                                                     936 / 1328
+
+Black is compact and gold is expanded. Three fresh Linux processes per method and width took resident memory
+snapshots after touching the base and again after 64 requests. The figures include resident mapped pages. They
+describe incremental footprint, not the whole process or a guaranteed upper bound.
+
+Memory savings cost time on individual messages
+ Mode                                              Traced peak                 Setup             Warm median
+
+ Compact, dense                                       2.705 MB               61.0 ms                    1.33 ms
+
+ Compact, tiled                                       0.275 MB               11.0 ms                    3.67 ms
+
+ Expanded, dense                                      4.717 MB              111.6 ms                    3.40 ms
+
+ Expanded, tiled                                      0.275 MB               11.4 ms                    8.49 ms
+
+
+Across 3,936 comparisons the chosen label never changed. The largest absolute probability
+difference was about 0.00000203. Floating-point accumulation order changes when the down
+projection is split.
+
+What the measurements leave out
+Python allocation tracing omits mapped pages and some native storage. We report it separately from resident
+memory. The base model stays in memory. The flat cache takes about 1.03 MB on disk. Timing excludes cache
+conversion. File cache state was uncontrolled. There was no device power meter, SSD cold-read test or mobile run.
+
+
+
+
+ROHIT KUMAR GOND      /   WORKING PAPER                                                                          03
+
+<PARSED TEXT FOR PAGE: 134 / 198>
+
+MAHORAGA       /   RUNTIME SCHEDULING         /   69                                               01 JANUARY 2027
+
+
+
+
+Batch only the work already waiting
+A group of messages can share one reconstruction of each weight block. We tested batches of
+one, two, four and eight. The runtime never waits for new messages to fill a group.
+
+Cost per message with a prepared adapter
+ Batch                            Compact                   Expanded                  Peak C                Peak E
+
+ 1                                  3.75 ms                    7.12 ms               0.32 MB               0.33 MB
+
+ 2                                  2.28 ms                    4.55 ms               0.56 MB               0.57 MB
+
+ 4                                  1.81 ms                    3.02 ms               1.04 MB               1.05 MB
+
+ 8                                  1.62 ms                    2.22 ms               2.02 MB               2.05 MB
+
+
+Batching eight raised throughput by about 2.3 times compact and 3.2 times expanded relative
+to the same batching code with one message. A single user waiting for a reply would still
+wait for the whole batch.
+
+Choose a batch from the scratch allowance
+0.5 MB                                                                                                   1 message
+
+0.9 MB                                                                                                 2 messages
+
+1.6 MB                                                                                                 4 messages
+
+3.0 MB                                                                                                 8 messages
+
+Both widths use the same temporary memory estimates. Batch size depends on queue length and available space.
+The caller controls width. An interactive request always uses one slot or defers if space is insufficient. All eight
+measured settings stayed within their traced allowances on maximum-length inputs.
+
+Batches of four and eight each matched all 3,936 reference decisions. This does not establish a system
+memory cap. The policy excludes resident weights, mapped pages and the caller’s buffers.
+
+
+
+
+ROHIT KUMAR GOND      /   WORKING PAPER                                                                            04
+
+<PARSED TEXT FOR PAGE: 135 / 198>
+
+MAHORAGA       /   TRAINING OBJECTIVE      /   70                                                  01 JANUARY 2027
+
+
+
+
+A stronger penalty made it worse
+If the model assigns a similar score to a report and a request, we can penalize the small gap
+between them. We tried that while preserving the same prompts, teacher, initial checkpoints
+and update count as the 10-pair rotation.
+
+Fully correct pairs across four held-out patterns
+No ranking penalty                                                                                      143 / 140
+
+Weight 1                                                                                                118 / 103
+
+Weight 4                                                                                                   92 / 78
+
+Black is compact and gold is expanded. Each bar is out of 288 repeat trials. The original test alone would have
+hidden most of this regression.
+
+ Penalty                                       Original C               Original E                  Weakest C / E
+
+ None                                           308 / 384                300 / 384                          19 / 21
+
+ Weight 1                                       300 / 384                300 / 384                            11 / 3
+
+ Weight 4                                       300 / 384                301 / 384                            6 / 10
+
+
+Weakest is the smallest fully correct pair count over four new frames, out of 72 per frame. These minima need not
+come from the same frame. The decision rule requires at least 36 for every frame.
+
+What changed in the model?
+Each sentence produces an action score equal to the action logit minus the report logit. The
+added loss rewards a larger difference between the request score and the report score. Four
+numerical gradient checks agreed with the implementation. That check cannot establish that
+the objective is useful.
+
+Both penalty weights reduced transfer performance. We retained the negative results, dropped the
+penalty and changed how the paired examples were written.
+
+
+
+
+ROHIT KUMAR GOND      /   WORKING PAPER                                                                             05
+
+<PARSED TEXT FOR PAGE: 136 / 198>
+
+MAHORAGA      /   TRANSFER TEST      /   71                                                      01 JANUARY 2027
+
+
+
+
+Keep the speaker fixed
+Earlier examples changed both the pronoun and the intended meaning. We rewrote part of the
+training set to let the same speaker describe a problem and request an action. We kept replay
+counts, inputs per update and task widths fixed.
+
+   “I wasn’t able to rent a truck”
+   “I urge you to rent a truck”
+   Two held-out sentences, one command phrase. Both labels must be right.
+
+
+
+Fully correct pairs across four new patterns
+Rotation, 10 pairs                                                                                     123 / 109
+
+Same speaker, 10 pairs                                                                                 129 / 111
+
+Rotation, 20 pairs                                                                                     126 / 126
+
+Same speaker, 20 pairs                                                                                 112 / 119
+
+Black is compact, gold is expanded. The bars show both members correct out of 288 repeated pair trials. Gains for
+the 10-pair variant were small and inconsistent across the six checkpoints.
+
+Why the original accuracy was misleading
+The 10-pair revision scored 81.0% compact and 78.4% expanded on the original task. Its
+weakest new frame reached only 23 and 16 of 72 respectively. Neither met the minimum of
+36.
+
+On the same 48 unique new pairs the character classifier got 43 pairs right. That was reason to test
+whether an inexpensive second opinion could improve the native model.
+
+The wording intervention also changed vocabulary, so this is not a causal estimate of pronoun use. Each evaluation
+family shares a small set of verbs. No independent human-written test set was available.
+
+
+
+
+ROHIT KUMAR GOND     /   WORKING PAPER                                                                              06
+
+<PARSED TEXT FOR PAGE: 137 / 198>
+
+MAHORAGA       /   SELECTIVE AGREEMENT        /   72                                               01 JANUARY 2027
+
+
+
+
+Two models can share a mistake
+We combined the 10-pair rotation model with a character classifier trained on the same
+examples. One rule adds their scores. Another returns a suggestion only if both choose the
+same label.
+
+Four fresh sentence patterns • 576 decisions per width
+ Method                                           Compact            Expanded                      Coverage C / E
+
+ Native model                                          78.1%              76.9%                      100% / 100%
+
+ Character classifier                                  87.5%              87.5%                      100% / 100%
+
+ Equal score combination                               82.1%              82.1%                      100% / 100%
+
+ Only when both agree                                  93.2%              93.2%                     76.0% / 74.5%
+
+
+Accuracy is conditional on answering. The agreement rule passed 438 compact and 429 expanded cases. It still
+passed 30 and 29 wrong answers. The deterministic classifier repeats its 96 labels across seeds for comparison.
+
+Where agreement broke down
+For “You never did …” versus “I need you to …”, the compact models agreed 87 times but
+were wrong together 27 times. Expanded mode made 24 errors in 86 agreements. A high
+average concealed a predictable failure.
+
+Decision for the research build
+Keep the memory-saving runtime as an option for constrained devices. Retain the plain
+language path. Keep intent labels advisory and require review for every requested action.
+None of these tests justifies automatic execution or scaling the model.
+
+Next falsifiable question • Can the model pass 36/72 pairs on every fresh frame after training with cases where both
+predictors were wrong, while retaining 75% original accuracy? Freeze a separately authored evaluation first. Track
+coverage and shared errors as well as mean accuracy.
+
+
+
+
+ROHIT KUMAR GOND        /   WORKING PAPER                                                                          07
+
+<PARSED TEXT FOR PAGE: 138 / 198>
+
+ MAHORAGA      /    PRIVATE RESEARCH                         ROHIT KUMAR GOND
+
+MAHORAGA / 73 + 74 • PRIVATE
+
+Less work per request
+
+Rohit Kumar Gond · 1 January 2027
+
+
+73 One message at a time
+The ﬁnal layer only needs the last query for this classiﬁer. Earlier tokens still provide keys and values. A compiled routine
+reconstructs blocks in one reusable 144 KiB buﬀer. Together these changes more than halved median latency against the
+low-memory implementation.
+
+
+ Mode / runtime        Median ms       p95 ms    Extra KiB
+
+ Compact · dense       0.828           2.369     2,372
+
+ Compact · tiled       1.627           4.528     944
+
+ Compact · new         0.794           2.345     1,068
+
+ Expanded · dense      1.829           4.992     4,384
+
+ Expanded · tiled      3.544           7.767     1,144
+
+ Expanded · new        1.496           3.672     1,172
+
+
+Bars show median time. Each runtime saw 328 synthetic messages three times per width on one CPU thread after warmup.
+Extra resident memory is the median change after 64 messages in ﬁve fresh processes, excluding the warmed base. The
+new path costs 124 and 28 KiB above tiled. Compact latency is close to dense.
+
+0 label changes in 4,592 comparisons
+Six specialist checkpoints and one review checkpoint matched dense top choices. Maximum absolute probability diﬀerence
+was 0.00000185. The same mistakes can persist.
+
+
+74 Reuse the preﬁx
+The base model stored keys and values in a 96 KiB session cache. Each character then needed just one new forward step.
+Across six checkpoints, 32 messages and one length-limit probe, every top prediction matched recomputation.
+
+
+ Mean per character       Full preﬁx    Cached     Speedup
+
+ Compact                  934 µs        362 µs     2.58×
+
+ Expanded                 1,870 µs      593 µs     3.15×
+
+
+7,536 preﬁx comparisons used ﬁxed input characters. The cache stops at 32 characters and must be recreated when width
+changes. These gains apply to a separate workload.
+
+
+Decision
+Keep both implementations for testing. Neither experiment measures phone latency, power or total peak RAM. On the M2,
+can the new path keep p95 below the previous tiled runtime while staying within 150 KiB of its additional resident memory
+at both widths?
+
+LINUX x86-64 / SINGLE THREAD / LOCAL EXPERIMENTS
+
+
+                                                                                                              73   /   1 of 1
+
+<PARSED TEXT FOR PAGE: 139 / 198>
+
+ MAHORAGA   /   PRIVATE RESEARCH               ROHIT KUMAR GOND
+
+
+
+Mahoraga 75–76 | Rohit Kumar Gond | Private
+
+Linux x86-64, NumPy 2.3.5, Python 3.12, cc. Run sh build.sh then python study.py in an extracted
+working copy. CSVs are overwritten. No network, no external data or actions. log.txt records the
+original run. 75. Greedy character generation, 6 seeds x 8 four-character prompts x 3 repeats per
+width. Warm model, excludes reset and load. First time includes processing prompt. Throughput
+uses 15 subsequent steps per sequence. Repetitions measure timing only. Outputs show weak
+language quality.
+
+76. Fixed guard seed 5600. Raw R would route as a report under the comparison policy. Harness
+requires a selected topic, exact approved phrase and matching label. 24 reports, 24 actions and 48
+review probes per width. The harness has an explicit template advantage. Its results measure rule
+enforcement only. No evidence of autonomous learning or cyber defense. Next test should use
+separately authored paraphrases and record lost valid reports as well as false routing.
+
+Recorded measurements
+Warm generation produced 2,021 characters per second at width 224 and 1,230 at width 896.
+Median ﬁrst-character times were 929 and 2,100 microseconds. These are character-model results.
+The larger width kept 22 of 24 reports, the smaller width all 24. The template guard proposed no
+actions on ambiguous cases.
+
+Source • Study 75–76, log.txt
+
+
+
+
+                                                                                      75   /   1 of 1
+
+<PARSED TEXT FOR PAGE: 140 / 198>
+
+ MAHORAGA    /   PRIVATE RESEARCH                 ROHIT KUMAR GOND
+
+
+
+Mahoraga 77–79 | Rohit Kumar Gond | Private
+research
+
+Synthetic defensive triage, 1 January 2027. No HTB data, endpoint connections or security actions.
+Python 3.12 and NumPy 2.3.5. From an extracted working copy run
+
+  python study.py
+  python hard.py
+  python summary.py
+
+
+
+Runs overwrite the evidence and local skills. Summary columns are width, method, sample count,
+correct, missed reviews and unnecessary alerts. The same 96 messages recur across six base
+checkpoints, so scores are descriptive. Never treat these as independent incidents.
+
+77 • Learning and persistence
+Train two separate supervised ridge classiﬁers on frozen ﬁnal hidden states using 64 labeled records.
+Each learns a diﬀerent four-code mapping. Validation uses 32 rows from two other IDs. Threshold 30/32
+was selected for this pilot. All 24 heads passed. Each .npy is 900 bytes with header. Reopening the ﬁrst
+after adding the second preserved predictions. A one-input base probe stayed identical. The reference
+labeled untrained sends everything for review. No base weight changes or autonomous learning.
+Rollback is local ﬁle restoration only. Inverted-label updates all failed the threshold and forced
+replacements were restored. This does not assess subtle corruption, concurrency, power loss or hostile
+inputs.
+
+78 • Format dependence
+Test on six unseen IDs, all known codes. Reordering ﬁelds causes errors. canonical() validates and
+restores the original representation. The assertion checks identical canonical inputs so normalized reuses
+the ordered features. Unknown codes, extra ﬁelds and duplicates raise exceptions for manual review. An
+exact table performs better. Do not deploy these scores as detection rates.
+
+79 • Composition
+48 training rows, 24 reserved unused rows and 96 test rows. Withhold 4 of 16 pairs entirely from ﬁtting,
+change ﬁeld order and IDs, normalize the records. Review iﬀ exactly one of the two ﬂags is set. The
+direct classiﬁer receives only joint labels. The composed, isolated and table methods get component
+labels and a supplied combination rule. Only composed versus isolated isolates the eﬀect of restricting
+input. Both use the same ﬁtted-head recipe. Isolated repeats known ﬁeld values, so its perfect result
+measures recombination only. Exploratory ﬁx designed after inspecting failures. No new threat or unseen
+code was learned.
+
+Decision
+Prefer an explicit table for ﬁxed ﬁelds. Keep neural heads experimental. For an authorized defensive case
+use only permitted sanitized text, separate discovery and evaluation by incident, freeze the mapping
+before revealing the second case and count false alerts, misses, abstentions and time. Compare on the
+untouched case against a deterministic parser. Never execute artifacts or apply system actions. No
+challenge answers or internal model ﬁles should be sent to a platform.
+
+                                                                                            77   /   1 of 1
+
+<PARSED TEXT FOR PAGE: 141 / 198>
+
+ MAHORAGA    /   PRIVATE RESEARCH                   ROHIT KUMAR GOND
+
+
+
+Mahoraga 80–84 | Rohit Kumar Gond | Private | 1
+January 2027
+
+Read report.html locally. Synthetic, oﬄine experiments only. No HTB cases or endpoint operations.
+CPython 3.12 and NumPy 2.3.5. Check sha256sum -c SHA256SUMS before running sh replay.sh in a
+writable extracted copy. Reruns overwrite derived ﬁles. study.py provides Study 77 helpers with generic
+ridge dimension and a centered intercept. Do not run study.py directly.
+
+Evidence log
+80 • experiment.py trains eight binary heads separately on four known code values per ﬁeld. There is no
+unseen-code test. All 12 checkpoint/width combinations gave identical bits on all 256 synthetic records.
+Thus downstream enumeration runs once, not 12 independent replicates. heads224.npy and
+heads896.npy store seed 5600 weights. rules.json maps indices to two skill columns and a four-bit output
+table indexed by twice the ﬁrst bit plus the second. example.json records the ﬁrst learned index. It is
+never supplied to the learner. A trainable ridge head compares eight linear terms against eight plus 28
+pair products on the same 64 rows. quadratic.npy is the ﬁrst ﬁtted example. Quadratic gets more
+parameters. No backbone update or matched training compute claim.
+
+81 • learning.csv. Each of 280 distinct two-input targets has its own seeded permutation. The 64
+discovery, 64 validation and 128 test IDs are disjoint within each task. No target labels enter selection
+except queried examples. Candidate output disagreement picks the most evenly divided remaining row.
+Random uses permutation order. Discovery budgets are ceilings, queries stop at uniqueness. Validation
+is extra supervision. Status unresolved means no unique survivor. Test errors of -1 mean unscored,
+never zero. Only one split per target. Bounded hypothesis space supplied by design. No general
+intelligence inference.
+
+82 • stress.csv. One ﬂipped ﬁrst response with clean validation, one three-bit parity (before expansion),
+and one exceptional record each per trial. A passed rule can still be wrong. The rare case can lie outside
+all checks. No claims about adversarial robustness. 83 • repair.py replays all 280 exception trials and
+inspects the 202 accepted ones only. Any record not explicitly veriﬁed is deferred. Simulated labels are
+perfect. Extra checks include test records so coverage is an audit, never held-out accuracy. A second
+ideal label is assumed for disagreements. Removing that conﬁrmation restores review only for the
+aﬀected record. repair.txt columns are extra cap, tasks, total labels including conﬁrmations, covered test
+rows, deferred test rows, conﬁrmed exceptions anywhere. Exhaustive inspection is infeasible in large
+spaces. 84 • initial.py reused validation to decide expansion. grow.py now lazily builds a larger dictionary
+only after contradiction or a failed 16-row precheck. A disjoint 48-row ﬁnal gate may only veto. 128 test
+rows remain untouched. Files initial.txt and growth.txt contain family, method, trials, accepted, accepted
+with test errors, mean discovery queries and expansion count. Pair and outside controls can repeat
+functions on diﬀerent splits. Three-skill targets cover parity and switch for every triple. Four-skill controls
+cover parity only. This is a follow-up after the previous trials. No new independent dataset. The dictionary
+payload grows from 76,288 to 3,201,536 bytes, excluding temporary copies, features and base model. No
+device speed claim.
+
+Next test: freeze the rule family and gate, then repeat with noisy ﬁeld predictions, independently
+generated cases and unseen values. Compare against direct lookup and require unknown codes to defer.
+Never automate system actions from these experiments.
+
+
+                                                                                                80   /   1 of 1
+
+<PARSED TEXT FOR PAGE: 142 / 198>
+
+ MAHORAGA      /   PRIVATE RESEARCH                       ROHIT KUMAR GOND
+
+
+
+Mahoraga • 85–90 | Rohit Kumar Gond | 1 January
+2027
+
+Private oﬄine study. Read report.html locally. From the extracted directory use sha256sum -c SHA256SUMS and run
+sh replay.sh in a writable copy with Python 3.12 and NumPy 2.3.5. CSV ﬁles and coeﬀ.json are overwritten. Timings
+vary. Only the listed entry points are for this series. experiment.py, study.py and grow.py supply earlier deﬁnitions. No
+connection to HTB, no system actions. All labels and sources are simulated. No independent data collection or model
+scaling.
+
+
+Evidence and exclusions
+85 • adapt.py uses 32 unseen arbitrary aliases per ﬁeld with balanced random meanings. Same 128 codes across six
+seeds. Raw exact two-bit accuracy should be near one in four. No way to deduce a random mapping from spelling
+alone. Agreement with a trusted local mapping in runtime.py is a whitelist check. The reference already contains the
+answer. It must be maintained separately. Never treat the two-source simulation as authentication. verify.py tests 128
+insertions and reload, invalid input cases for reports, removal across snapshots and rollback. Removal is logical in this
+ﬁle only. The reference and network are unchanged. Single-writer research code, full snapshots are not scalable. No
+conﬁdential data. 86 • adapt.py tests all 280 binary policies on 16 random labels with the ﬁrst 0, 1 or 2 ﬂipped. Among
+298 candidate functions nearest accepts a unique minimum distance at most one, subject to a clean 64-row veto. The
+last 128 records determine test errors. The remaining discovery slots are unused. Negative error counts indicate
+abstention. CSV evidence and results.txt include early failures. 87 • Old Study 84 sampled 56 triples with ﬁrst two
+indices for pairs and ﬁrst missing index for fourth inputs. 21 distinct pairs and 35 distinct quadruples. audit.csv reruns
+every pair and quartet once on new splits. The 70 quartets are parity controls, all outside the supplied search family.
+Deferring them is not a solution. 88 • Six native checkpoints, two widths, no changes to backbone. language.py pools
+512 historical next-character predictions from each run. Fit six logit coeﬃcients with Newton iterations. First is inverse
+temperature. The other ﬁve mark whether a proposed next character occurred after the same suﬃx of lengths one
+through ﬁve. Correction is shared across widths. Test on 24 short original sentences in fresh.txt. Training provenance
+of the original backbone is not fully known. Technical and ordinary text are assessed separately. 12 unique four-
+character prompts per seed and width. Repeats count surplus overlapping 4-grams in each 24-character greedy
+continuation. Neither trained calibration nor broad penalty met the release gate. 89 • guard.py is exploratory on new
+prompts, with a repeated evaluation of fresh.txt plus six stress probes. The heuristic reduces the logit by 2 before a
+third consecutive block completes. Literal mode bypasses changes. runtime.generate defaults to literal, accepts
+mode='prose' explicitly. Triples count matching ﬁnal positions, including overlaps with prompt. Compare only within
+this run. Timing includes prompt and greedy decoding, no ﬁle loading. There was no trigger on ordinary or technical
+samples. This provides no evidence of semantic improvement. veriﬁcation.txt replays all 288 generations. 90 •
+recovery.py changes split and puts the wrong response at a seeded random discovery step. Each policy gets 16
+discovery questions and 64 veriﬁcation answers. Maximize disagreement weighted by surviving possible error
+locations, allowing one mistake. Matched random questions are a control. Each row in recovery.txt gives condition,
+active ﬂag, trial count, accepted and accepted-with-errors. One split per policy. Copied means every discovery and
+veriﬁcation label is inverted, with clean test labels. provenance.py reruns that condition with diﬀerent veriﬁcation
+sources. The approval helper assumes upstream root sets are accurate. Hidden correlated errors can bypass this
+check. It is not an automatic truth detector. Distinct root cases with the same systemic bias still fail. No permission for
+autonomous action.
+
+Study 89 after observing 88. Preselect twelve new preﬁxes. Soft penalty of two natural log units on the last character
+completing a third consecutive matching block of length 2 to 10. Never apply to the prompt itself. Compare to
+unmodiﬁed predictions on ordinary prose, technical prose and six deliberate repetition probes. Require no BPC
+increase on any group to ship as a default. Preserve an explicit bypass for literal output. Measure exact tandem
+completions and repeated four-character counts separately.
+
+
+
+
+                                                                                                           85   /   1 of 1
+
+<PARSED TEXT FOR PAGE: 143 / 198>
+
+ MAHORAGA     /   PRIVATE RESEARCH                        ROHIT KUMAR GOND
+
+
+
+Mahoraga 91–94 | Rohit Kumar Gond | 1 January
+2027
+
+Private oﬄine research. Open report.html in a browser. Python 3.12 and NumPy 2.3.5 on Linux. Verify with
+sha256sum -c SHA256SUMS. Run sh replay.sh in a writable extracted copy. It replaces CSV ﬁles, timings vary.
+Archived text ﬁles are original console output. Only the entry points in replay.sh are needed. No connections or
+actions on devices. This work concerns the composition harness. The six native backbones are frozen. Native
+language ability was not measured.
+
+
+Evidence log
+    1. check.py. For each two-input timing function a generator sets demand from 4–6 or 10–12 units. The observer
+       drains three units per tick for three ticks. A miss means work remains. Deployment truth and claim share the
+       underlying synthetic table, but the timing observer does not read the candidate output except in the shared-
+       bias stress. A source-only policy would trust all stipulated agreeing claims. outcomes.txt columns are condition,
+       trials, accepted, total wrong held-out decisions among accepted. A rare error is a single random row out of
+       256. The fully biased measurement reads the wrong claim plus noise. This is a simulated intervention, never
+       proof that sources are independent.
+    2. focus.py. Follow-up abstract risk ranking with one exceptional row among 256. Margins are synthetic rank
+       positions. Near means in the 32 highest-risk positions, far in the last 32. Five percent independent noisy
+       readings. If a check disagrees, spend three extra readings when budget permits. All four must disagree to veto.
+       Maximum 64 readings per trial. Mixed starts with 24 high-risk rows. focus.txt columns are condition, method,
+       trials, vetoes and mean readings. No deployment conclusion.
+    3. compose.py. All twelve seed/width combinations reproduce identical binary features on the closed codebook.
+       The solver receives no target indices. For each subset of zero to four bits, keep the observed answer per
+       projected cell. Discard inconsistent subsets. Abstain unless all surviving subsets cover the entire domain and
+       agree. The transductive learner sees all possible feature vectors but only queried answers. The 210 tasks are
+       parity, threshold >=3 and one randomly generated fully dependent function for each quartet. These are a tiny
+       sample of possible logic. Outside controls are 56 ﬁve-bit parities. composition.txt shows family, strategy, trials,
+       approvals, approvals with test errors and median microseconds. At 64 both policies consume the same pool.
+       At 24 targeted choices cost more time. The protocol and main results precede further exploratory ﬁxes.
+    4. coverage.py selects 64 rows by maximizing coverage of four-coordinate patterns before validation and test
+       splits. It uses all unlabeled feature vectors and changes which rows are tested. cover.txt shows trials, total
+       uncovered cells, approvals and approvals with errors. stress.py uses one deterministic schedule instead of
+       shuﬄed tie breaking. The everywhere case perturbs lookup indices of targets during training to emulate label
+       mismatch, then corrupts inference indices during validation and testing. It is a stress proxy, not a realistic
+       device trial. Timings include tracing. Old payload is an explicitly enumerated three-skill table. New payload is
+       the subset projection index plus selected order, with a separate 2608-byte candidate table. Neither number
+       describes process RAM. Traced peaks exclude the base and pre-existing arrays. The study does not establish
+       wall-time superiority. resolve.py keeps a ﬁxed test set and asks from the spare veriﬁcation pool. unlocked.py
+       permits an input query anywhere among unqueried rows, then seals 128 remaining test labels. 64–66 training
+       questions plus 62–64 veriﬁcation labels keep total supervision at 128. This is a diﬀerent evaluation protocol. No
+       test answers inﬂuence selection. Records are synthetic, exhaustive and queryable. Total mistakes are counted
+       only for approved tasks. In the single-reading case a 5% Bernoulli draw alters a random bit in each aﬀected
+       row. Independent majority uses three draws per input, shared duplicates the ﬁrst. Pseudorandom streams can
+       repeat across tasks. A repeated measurement costs extra and needs genuine independence. Neither setting
+       establishes live protection. Next: Freeze the discovery protocol and test it on an inaccessible portion of the
+       input space with no synthetic queries allowed. Require at least 90% task acceptance with no more than 1%
+       error among accepted answers. Measure abstentions separately.
+
+
+
+                                                                                                           91   /   1 of 1
+
+<PARSED TEXT FOR PAGE: 144 / 198>
+
+ MAHORAGA     /   PRIVATE RESEARCH                     ROHIT KUMAR GOND
+
+
+
+Mahoraga 95–98 • private • Rohit Kumar Gond
+
+Read report.html oﬄine. Use Python 3.12 and NumPy 2.3.5 on Linux. Run sha256sum -c SHA256SUMS before
+rerunning. python summary.py reproduces results.txt from tables. python runtime.py replays saved model
+inference and regenerates packed.npz and latency.csv. To retrain run sh replay.sh in a writable extracted copy.
+Timings and ﬂoating point can vary. Only the scripts called by replay.sh are entry points. No network or device
+actions.
+
+    1. train.py, multinet.py and native.csv. Three inherited checkpoints plus three coverage-design seeds, 64
+       records each, 210 binary outputs per example. Reuse the previous set of 70 quartets with parity,
+       threshold and mixed tasks. Positions refer to the same policies across runs. Output order is
+       compose.trials excluding outside. Final hidden vector predicts all tasks. Binary cross entropy, 192 steps
+       of 16 examples alternating widths by epoch. A frozen linear baseline uses cached training features. The
+       other arm updates both transformer blocks, embeddings and new task head. No equal wall-time claim.
+       Only 5600 trained weights retained, remaining runs reconstructible. Reattach original language output
+       projection for retention tests on ﬁrst 32 characters of each of 24 prior probe sentences. No fresh
+       generalization claim. Native CSV errors apply before rejection. Accepted errors are only those on the 128
+       test records for tasks that passed all veriﬁcation records. results.txt gives train errors, test errors,
+       accepted runs, accepted errors and where applicable ordinary and technical mean bits per character.
+    2. branch.py. Earlier supervised ﬁeld classiﬁers give the eight binary features. Both widths yield identical
+       bits, checked per seed and pooled once. Each task trains its own tanh network with 16 hidden units using
+       full-batch Adam-like updates for 192 steps. In the paired comparison, only the input mask diﬀers.
+       Training-time ﬁtting uses observed labels to infer the possible four relevant bits. No oracle input indices
+       are passed. The original coverage splits gave unique complete ﬁts for every task, unchanged after the
+       stricter check. In a closed domain a table on the selected inputs is suﬃcient. No advantage over direct
+       table storage is established. The language path and original weights are untouched.
+    3. runtime.py and speed.txt. Seed 5600 only. Packed representation retains four indices, one scale and 97
+       signed bytes per policy. Add two sets of classiﬁer heads and validity ﬂags separately. Raw parameter
+       bytes exclude Python and temporary memory. All policies run at once. 12 warmups then one pass over
+       the 256 records, randomized path order. Median and p95 microseconds. Cached paths use 128 bytes of
+       ﬂoat32 ﬁeld outputs per width plus metadata, avoiding neural encoding for known values. Results include
+       the simple parser. Cached timing cannot be read as language token speed. Float cache path was fastest
+       here. Native timing includes a redundant projection in run. No universal speed advantage claimed.
+    4. Follow-up. stress.py models a direct truth table after selecting an input subset, without the validation gate.
+       strict.py rejects any competing subset consistent with the observed examples even if incomplete. Its
+       output columns are design, count, task runs, unique complete selections, incorrect selections on
+       remaining rows, total wrong decisions. 40 splits x 210 tasks. Limited means the ﬁrst bit never varies
+       during training. A deferred route contributes no decisions. random_test.py and more.py run the strict
+       neural branch on three paired splits with the same 128 test rows, reallocating training and veriﬁcation
+       within the remaining 128. 96 rows cost 50% more training examples per step than 64. Rejected rows
+       have diagnostic scores only. No noisy labels, new codes, open-ended reasoning or live defense tested.
+       Synthetic ground truth and deterministic feature semantics make this easier than deployment. Next
+       experiment: keep 64 veriﬁcation rows, compare 64 random against 64 targeted records from an
+       incomplete pool, keep separate ﬁeld noise and domain shift controls. Require 90% accepted and under
+       1% errors. Compare the masked network against a lookup table with equal input evidence.
+
+
+
+
+                                                                                                      95   /   1 of 1
+
+<PARSED TEXT FOR PAGE: 145 / 198>
+
+ MAHORAGA   /   PRIVATE RESEARCH                ROHIT KUMAR GOND
+
+
+
+Mahoraga 99–102 • Private • Rohit Kumar Gond • 1
+January 2027
+
+Open report.html locally. Python 3.12, NumPy 2.3.5, SQLite. In the extracted directory check
+sha256sum -c SHA256SUMS. Try this sequence from a writable copy.
+
+ python try_local.py install
+ python try_local.py predict --row ka de ru ab
+ python try_local.py predict --width 896 --row pu de ru ab
+ python try_local.py predict --row xx de ru ab
+ python try_local.py switch
+ python try_local.py rollback
+ python try_local.py generate --prompt "the "
+ python try_local.py forget
+
+
+
+The demo persists revisions in example.db. Install creates a neural version. Switch installs a table
+for the same synthetic rule. The output is the odd-count ﬂag for the ﬁrst four binary ﬁelds. Unknown
+values defer. The input vocabulary is in engine.py. The demo uses eight separate synthetic anchor
+labels from the reserved rows, so it is a functional demonstration only. Reported Study 99 scores
+exclude anchor assistance. Run sh replay.sh for all experiments. CSV ﬁles are replaced. Original
+logs are preserved. Only checkpoints 5600–5602 are needed.
+
+Evidence
+
+   1. compare.py and summary.py. Frozen Mahoraga plus earlier ﬁeld heads. The two widths must
+      encode all known inputs identically before pooling. Each seed/split runs 210 previously
+      deﬁned tasks. 630 is a task-run count, not independent datasets. The coverage strategy
+      greedily maximizes unseen projected input combinations. Each candidate pool permits only
+      96 of 256 rows. Random and targeted use identical 64-label and 64-veriﬁcation budgets and
+      the same held-out rows per split. The strict selector checks all four-bit groups. Rejection
+      includes incomplete or conﬂicting mappings. A six-byte table stores four indices and 16 output
+      bits. The 105-byte neural payload stores four indices, one scale and 97 int8 parameters.
+      Payloads exclude database, checksums, metadata, caches and language model.
+      Compression equivalence uses unlabeled domain enumeration. The table control lacks neural
+      training cost. Only the pooled random-pool coverage arm clears the 90% task gate for the
+      neural comparison.
+   2. core.py and demo.py. A single trusted writer only. Explicit named skills. Input examples are
+      keyed by four categorical codes, values 0 or 1. Python API learn takes mapping objects with
+      disjoint records. The demonstration simulates the availability of labels. Fitting consumes only
+      the selected labels. A skill cannot be installed unless the selected table agrees with held-out
+      veriﬁcation and, for neural payloads, full-domain packed, ﬂoat and table outputs agree. Demo
+      tests three tasks, both widths, full codebook predictions after reopening, corrupted bytes,
+      checkpoint mismatch, rollback, logical removal and simultaneous unrelated skill retention.
+      Compare exact probability arrays on 24 short passages and one greedy continuation before
+      and after. The frozen base is unchanged by design. Logical deletion is not storage
+
+
+                                                                                        99   /   1 of 2
+
+<PARSED TEXT FOR PAGE: 146 / 198>
+
+MAHORAGA   /   PRIVATE RESEARCH              ROHIT KUMAR GOND
+
+
+    sanitization. Checksums detect accidental changes only. The database is trusted, local and
+    unencrypted. No action connectors. Medians and p95 are warm Python calls including local
+    reads and cached feature access, excluding startup, protected anchors and language
+    generation.
+ 3. contrasts.py. New paired design with 64 original candidates and 0–48 possible contrasting
+    rows. The optimizer still uses 64 labels. Veriﬁcation and test have 64 rows each, balanced
+    across the missing feature and ﬁxed across interventions. Table only. Output columns give
+    extra candidates, observed counts actually selected, accepted runs, accepted among 315
+    tasks that depend on the ﬁrst bit, and accepted tasks with test mistakes. Do not compare
+    directly with Study 99 because split and availability diﬀer.
+ 4. anchor.py and anchor_test.py. The control Core deliberately allows shared mistakes, as
+    shown in demo.py. The Protected wrapper checks supplied reference labels before
+    committing or rolling back, and when reading. Missing anchors defer. Reference labels are
+    caller-supplied, stored separately in memory and must be provided again at restart. The CLI
+    regenerates synthetic references, not independent real-world evidence. One real installation
+    test with one anchor. The 1,000-trial sweep per budget simulates uniform sampling without
+    replacement against inversion, one wrong quarter and a single error. It measures overlap
+    only. It does not retrain models or establish that anchors can be trusted. Identical seeds
+    couple the trials across budgets. No security or deployment guarantee.
+
+
+
+
+                                                                                     99   /   2 of 2
+
+<PARSED TEXT FOR PAGE: 147 / 198>
+
+ MAHORAGA   /   PRIVATE RESEARCH                 ROHIT KUMAR GOND
+
+
+
+Mahoraga 103–108 • Rohit Kumar Gond • private • 1
+January 2027
+
+Open report.html locally. Unpack before running. Python 3.12 and NumPy 2.3.5 on Linux. No
+network needed. Work inside the extracted directory.
+
+  sha256sum -c SHA256SUMS
+  python audit.py
+  python integrated.py
+  python offline.py read 'q4 r7 ?r'
+  python offline.py read '4/q 7/r ?q'
+  python offline.py read 'q4 q7 ?q'
+  python offline.py base 'near' --width 224 --count 24
+  python offline.py prose 'near' --width 896 --count 24
+
+
+
+For full retraining use sh replay.sh in a fresh writable copy. It overwrites generated weights and CSV
+outputs. Text summaries capture original console results. Floating point results and runtimes can
+vary. Run only the documented entry points. No system actions, HTB cases, connected agents or
+external models.
+
+Evidence guide
+103 • acquire.py and queries.csv. Seed 5600 ﬁeld classiﬁers give identical eight-bit encodings at
+both widths. Same closed four-ﬁeld vocabulary as 99. Three generated fully dependent functions on
+each quartet, plus 70 outside-family ﬁve-input parity trials with some repeated functions. A randomly
+selected bit is constant in the initial 32 labels. In the open regime 96 candidates are sampled
+without replacement from remaining rows, in the limited one the same bit never changes in the
+candidate pool. Each strategy can stop before 32 more labels. Adaptive maximizes the unknown
+cells plus twice the minority vote among possible complete or partial explanations. No target bit
+index is given. 64 veriﬁcation and 64 test cases per task, all disjoint. The learner sees the candidate
+input values. Summary reports mean extra labels over all trials per group, not total supervision. The
+210 results use a table. integrated.py demonstrates one protected neural installation with another
+eight anchors drawn from the test partition for a lifecycle check only, excluded from reported
+accuracy. It runs in a temporary database. Anchors and caller feedback are simulated. The caller
+still selects the task family and supplies answers. 104 • recall.py, preserve.py. Targets are one next
+character under two letter-digit bindings. Three bases, shared weights at alternating widths,
+identical seeded training examples, 240 updates x 16. Preserve uses extra teacher compute for KL-
+equivalent preﬁx gradients with strength three. Groups contain 256 unique withheld prompts per
+checkpoint. Novel uses diﬀerent key letters, long uses three pairs. Ordinary and technical BPC use
+ﬁrst 32 characters of 12 old sentences each. The grammar parser is asserted on every held
+example. Both full training arms failed. Keep read-* and preserve-* only as negative controls. 105 •
+pointer.py. A shared embedding similarity head learns ﬁve relative-position coeﬃcients. No
+transformer block is run here. Same two-pair training stream. Preﬁx-only probability mass is
+combined per character. For gated results conﬁdence above 0.7 and a unique key are required.
+Adjacent transfers but reversed and colon-separated failed completely. 106 • transfer.py adds two
+boundary and one digit feature. Mixed formats still fail the reversed dash layout. repair.py balances
+
+
+                                                                                          103   /   1 of 2
